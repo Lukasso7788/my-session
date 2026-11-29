@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from "crypto";
-import { RoomServiceClient } from "livekit-server-sdk";
+import { RoomServiceClient, TrackSource } from "livekit-server-sdk";
+import { cameraRestrictionMinutes, ordinaryMediaSources, readCameraRestriction } from "../_lib/roomCameraRestriction.js";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { missingPlunkEnvironment, sendPlunkEmail } from "../_lib/plunk.js";
 import { buildFoundingThanksEmail, FOUNDING_THANKS_CAMPAIGN } from "../_lib/foundingThanksEmail.js";
@@ -15,6 +16,8 @@ import {
 } from "../_lib/plunkLifecycle.js";
 
 type LiveKitAdminAction =
+  | "restrict_camera"
+  | "restore_own_camera"
   | "mute_track"
   | "unmute_track"
   | "remove_participant"
@@ -372,6 +375,7 @@ function normalizeLiveKitAction(raw: unknown): LiveKitAdminAction | "" {
   if (a === "mute_track") return "mute_track";
   if (a === "unmute_track") return "unmute_track";
   if (a === "remove_participant") return "remove_participant";
+  if (a === "restrict_camera" || a === "restore_own_camera") return a;
 
   if (a === "mute_camera" || a === "turn_off_camera") return "turn_off_camera";
   if (a === "unmute_camera" || a === "turn_on_camera") return "turn_on_camera";
@@ -3491,6 +3495,63 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       sessionContext,
     });
     authMs = elapsedMs(authStartedAt);
+
+    if (action === "restrict_camera" || action === "restore_own_camera") {
+      const targetUserId = participantIdentity.toLowerCase().split("--")[0];
+      if (roomName !== `session-${sessionId}` || !looksLikeUuid(targetUserId)) {
+        return res.status(400).json({ error: "invalid_camera_restriction_target" });
+      }
+      const svc = getRoomServiceClient(sessionContext.livekitHost, apiKey, apiSecret);
+      if (action === "restore_own_camera") {
+        if (targetUserId !== actor.userId) return res.status(403).json({ error: "forbidden" });
+        const expiresAt = await readCameraRestriction(sb, sessionId, actor.userId);
+        if (expiresAt && Date.parse(expiresAt) > Date.now()) {
+          return res.status(200).json({ ok: false, expiresAt });
+        }
+        if (expiresAt) {
+          const participant = await svc.getParticipant(roomName, participantIdentity);
+          const permission = participant.permission;
+          if (permission?.canPublish && permission.canPublishSources.length &&
+              !permission.canPublishSources.includes(TrackSource.CAMERA)) {
+            await svc.updateParticipant(roomName, participantIdentity, {
+              permission: { ...permission, canPublishSources: [...permission.canPublishSources, TrackSource.CAMERA] },
+            });
+          }
+        }
+        return res.status(200).json({ ok: true });
+      }
+
+      if ((!actor.isHost && !actor.isModerator && !actor.isSuperAdmin) ||
+          targetUserId === actor.userId ||
+          (!actor.isHost && !actor.isSuperAdmin && targetUserId === actor.hostId)) {
+        return res.status(403).json({ error: "forbidden" });
+      }
+      const minutes = cameraRestrictionMinutes(body.durationMinutes);
+      if (minutes === null) return res.status(400).json({ error: "camera_duration_must_be_1_to_1440_minutes" });
+      const participants = await svc.listParticipants(roomName);
+      const matches = participants.filter(p => p.identity.toLowerCase().split("--")[0] === targetUserId);
+      if (!matches.length) return res.status(404).json({ error: "participant_not_found" });
+      const startsAt = Date.now();
+      const expiresAt = new Date(startsAt + minutes * 60_000).toISOString();
+      const { error } = await sb.from("room_camera_restrictions").upsert({
+        session_id: sessionId,
+        user_id: targetUserId,
+        imposed_by: actor.userId,
+        starts_at: new Date(startsAt).toISOString(),
+        expires_at: expiresAt,
+      });
+      if (error) throw error;
+      await Promise.all(matches.map(async participant => {
+        const permission = participant.permission;
+        if (!permission?.canPublish) return;
+        const sources = (permission.canPublishSources.length ? permission.canPublishSources : ordinaryMediaSources)
+          .filter(source => source !== TrackSource.CAMERA);
+        await svc.updateParticipant(roomName, participant.identity, {
+          permission: { ...permission, canPublish: sources.length > 0, canPublishSources: sources },
+        });
+      }));
+      return res.status(200).json({ ok: true, expiresAt });
+    }
 
     if (!actor.isHost && !actor.isModerator && !actor.isSuperAdmin) {
       writeTimingHeaders(res, {

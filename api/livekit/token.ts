@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { AccessToken, TrackSource } from "livekit-server-sdk";
+import { AccessToken } from "livekit-server-sdk";
 import { createClient } from "@supabase/supabase-js";
+import { allowedRoomMediaSources, readCameraRestriction } from "../_lib/roomCameraRestriction.js";
 
 type Body = { roomName?: string; identity?: string; name?: string; sessionId?: string; isHost?: boolean; isModerator?: boolean; baseUserId?: string; tabId?: string; inviteToken?: string; };
 type ResolvedRole = { userId: string; isHost: boolean; isModerator: boolean; };
@@ -384,6 +385,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (!looksLikeUuid(sessionId)) {
         return res.status(400).json({ error: "sessionId_required", hint: "Pass sessionId or use roomName=session-<uuid>" });
       }
+      if (String(roomName) !== `session-${sessionId}`) {
+        return res.status(400).json({ error: "room_session_mismatch" });
+      }
 
       const resolved = await resolveRole({ supabaseUrl, serviceKey, accessToken, sessionId });
 
@@ -445,14 +449,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     let livekitWsUrl = String(process.env.LIVEKIT_URL || "").trim();
 
     let microphoneLocked = false;
+    let cameraLockedUntil: string | null = null;
     if (looksLikeUuid(sessionId)) {
-      const [resolvedServer, mediaPolicy] = await Promise.all([
+      const [resolvedServer, mediaPolicy, cameraExpiry] = await Promise.all([
         resolveAssignedServer({ supabaseUrl, serviceKey, sessionId }),
         resolveMicrophoneLocked({ supabaseUrl, serviceKey, sessionId }),
+        role.userId ? readCameraRestriction(adminClient(supabaseUrl, serviceKey), sessionId, role.userId) : null,
       ]);
       assignedServerId = resolvedServer.assignedServerId;
       livekitWsUrl = resolvedServer.livekitWsUrl;
       microphoneLocked = mediaPolicy;
+      cameraLockedUntil = cameraExpiry && Date.parse(cameraExpiry) > Date.now() ? cameraExpiry : null;
     }
 
     if (!livekitWsUrl) return res.status(500).json({ error: "livekit_url_missing", hint: "Set LIVEKIT_URL or assign a server with ws_url" });
@@ -470,14 +477,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     if (role.isHost || role.isModerator) grant.roomAdmin = true;
 
-    if (microphoneLocked) {
+    if (microphoneLocked || cameraLockedUntil) {
       // The room policy locks microphones, not browser-tab music. Keep tab
       // audio available even before a participant becomes a temporary host.
-      grant.canPublishSources = [
-        TrackSource.CAMERA,
-        TrackSource.SCREEN_SHARE,
-        TrackSource.SCREEN_SHARE_AUDIO,
-      ];
+      grant.canPublishSources = allowedRoomMediaSources(microphoneLocked, !!cameraLockedUntil);
     }
 
     at.addGrant(grant);
@@ -497,7 +500,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       tokenPreview: `${token.slice(0, 18)}...${token.slice(-10)}`,
     });
 
-    return res.status(200).json({ token, url: livekitWsUrl, assignedServerId, isHost: role.isHost, isModerator: role.isModerator, microphoneLocked });
+    return res.status(200).json({ token, url: livekitWsUrl, assignedServerId, isHost: role.isHost, isModerator: role.isModerator, microphoneLocked, cameraLockedUntil });
   } catch (e: any) {
     const msg = String(e?.message || e || "unknown_error");
     console.error("livekit token error:", e);

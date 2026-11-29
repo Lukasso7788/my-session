@@ -13413,6 +13413,8 @@ export function RoomPageLiveKit({
   }, [lowPowerMobileMode, sessionId, authUserId, micOn, camOn]);
 
   const [adminBusyKey, setAdminBusyKey] = useState<string>("");
+  const [cameraRestrictionTarget, setCameraRestrictionTarget] = useState("");
+  const [cameraRestrictionDuration, setCameraRestrictionDuration] = useState("15");
 
   const hostChatOptions = useMemo(() => {
     const me = String(authUserId || "")
@@ -15123,7 +15125,12 @@ export function RoomPageLiveKit({
           .catch((e) => console.warn("attendance join failed:", e));
       }
 
-      const shouldAutoStartCameraOnJoin = !!pj.videoEnabled;
+      const allowedSources = r.localParticipant.permissions?.canPublishSources;
+      const shouldAutoStartCameraOnJoin = !!pj.videoEnabled &&
+        (!allowedSources?.length || allowedSources.includes(Track.sourceToProto(Track.Source.Camera)));
+      if (pj.videoEnabled && !shouldAutoStartCameraOnJoin) {
+        await cleanupPrejoinPreparedVideoTrack().catch(() => {});
+      }
 
       // Camera from prejoin. Important: weak laptops / Firefox should still TRY camera.
       // Heavy FX can fail separately, but camera failure must not break room join.
@@ -15791,6 +15798,18 @@ export function RoomPageLiveKit({
           cameraStopExpectedRef.current = false;
         }
       } else {
+        const sources = lp.permissions?.canPublishSources;
+        if (sources?.length && !sources.includes(Track.sourceToProto(Track.Source.Camera))) {
+          const result = await callAdmin({
+            action: "restore_own_camera",
+            roomName: roomNameForApi,
+            participantIdentity: lp.identity,
+          });
+          if (result.expiresAt) {
+            setMediaWarning(`Camera is restricted until ${new Date(result.expiresAt).toLocaleString()}.`);
+            return;
+          }
+        }
         const cameraResult = await enableLocalCameraWithRecovery(lp, {
           context: "toggle",
           requestedDeviceId: requestedCameraId,
@@ -23968,6 +23987,65 @@ export function RoomPageLiveKit({
                             >
                               Turn camera off
                             </button>
+                          )}
+                          {canModerateTarget && pidBase && pidBase !== authUserId &&
+                            (isHost || isSuperAdmin || pidBase !== sessionOwnerId) && (
+                            <>
+                              <button
+                                type="button"
+                                className={participantActionButtonCls}
+                                aria-expanded={cameraRestrictionTarget === targetIdentity}
+                                onClick={() => {
+                                  setCameraRestrictionTarget(current => current === targetIdentity ? "" : targetIdentity);
+                                  setCameraRestrictionDuration("15");
+                                }}
+                              >
+                                Restrict camera…
+                              </button>
+                              {cameraRestrictionTarget === targetIdentity && (
+                                <form className="space-y-2 p-2" onSubmit={async event => {
+                                  event.preventDefault();
+                                  const minutes = Number(cameraRestrictionDuration);
+                                  if (adminBusyKey || !Number.isInteger(minutes) || minutes < 1 || minutes > 1440) return;
+                                  setAdminBusyKey(`${targetIdentity}:restrict-camera`);
+                                  try {
+                                    const result = await callAdmin({
+                                      action: "restrict_camera",
+                                      roomName: roomNameForApi,
+                                      participantIdentity: targetIdentity,
+                                      durationMinutes: minutes,
+                                    });
+                                    sendRealtimeParticipantControl(targetIdentity, "turn_off_camera");
+                                    setCameraRestrictionTarget("");
+                                    closeTileMenu();
+                                    showSystemNotice({ kind: "info", title: "Camera restricted", body: `Until ${new Date(result.expiresAt).toLocaleString()}.` });
+                                  } catch (error) {
+                                    showSystemNotice({ kind: "error", title: "Could not restrict camera", body: "Please try again." });
+                                  } finally {
+                                    setAdminBusyKey("");
+                                  }
+                                }}>
+                                  <div className="flex flex-wrap gap-1">
+                                    {[[15, "15 min"], [60, "1 h"], [360, "6 h"], [1440, "24 h"]].map(([minutes, label]) => (
+                                      <button key={minutes} type="button"
+                                        aria-pressed={Number(cameraRestrictionDuration) === minutes}
+                                        className="rounded-md border border-current/20 px-2 py-1 text-xs aria-pressed:bg-[#315DCB] aria-pressed:text-white"
+                                        onClick={() => setCameraRestrictionDuration(String(minutes))}>{label}</button>
+                                    ))}
+                                  </div>
+                                  <label className="block text-xs">
+                                    Duration in minutes
+                                    <input type="number" min={1} max={1440} step={1} required
+                                      value={cameraRestrictionDuration}
+                                      onChange={event => setCameraRestrictionDuration(event.target.value)}
+                                      className="mt-1 w-full rounded-md border border-current/20 bg-transparent px-2 py-1" />
+                                  </label>
+                                  <button type="submit" disabled={!!adminBusyKey} className={participantActionButtonCls}>
+                                    Apply camera restriction
+                                  </button>
+                                </form>
+                              )}
+                            </>
                           )}
 
                           <button
