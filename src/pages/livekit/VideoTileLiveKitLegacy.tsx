@@ -70,8 +70,8 @@ function getStatusClass(status: unknown, isLight: boolean): string {
 
     if (key === "afk") {
         return isLight
-            ? "bg-neutral-200 text-neutral-700 border-[#D8D0D0]"
-            : "bg-white/10 text-white/80 border-[#2B2B2B]";
+            ? "bg-[#D9D9D9] text-[#333333] border-transparent"
+            : "bg-[#515151] text-white border-transparent";
     }
 
     if (key === "break") {
@@ -1062,7 +1062,7 @@ function VideoTileInner({
 
                             {status ? (
                                 <span
-                                    className={`pointer-events-auto inline-flex shrink-0 items-center gap-1 rounded-full border px-1.5 py-[1px] text-[10px] leading-none ${getStatusClass(status, false)}`}
+                                    className={`pointer-events-auto inline-flex shrink-0 items-center gap-1 rounded-full border px-1.5 py-[1px] text-[10px] leading-none ${getStatusClass(status, getStatusLabel(status) === "AFK" && !hasCameraOn && isLight)}`}
                                     title={isLocal && status === "skip_deafened" ? "Skip me (room audio muted for you)" : getStatusLabel(status)}
                                 >
                                     <span>{getStatusLabel(status)}</span>

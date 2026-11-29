@@ -299,7 +299,7 @@ export default function RoomTopBar(props: RoomTopBarProps) {
             // The room tooltip extends below this bar. Lift the whole stacking
             // context above the later video grid; its own z-index cannot escape
             // this isolated parent, but fixed room overlays remain above z-60.
-            className={`ms-room-topbar relative isolate z-[60] flex min-w-0 w-full rounded-2xl overflow-visible ${topBarBg}`}
+            className={`ms-room-topbar font-inter relative isolate z-[60] flex min-w-0 w-full rounded-2xl overflow-visible ${topBarBg}`}
         >
             {/* No inner padding: the bar has no border and blends into the room, so padding was only lost space. */}
             <div className="min-w-0 flex-1 overflow-visible">

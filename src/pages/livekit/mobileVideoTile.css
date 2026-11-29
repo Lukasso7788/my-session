@@ -4,7 +4,15 @@
   }
 
   @container room-gallery-tile (max-width: 255px) {
-    .ms-tile-off-label { display: none; }
+    .ms-video-tile .ms-tile-off { padding-bottom: 28px; }
+    .ms-tile-off > :is([data-mobile-pip-avatar], [data-mobile-pip-initials]) {
+      width: clamp(24px, 22cqw, 48px);
+      height: clamp(24px, 22cqw, 48px);
+      flex-shrink: 0;
+      aspect-ratio: 1;
+      font-size: 12px;
+    }
+    .ms-tile-off-label { margin-top: 4px; font-size: 10px; line-height: 12px; }
     .ms-video-tile[data-camera-on="false"] .ms-tile-off::after {
       content: "";
       position: absolute;
@@ -18,9 +26,9 @@
     .ms-video-tile .ms-tile-tasks { padding: 0 7px 37px; }
     .ms-tile-tasks > div > div:first-child { font-size: 10px; line-height: 13px; gap: 5px; }
     .ms-video-tile .ms-tile-caption { inset-inline: 7px; bottom: 6px; gap: 4px; }
-    .ms-tile-caption > div:first-child { max-width: calc(100% - 25px); }
+    .ms-tile-caption > div:first-child { max-width: calc(100% - 30px); }
     .ms-tile-caption button { font-size: 11px; line-height: 13px; }
-    .ms-tile-caption button + span { font-size: 8px; padding-inline: 4px; }
+    .ms-tile-caption button + span { font-size: 9px; padding: 2px 5px; }
     .ms-tile-caption .ms-tile-mic { width: 26px; min-width: 26px; height: 26px; padding: 3px; }
     .ms-tile-mic img { width: 17px; height: 17px; }
   }

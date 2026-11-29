@@ -479,7 +479,7 @@ export function MobileFillLayoutSizing<T extends { id: string }>(props: {
         );
     }
 
-    if (mode === "two" && count > 2) {
+    if (mode === "two" && count >= 2) {
         return (
             <MobileStackLayoutSizing
                 items={items}
@@ -580,10 +580,12 @@ export function MobileStackLayoutSizing<T extends { id: string }>(props: {
     const cols = forcedCols > 0 ? forcedCols : computeMobileCols(count, containerWidth, containerHeight, resolvedMode);
     const rows = chunkItems(items, cols);
     const rowsCount = rows.length || 1;
+    // Keep the two-column gallery centered inside the room, including its vertical insets.
+    const verticalPadding = resolvedMode === "two" ? Math.max(paddingPx, paddingBottomPx) : paddingPx;
 
     const maxGridWidth = calcMaxGridWidthPx({
         containerWidth: containerWidth || 0,
-        containerHeight: containerHeight || 0,
+        containerHeight: Math.max(0, (containerHeight || 0) - (resolvedMode === "two" ? 2 * (verticalPadding - paddingPx) : 0)),
         cols,
         rows: rowsCount,
         gapPx,
@@ -595,14 +597,15 @@ export function MobileStackLayoutSizing<T extends { id: string }>(props: {
 
     return (
         <div
-            className="w-full h-full min-h-0 overflow-y-auto flex justify-center items-center"
+            className="w-full h-full min-w-0 min-h-0 overflow-y-auto flex flex-col"
             style={{
                 padding: paddingPx,
-                paddingBottom: paddingBottomPx,
+                paddingTop: verticalPadding,
+                paddingBottom: resolvedMode === "two" ? verticalPadding : paddingBottomPx,
             }}
         >
             <div
-                className="w-full flex flex-col"
+                className="w-full min-w-0 shrink-0 flex flex-col mx-auto my-auto"
                 style={{
                     gap: gapPx,
                     maxWidth: maxGridWidth ? `${maxGridWidth}px` : undefined,
