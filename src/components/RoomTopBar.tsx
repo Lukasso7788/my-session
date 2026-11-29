@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { SessionStageBar } from "./SessionStageBar";
 import { RoomStageTimer } from "./RoomStageTimer";
 import { Icon, ParticipantsSmartIcon, type RoomTheme } from "./VideoControls";
+import { Pencil } from "lucide-react";
 
 type HostProfile = {
     id: string;
@@ -155,7 +156,7 @@ export default function RoomTopBar(props: RoomTopBarProps) {
             onClick={() => window.dispatchEvent(new Event("mysession:toggle-soundscape-mute"))}
             disabled={!mobileMusicState.active}
             className={[
-                "lg:hidden flex h-[32px] w-[84px] max-[480px]:w-[78px] shrink-0 items-center justify-center rounded-full border transition",
+                "lg:hidden flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border transition",
                 "disabled:cursor-default disabled:opacity-35",
                 isLight
                     ? "border-[#CFCFCF] bg-[#E1E3E6] text-[#2F2F2F] hover:bg-[#E0E0E0]"
@@ -223,8 +224,8 @@ export default function RoomTopBar(props: RoomTopBarProps) {
         const surface = isLight
             ? "border-[#CFCFCF] bg-[#E1E3E6] text-black/75 hover:bg-[#E0E0E0]"
             : "border-[#2B2B2B] bg-[#1B1B1B]/60 text-[#F1F1F1]/85 hover:bg-[#242424]";
-        const width = compact ? "w-[142px]" : "w-[190px]";
-        const common = `${width} h-9 rounded-xl border px-3 text-[12px] font-inter transition overflow-hidden`;
+        const size = compact ? "w-[68px] h-8 px-1 text-[10px]" : "w-[190px] h-9 px-3 text-[12px]";
+        const common = `${size} rounded-xl border font-inter transition overflow-hidden`;
 
         if (temporaryHostProfile) {
             const hostName = String(temporaryHostProfile.full_name || "Participant");
@@ -271,10 +272,10 @@ export default function RoomTopBar(props: RoomTopBarProps) {
                 >
                     <span className={`absolute inset-0 flex items-center justify-center gap-1.5 transition-all duration-500 ${showStepInPrompt ? "-translate-y-2 opacity-0" : "translate-y-0 opacity-100"}`}>
                         <ParticipantsSmartIcon theme={theme} className="h-4 w-4 opacity-90" />
-                        <span className="truncate"><span className="font-light">Session owner:</span> <strong>{String(hostProfile?.full_name || "Owner")}</strong></span>
+                        <span className="truncate">{compact ? "Host" : <><span className="font-light">Session owner:</span> <strong>{String(hostProfile?.full_name || "Owner")}</strong></>}</span>
                     </span>
                     <span className={`absolute inset-0 flex items-center justify-center font-semibold transition-all duration-500 ${showStepInPrompt ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"}`}>
-                        {activeRoomHostBusy ? "Claiming…" : "Step in as host"}
+                        {activeRoomHostBusy ? "Claiming…" : compact ? "Host now" : "Step in as host"}
                     </span>
                 </button>
             );
@@ -288,7 +289,7 @@ export default function RoomTopBar(props: RoomTopBarProps) {
                 title={ownerIsActive ? "Session owner is hosting" : "Session owner profile"}
             >
                 <ParticipantsSmartIcon theme={theme} className="h-4 w-4 opacity-90" />
-                <span className="truncate"><span className="font-light">Session owner:</span> <strong>{String(hostProfile.full_name || "Owner")}</strong></span>
+                <span className="truncate">{compact ? "Host" : <><span className="font-light">Session owner:</span> <strong>{String(hostProfile.full_name || "Owner")}</strong></>}</span>
             </button>
         ) : null;
     };
@@ -311,7 +312,7 @@ export default function RoomTopBar(props: RoomTopBarProps) {
                                     tabIndex={titleTruncated ? 0 : undefined}
                                     aria-label={titleTruncated ? sessionTitle || "Session" : undefined}
                                 >
-                                    <p ref={titleRef} className={`truncate font-inter font-semibold text-[16px] sm:text-[18px] ${strongText}`}>
+                                    <p ref={titleRef} className={`truncate font-inter font-semibold text-[13px] sm:text-[18px] ${strongText}`}>
                                         {sessionTitle || "Session"}
                                     </p>
                                     {titleTruncated && (
@@ -326,7 +327,7 @@ export default function RoomTopBar(props: RoomTopBarProps) {
 
                                 <span
                                     className={[
-                                        "shrink-0 px-2 py-[3px] rounded-lg border text-[12px] font-inter",
+                                        "shrink-0 px-1.5 py-[3px] rounded-lg border text-[10px] sm:px-2 sm:text-[12px] font-inter tabular-nums",
                                         chipBg,
                                         mutedText,
                                     ].join(" ")}
@@ -419,28 +420,17 @@ export default function RoomTopBar(props: RoomTopBarProps) {
                             )}
                             {isInfiniteRoom && renderInfiniteHostControl(false)}
                         </div>
-                    </div>
-
-                    <div className="relative z-10 flex lg:hidden flex-wrap items-center justify-start gap-2">
-                        {showTimer && <RoomStageTimer theme={theme} remainingTime={remainingTime} currentStage={currentStage} />}
-
+                    <div className="relative z-10 flex shrink-0 items-center gap-1.5 lg:hidden">
                         <button
                             onClick={onToggleTheme}
-                            className={`${switchTrack} ${switchTrackCls}`}
+                            className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl border ${switchTrackCls}`}
                             title="Toggle theme"
                             aria-label="Toggle theme"
                             type="button"
                         >
-                            <div
-                                className={switchThumb}
-                                style={{ transform: thumbTranslate }}
-                            >
-                                <Icon
-                                    name={isLight ? "theme-sun" : "theme-moon"}
-                                    theme={theme}
-                                    className="w-4 h-4 text-black/80"
-                                />
-                            </div>
+                            <span className="grid h-5 w-5 place-items-center rounded-full bg-white">
+                                <Icon name={isLight ? "theme-sun" : "theme-moon"} theme={theme} className="h-3.5 w-3.5" />
+                            </span>
                         </button>
 
                         {renderMobileMusicMute()}
@@ -448,7 +438,7 @@ export default function RoomTopBar(props: RoomTopBarProps) {
                         {!isInfiniteRoom && !!hostProfile && (
                             <button
                                 onClick={onOpenHostProfile}
-                                className={`w-10 h-10 rounded-2xl flex items-center justify-center border transition ${isLight
+                                className={`w-8 h-8 rounded-xl flex items-center justify-center border transition ${isLight
                                     ? "border-[#CFCFCF] bg-[#E1E3E6] hover:bg-[#E0E0E0] text-black/70"
                                     : "border-[#2B2B2B] bg-[#1B1B1B]/60 hover:bg-[#242424] text-white/85"
                                     }`}
@@ -464,27 +454,12 @@ export default function RoomTopBar(props: RoomTopBarProps) {
                         )}
                         {isInfiniteRoom && renderInfiniteHostControl(true)}
                     </div>
+                    </div>
 
                     {showStageBar && (
-                        <div className="relative z-30 mt-1 w-full overflow-visible pt-1 lg:hidden">
-                            <div className="group relative z-30 overflow-visible">
-                                {showEditTimeline && (
-                                    <button
-                                        type="button"
-                                        onClick={onEditTimeline}
-                                        className={[
-                                            "absolute right-0 -top-10 z-20 rounded-xl px-3 py-1.5 text-[12px] font-semibold border shadow-lg transition",
-                                            "opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100",
-                                            isLight
-                                                ? "bg-[#F2F3F5] border-[#CFCFCF] text-black/75 hover:bg-[#E1E3E6]"
-                                                : "bg-[#1B1B1B] border-[#2B2B2B] text-white/85 hover:bg-[#1B1B1B]",
-                                        ].join(" ")}
-                                        title="Edit timeline"
-                                    >
-                                        Edit timeline
-                                    </button>
-                                )}
-
+                        <div className="relative z-30 flex min-w-0 items-center gap-2 overflow-visible lg:hidden">
+                            {showTimer && <RoomStageTimer theme={theme} remainingTime={remainingTime} currentStage={currentStage} compact />}
+                            <div className="relative min-w-0 flex-1 overflow-visible">
                                 <SessionStageBar
                                     stages={stages as any}
                                     startTime={stagebarStartTime}
@@ -497,6 +472,12 @@ export default function RoomTopBar(props: RoomTopBarProps) {
                                     tooltipPlacement="bottom"
                                 />
                             </div>
+                            {showEditTimeline && (
+                                <button type="button" onClick={onEditTimeline} aria-label="Edit timeline" title="Edit timeline"
+                                    className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl border ${switchTrackCls}`}>
+                                    <Pencil size={14} aria-hidden="true" />
+                                </button>
+                            )}
                         </div>
                     )}
                 </div>

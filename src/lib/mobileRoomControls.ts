@@ -24,27 +24,13 @@ function findButtons() {
     );
   }) || null;
 
-  const chat = buttons.find(
-    (button) =>
-      button.dataset.mysessionMobileProxy !== "true" &&
-      button.title === "Chat" &&
-      String(button.className).includes("min-w-10"),
-  ) || null;
-
-  const tasks = buttons.find(
-    (button) =>
-      button.dataset.mysessionMobileProxy !== "true" &&
-      button.title === "Tasks" &&
-      String(button.className).includes("min-w-10"),
-  ) || null;
-
   const more = buttons.find(
     (button) =>
       button.dataset.mysessionMobileProxy !== "true" &&
       button.title === "Menu",
   ) || null;
 
-  return { screenShare, voice, chat, tasks, more };
+  return { screenShare, voice, more };
 }
 
 function ensureStyle() {
@@ -52,73 +38,13 @@ function ensureStyle() {
   const style = document.createElement("style");
   style.id = STYLE_ID;
   style.textContent = `
-    @media (max-width: ${MOBILE_MAX_WIDTH}px) {
-      button[data-mysession-mobile-replaced="true"] {
-        display: none !important;
-      }
-
-      button[data-mysession-mobile-proxy="true"] {
-        display: flex !important;
-      }
-    }
-
     @media (min-width: ${MOBILE_MAX_WIDTH + 1}px) {
-      button[data-mysession-mobile-proxy="true"],
       button[data-mysession-mobile-menu-extra="true"] {
         display: none !important;
       }
     }
   `;
   document.head.appendChild(style);
-}
-
-function makeProxyButton(
-  source: HTMLButtonElement,
-  target: HTMLButtonElement,
-  key: "chat" | "tasks",
-) {
-  const proxy = source.cloneNode(true) as HTMLButtonElement;
-  proxy.dataset.mysessionMobileProxy = "true";
-  proxy.dataset.mysessionMobileProxyKind = key;
-  proxy.removeAttribute("id");
-  proxy.removeAttribute("aria-pressed");
-  proxy.disabled = false;
-  proxy.classList.remove("hidden");
-  proxy.classList.add("w-10", "px-0");
-  proxy.title = key === "chat" ? "Chat" : "Tasks";
-  proxy.setAttribute("aria-label", proxy.title);
-
-  proxy.addEventListener("click", (event) => {
-    event.preventDefault();
-    event.stopPropagation();
-    target.click();
-  });
-
-  return proxy;
-}
-
-function ensureMainButtonSwap() {
-  const { screenShare, voice, chat, tasks } = findButtons();
-  if (!screenShare || !voice || !chat || !tasks) return;
-
-  screenShare.dataset.mysessionMobileReplaced = "true";
-  voice.dataset.mysessionMobileReplaced = "true";
-
-  let tasksProxy = document.querySelector<HTMLButtonElement>(
-    'button[data-mysession-mobile-proxy-kind="tasks"]',
-  );
-  if (!tasksProxy || !tasksProxy.isConnected) {
-    tasksProxy = makeProxyButton(tasks, tasks, "tasks");
-    screenShare.parentNode?.insertBefore(tasksProxy, screenShare);
-  }
-
-  let chatProxy = document.querySelector<HTMLButtonElement>(
-    'button[data-mysession-mobile-proxy-kind="chat"]',
-  );
-  if (!chatProxy || !chatProxy.isConnected) {
-    chatProxy = makeProxyButton(chat, chat, "chat");
-    voice.parentNode?.insertBefore(chatProxy, voice);
-  }
 }
 
 function menuItemTemplate(more: HTMLButtonElement) {
@@ -194,7 +120,7 @@ function ensureMoreMenuItems() {
 function removeMobileOnlyNodes() {
   document
     .querySelectorAll<HTMLElement>(
-      '[data-mysession-mobile-proxy="true"], [data-mysession-mobile-menu-extra="true"]',
+      '[data-mysession-mobile-menu-extra="true"]',
     )
     .forEach((node) => node.remove());
 }
@@ -213,7 +139,6 @@ export function installMobileRoomControls() {
       return;
     }
 
-    ensureMainButtonSwap();
     ensureMoreMenuItems();
   };
 

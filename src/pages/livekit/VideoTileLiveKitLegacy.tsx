@@ -3,6 +3,7 @@ import { Track, LocalAudioTrack, RemoteAudioTrack } from "livekit-client";
 import { BarVisualizer } from "@livekit/components-react";
 import { Check, Pencil } from "lucide-react";
 import { ParticipantTimeLabel } from "./ParticipantTimeLabel";
+import "./mobileVideoTile.css";
 
 type RoomTheme = "dark" | "light";
 export type CameraFramingMode = "full" | "fill";
@@ -294,7 +295,7 @@ function MicBadgeWithBarVisualizer({
 
     return (
         <div
-            className={`pointer-events-auto relative flex h-6 min-w-6 shrink-0 items-center justify-center overflow-hidden rounded-[10px] border p-1 backdrop-blur-md ${badgeBaseClass}`}
+            className={`ms-tile-mic pointer-events-auto relative flex h-6 min-w-6 shrink-0 items-center justify-center overflow-hidden rounded-[10px] border p-1 backdrop-blur-md ${badgeBaseClass}`}
             title={
                 micMuted ? "Microphone off" : speaking ? "Speaking" : "Microphone on"
             }
@@ -733,7 +734,7 @@ function VideoTileInner({
                 });
             }}
             className={
-                "group relative h-full w-full min-h-0 min-w-0 overflow-hidden border transition-[border-color,box-shadow] duration-300 ease-out " +
+                "ms-video-tile group relative h-full w-full min-h-0 min-w-0 overflow-hidden border transition-[border-color,box-shadow] duration-300 ease-out " +
                 (isCompact ? "rounded-xl " : "rounded-2xl ") +
                 speakingFrameClass +
                 " " +
@@ -742,7 +743,7 @@ function VideoTileInner({
         >
             <div className="absolute inset-0">
                 <div
-                    className={`absolute inset-0 flex flex-col items-center justify-center motion-reduce:!transition-none ${offStateClass}`}
+                    className={`ms-tile-off absolute inset-0 flex flex-col items-center justify-center motion-reduce:!transition-none ${offStateClass}`}
                     aria-hidden={cameraLayerVisible}
                     style={{
                         opacity: cameraLayerVisible ? 0 : 1,
@@ -770,7 +771,7 @@ function VideoTileInner({
                         </div>
                     )}
 
-                    <div className="mt-2 text-[11px] opacity-75">Camera off</div>
+                    <div className="ms-tile-off-label mt-2 text-[11px] opacity-75">Camera off</div>
 
                     {debugSizing && sizeText ? (
                         <div className="text-[10px] opacity-70 mt-1">{sizeText}</div>
@@ -924,7 +925,7 @@ function VideoTileInner({
             {!accountabilityWall && showTaskOverlay && safeTaskList.length ? (
                 <div
                     className={[
-                        "pointer-events-none absolute inset-0 z-[13] flex min-h-0 w-full flex-col justify-end overflow-hidden px-3 transition-all duration-300 ease-out",
+                        "ms-tile-tasks pointer-events-none absolute inset-0 z-[13] flex min-h-0 w-full flex-col justify-end overflow-hidden px-3 transition-all duration-300 ease-out",
                         isCompact ? "pb-[2.5rem]" : "pb-[3rem]",
                         // Camera off in a light room: no shade (dark text on a light tile).
                         // Camera on, or camera off in a dark room: the same hover shade.
@@ -1048,7 +1049,7 @@ function VideoTileInner({
                 </div>
             ) : (
                 <div
-                    className={`pointer-events-none absolute z-[14] flex min-w-0 items-end justify-between gap-[0.5rem] ${!hasCameraOn && isLight ? "text-[#242424]" : "text-white"} ${isCompact ? "inset-x-[0.55rem] bottom-[0.45rem]" : "inset-x-[0.75rem] bottom-[0.65rem]"}`}
+                    className={`ms-tile-caption pointer-events-none absolute z-[14] flex min-w-0 items-end justify-between gap-[0.5rem] ${!hasCameraOn && isLight ? "text-[#242424]" : "text-white"} ${isCompact ? "inset-x-[0.55rem] bottom-[0.45rem]" : "inset-x-[0.75rem] bottom-[0.65rem]"}`}
                 >
                     <div className="min-w-0 max-w-[calc(100%_-_2.5rem)]">
                         <div className="flex min-w-0 items-center gap-[0.4rem]">

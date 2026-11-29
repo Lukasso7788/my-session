@@ -19444,7 +19444,7 @@ export function RoomPageLiveKit({
 
     return (
       <div
-        className={`relative group w-full min-w-0 min-h-0 ${t.kind === "screen" ? "ms-screen-share-tile" : ""}`}
+        className={`relative group w-full min-w-0 min-h-0 ${t.kind === "screen" ? "ms-screen-share-tile" : "ms-room-gallery-tile"}`}
         data-screen-tile-id={t.kind === "screen" ? t.id : undefined}
         style={{ aspectRatio: "16 / 9" }}
       >

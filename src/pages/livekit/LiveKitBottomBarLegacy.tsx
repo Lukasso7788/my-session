@@ -404,10 +404,10 @@ export function LiveKitBottomBar(props: {
             </button>
         ) : null;
 
-    const chatBtn = (
-        <button onClick={onOpenChat} className={`relative ${sideButtonClass("chat")}`} title="Chat" type="button">
+    const renderChatButton = (mobile = false) => (
+        <button onClick={onOpenChat} className={`relative ${sideButtonClass("chat")} ${mobile ? "w-10 px-0 min-[481px]:hidden" : ""}`} title="Chat" aria-label={unreadChat ? `Chat, ${unreadChat} unread` : "Chat"} type="button">
             <Icon name="chat" theme={sideIconTheme("chat")} className="w-[20px] h-[20px]" />
-            <span className={sideControlLabelClass}>Chat</span>
+            <span className={mobile ? "sr-only" : sideControlLabelClass}>Chat</span>
             {unreadChat > 0 && (
                 <span className={["absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold flex items-center justify-center", isLight ? "bg-[#1B1B1B] text-white" : "bg-[#1B1B1B] text-white"].join(" ")}>
                     {unreadChat > 99 ? "99+" : unreadChat}
@@ -423,10 +423,11 @@ export function LiveKitBottomBar(props: {
         </button>
     );
 
-    const tasksBtn = (
-        <button onClick={onOpenTasks} className={sideButtonClass("tasks")} title="Tasks" type="button">
-            <Icon name="tasks" theme={sideIconTheme("tasks")} className="w-[20px] h-[20px]" />
-            <span className={sideControlLabelClass}>Tasks</span>
+    const renderTasksButton = (mobile = false) => (
+        <button onClick={onOpenTasks} className={`${sideButtonClass("tasks")} ${mobile ? "w-10 px-0 min-[481px]:hidden" : ""}`} title="Tasks" aria-label="Tasks" type="button">
+            {mobile ? <span aria-hidden="true" className="h-5 w-5 bg-current" style={{ mask: 'url("/icons/tasks-light.svg") center / contain no-repeat' }} />
+                : <Icon name="tasks" theme={sideIconTheme("tasks")} className="w-[20px] h-[20px]" />}
+            <span className={mobile ? "sr-only" : sideControlLabelClass}>Tasks</span>
         </button>
     );
 
@@ -927,11 +928,12 @@ export function LiveKitBottomBar(props: {
                                 </div>
                             ) : null}
                         </div>
+                        {renderTasksButton(true)}
                         <button
                             onClick={onToggleScreenShare}
                             disabled={!connected}
                             className={
-                                centerControlClass + " disabled:opacity-50 " +
+                                centerControlClass + " max-[481px]:hidden disabled:opacity-50 " +
                                 (screenShareOn
                                     ? roomMediaControlPalette.sharing
                                     : ctlBtnBase)
@@ -947,12 +949,13 @@ export function LiveKitBottomBar(props: {
                             <span className="sr-only">Share</span>
                         </button>
 
+                        {renderChatButton(true)}
                         {onToggleVoiceUi ? (
                             <button
                                 onClick={onToggleVoiceUi}
                                 disabled={!connected}
                                 className={
-                                    "relative " + centerControlClass + " disabled:opacity-50 " +
+                                    "relative " + centerControlClass + " max-[481px]:hidden disabled:opacity-50 " +
                                     (voiceUiMode === "always"
                                         ? "bg-[#5286F6] hover:bg-[#4678E4] text-white"
                                         : voiceUiMode === "hotkey"
@@ -1062,8 +1065,8 @@ export function LiveKitBottomBar(props: {
                     <div className="flex items-center justify-end gap-2">
                         <div className="hidden md:flex items-center gap-2">
                             {participantsBtn}
-                            {chatBtn}
-                            {tasksBtn}
+                            {renderChatButton()}
+                            {renderTasksButton()}
                             {soundscapesBtn}
                         </div>
                     </div>
