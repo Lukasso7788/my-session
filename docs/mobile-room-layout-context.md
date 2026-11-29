@@ -4,6 +4,8 @@ Revision: the fixture fills the phone viewport and reproduces the room's origina
 
 The local preview is set to 360 px. The 360×800 screenshot was checked for the two-row header, compact tiles, layout selector, Tasks and unread Chat badge. Preview fixtures and screenshots are local review files.
 
+Compact typography is scoped to the mobile two-column gallery. One-column and One line bypass the narrow tile styles even when their cards are narrow. Two-column avatars are centered in the space above the task and name.
+
 The [project architecture](my-session-project-context.md) covers MySession's React/Vite frontend, Supabase identity, database and realtime, Vercel endpoints and LiveKit room stack. The regular room is `src/pages/RoomPageLiveKit.tsx`. The Android APK loads this web UI. A future website deployment is enough for these layout changes.
 
 - `src/components/RoomTopBar.tsx` groups the mobile/tablet title, count and actions in the first row, and the timer, stage timeline and optional edit control in the second row. The desktop layout still uses its existing controls.

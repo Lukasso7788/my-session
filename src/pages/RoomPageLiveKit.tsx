@@ -19357,7 +19357,7 @@ export function RoomPageLiveKit({
     return () => document.removeEventListener("fullscreenchange", onFullscreenChange);
   }, []);
 
-  const renderTile = (t: TileModel) => {
+  const renderTile = (t: TileModel, compactMobileGallery = false) => {
     const isMenuOpen = openTileAdminMenuId === t.id;
     const isFullscreenScreenShare =
       t.kind === "screen" && fullscreenScreenTileId === t.id;
@@ -19444,7 +19444,7 @@ export function RoomPageLiveKit({
 
     return (
       <div
-        className={`relative group w-full min-w-0 min-h-0 ${t.kind === "screen" ? "ms-screen-share-tile" : "ms-room-gallery-tile"}`}
+        className={`relative group w-full min-w-0 min-h-0 ${t.kind === "screen" ? "ms-screen-share-tile" : compactMobileGallery ? "ms-room-gallery-tile" : ""}`}
         data-screen-tile-id={t.kind === "screen" ? t.id : undefined}
         style={{ aspectRatio: "16 / 9" }}
       >
@@ -20119,7 +20119,7 @@ export function RoomPageLiveKit({
                 layoutPreset={videoTileLayoutPreset}
                 customColumns={videoTileLayoutColumns}
                 customRows={videoTileLayoutRows}
-                renderItem={(t) => renderTile(t)}
+                renderItem={(t) => renderTile(t, mobileVideoLayoutMode === "two")}
               />
             ) : (
               <MobileStackLayoutSizing<TileModel>
@@ -20131,7 +20131,7 @@ export function RoomPageLiveKit({
                 layoutPreset={videoTileLayoutPreset}
                 customColumns={videoTileLayoutColumns}
                 customRows={videoTileLayoutRows}
-                renderItem={(t) => renderTile(t)}
+                renderItem={(t) => renderTile(t, mobileVideoLayoutMode === "two")}
               />
             )}
           </div>

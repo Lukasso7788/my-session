@@ -5,13 +5,14 @@
 
   @container room-gallery-tile (max-width: 255px) {
     .ms-video-tile .ms-tile-off {
-      justify-content: flex-start;
-      padding-top: 7px;
+      padding-bottom: 50px;
     }
 
     .ms-tile-off > :is([data-mobile-pip-avatar], [data-mobile-pip-initials]) {
-      width: clamp(24px, 18cqw, 42px);
-      height: clamp(24px, 18cqw, 42px);
+      width: clamp(26px, 25cqw, 56px);
+      height: clamp(26px, 25cqw, 56px);
+      max-height: 100%;
+      aspect-ratio: 1;
       font-size: 12px;
       box-shadow: none;
     }
