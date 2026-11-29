@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowDownToLine, ArrowRight, Check, Monitor, Smartphone } from "lucide-react";
-import { ANDROID_APP_PAGE_PATH, WINDOWS_APP_DOWNLOAD } from "../lib/appDownloads";
+import { ANDROID_APP_PAGE_PATH, MAC_APP_DOWNLOAD, WINDOWS_APP_DOWNLOAD } from "../lib/appDownloads";
 
 export default function DownloadAppPage() {
     useEffect(() => {
@@ -49,6 +49,16 @@ export default function DownloadAppPage() {
                         <Link to={ANDROID_APP_PAGE_PATH} className="mt-5 inline-flex items-center gap-2 rounded text-sm font-medium text-[#315DCB] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#5288FF]">Get the Android app <ArrowRight size={15} aria-hidden="true" /></Link>
                     </section>
                 </div>
+
+                <section id="macos" aria-labelledby="macos-app-heading" className="mt-5 scroll-mt-24 rounded-3xl border border-[#DFE4EB] bg-white p-6 sm:p-8">
+                    <h2 id="macos-app-heading" className="text-2xl font-semibold">MySession for macOS</h2>
+                    <p className="mt-2 text-sm leading-6 text-[#686C73]">Preview {MAC_APP_DOWNLOAD.version}. Choose the chip listed in About This Mac.</p>
+                    <div className="mt-5 flex flex-wrap gap-3">
+                        <a href={MAC_APP_DOWNLOAD.appleSilicon} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#2F2F2F] px-5 py-3 text-sm font-semibold text-white hover:bg-[#444444]"><ArrowDownToLine size={18} aria-hidden="true" /> Apple Silicon</a>
+                        <a href={MAC_APP_DOWNLOAD.intel} className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[#DFE4EB] px-5 py-3 text-sm font-semibold hover:bg-[#F1F4F8]"><ArrowDownToLine size={18} aria-hidden="true" /> Intel Mac</a>
+                    </div>
+                    <p className="mt-3 text-sm text-[#686C73]">Open the DMG and drag MySession to Applications. This preview is not notarized by Apple.</p>
+                </section>
 
                 <section aria-labelledby="app-install-heading" className="mt-10 rounded-3xl border border-[#E2E5EA] bg-white p-6 sm:p-8">
                     <h2 id="app-install-heading" className="text-lg font-semibold">Ready in a few steps</h2>
