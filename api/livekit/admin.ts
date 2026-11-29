@@ -3521,9 +3521,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         return res.status(200).json({ ok: true });
       }
 
-      if ((!actor.isHost && !actor.isModerator && !actor.isSuperAdmin) ||
-          targetUserId === actor.userId ||
-          (!actor.isHost && !actor.isSuperAdmin && targetUserId === actor.hostId)) {
+      if (!actor.isSuperAdmin || targetUserId === actor.userId) {
         return res.status(403).json({ error: "forbidden" });
       }
       const minutes = cameraRestrictionMinutes(body.durationMinutes);

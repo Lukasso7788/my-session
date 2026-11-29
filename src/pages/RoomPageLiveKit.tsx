@@ -23988,8 +23988,7 @@ export function RoomPageLiveKit({
                               Turn camera off
                             </button>
                           )}
-                          {canModerateTarget && pidBase && pidBase !== authUserId &&
-                            (isHost || isSuperAdmin || pidBase !== sessionOwnerId) && (
+                          {isSuperAdmin && !targetTile.isLocal && targetIdentity && pidBase && pidBase !== authUserId && (
                             <>
                               <button
                                 type="button"
