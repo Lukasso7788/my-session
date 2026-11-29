@@ -1,0 +1,46 @@
+name: MySession macOS preview
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/macos-preview]
+    paths: ['desktop/**', '.github/workflows/desktop-macos.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run dist:mac
+      - name: Verify both architectures and bundles
+        run: |
+          set -euo pipefail
+          for arch in arm64 x64; do
+            case "$arch" in
+              arm64) binary_arch=arm64; folder=mac-arm64 ;;
+              x64) binary_arch=x86_64; folder=mac ;;
+            esac
+            app="dist/$folder/MySession.app"
+            test "$(lipo -archs "$app/Contents/MacOS/MySession")" = "$binary_arch"
+            /usr/libexec/PlistBuddy -c 'Print :CFBundleURLTypes:0:CFBundleURLSchemes:0' "$app/Contents/Info.plist" | grep -qx mysession
+            codesign --verify --deep --strict "$app"
+            hdiutil verify dist/MySession-*-mac-"$arch".dmg
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mysession-macos-preview
+          path: desktop/dist/*.dmg
+          if-no-files-found: error

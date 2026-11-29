@@ -1,14 +1,15 @@
 {
   "name": "mysession-desktop",
   "version": "0.4.4",
-  "description": "MySession desktop for Windows",
+  "description": "MySession desktop",
   "author": "MySession",
   "private": true,
   "main": "main.cjs",
   "scripts": {
     "test": "node --test *.test.mjs",
     "start": "electron .",
-    "dist:win": "electron-builder --win nsis --publish never"
+    "dist:win": "electron-builder --win nsis --publish never",
+    "dist:mac": "electron-builder --mac dmg --arm64 --x64 --publish never"
   },
   "devDependencies": {
     "electron": "45.3.2",
@@ -56,6 +57,18 @@
           ]
         }
       ]
+    },
+    "mac": {
+      "icon": "icon.png",
+      "artifactName": "MySession-${version}-mac-${arch}.${ext}",
+      "category": "public.app-category.productivity",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "notarize": false,
+      "extendInfo": {
+        "NSCameraUsageDescription": "MySession uses your camera when you turn on video in a room.",
+        "NSMicrophoneUsageDescription": "MySession uses your microphone when you turn it on in a room."
+      }
     },
     "nsis": {
       "perMachine": false,

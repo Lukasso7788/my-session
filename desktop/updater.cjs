@@ -33,7 +33,7 @@ function setupUpdates(parent, prepareQuit) {
   };
   const fail = () => publish({ status: "error" });
   const check = async () => {
-    if (!app.isPackaged || checking || downloading || state.status === "ready") return;
+    if (process.platform !== "win32" || !app.isPackaged || checking || downloading || state.status === "ready") return;
     checking = true;
     try { await autoUpdater.checkForUpdates(); }
     catch {
