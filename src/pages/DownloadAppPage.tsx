@@ -25,12 +25,12 @@ export default function DownloadAppPage() {
                     <section id="windows" aria-labelledby="windows-app-heading" className="scroll-mt-24 rounded-3xl border border-[#DFE4EB] bg-white p-6 shadow-sm sm:p-8">
                         <div className="flex items-center justify-between gap-3">
                             <div className="grid h-12 w-12 place-items-center rounded-2xl bg-[#EDF3FF] text-[#315DCB]"><Monitor size={24} aria-hidden="true" /></div>
-                            <span className="rounded-full bg-[#F1F4F8] px-3 py-1 text-xs font-medium text-[#60656E]">Available now</span>
+                            <span className="rounded-full bg-[#F1F4F8] px-3 py-1 text-xs font-medium text-[#60656E]">Local Voice Preview</span>
                         </div>
                         <h2 id="windows-app-heading" className="mt-6 text-2xl font-semibold">MySession for Windows</h2>
                         <p className="mt-2 text-sm leading-6 text-[#686C73]">Your rooms, your account, and your community — in a dedicated desktop app.</p>
                         <ul className="mt-6 space-y-3 text-sm text-[#50555E]">
-                            {["Use your existing MySession account", "Keep your sessions in their own window", "Check for app updates from the app menu"].map(text => (
+                            {["Use your existing MySession account", "Keep your sessions in their own window", "Use local AI voice controls after downloading the models in a room"].map(text => (
                                 <li key={text} className="flex items-start gap-2.5"><Check size={16} className="mt-0.5 shrink-0 text-[#5288FF]" aria-hidden="true" />{text}</li>
                             ))}
                         </ul>
@@ -38,7 +38,7 @@ export default function DownloadAppPage() {
                             <ArrowDownToLine size={18} aria-hidden="true" /> Download for Windows
                         </a>
                         <p className="mt-3 text-center text-xs leading-5 text-[#737780]">{WINDOWS_APP_DOWNLOAD.platform} · Version {WINDOWS_APP_DOWNLOAD.version} · {WINDOWS_APP_DOWNLOAD.size}</p>
-                        <p className="mt-1 text-center text-xs text-[#737780]">Installer hosted on our GitHub releases.</p>
+                        <p className="mt-1 text-center text-xs text-[#737780]">Unsigned preview installer hosted on GitHub.</p>
                     </section>
 
                     <section id="android" aria-labelledby="android-app-heading" className="scroll-mt-24 rounded-3xl border border-[#E2E5EA] bg-[#F0F2F5] p-6 sm:p-8">
