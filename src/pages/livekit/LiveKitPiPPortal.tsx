@@ -281,7 +281,7 @@ export default function LiveKitPiPPortal({
         <div className={`h-full w-full min-h-0 min-w-0 flex flex-col overflow-hidden ${shellBg}`}>
             <div
                 hidden={compact}
-                className={`font-inter shrink-0 border-b px-[clamp(0.5rem,1.7vw,0.85rem)] py-[clamp(0.42rem,1.4vw,0.68rem)] ${headerBg}`}
+                className={`shrink-0 border-b px-[clamp(0.5rem,1.7vw,0.85rem)] py-[clamp(0.42rem,1.4vw,0.68rem)] ${headerBg}`}
             >
                 <div className="flex items-center justify-between gap-[clamp(0.35rem,0.9vw,0.7rem)]">
                     <div className="min-w-0">
@@ -380,26 +380,20 @@ export default function LiveKitPiPPortal({
                             <div
                                 className="grid h-full w-full min-h-0 min-w-0 overflow-hidden"
                                 style={{
-                                    // Two tracks per tile allow half-column offsets in the final row.
-                                    gridTemplateColumns: `repeat(${resolvedGalleryColumns * 2}, minmax(0, 1fr))`,
+                                    gridTemplateColumns: `repeat(${resolvedGalleryColumns}, minmax(0, 1fr))`,
                                     gridTemplateRows: `repeat(${resolvedGalleryRows}, minmax(0, 1fr))`,
                                     gap: "clamp(0.28rem,0.8vw,0.5rem)",
                                 }}
                             >
-                                {pipGalleryTiles.map((t, index) => {
-                                    const row = Math.floor(index / resolvedGalleryColumns);
-                                    const itemsInRow = Math.min(resolvedGalleryColumns, pipGalleryTiles.length - row * resolvedGalleryColumns);
-                                    const column = (index % resolvedGalleryColumns) * 2 + (resolvedGalleryColumns - itemsInRow) + 1;
-                                    return (
-                                        <div
-                                            key={`pip-gallery-${t.id}`}
-                                            className="min-h-0 min-w-0 overflow-hidden rounded-2xl"
-                                            style={{ gridRow: row + 1, gridColumn: `${column} / span 2` }}
-                                        >
-                                            {renderTile(t)}
-                                        </div>
-                                    );
-                                })}
+                                {pipGalleryTiles.map((t) => (
+                                    <div
+                                        key={`pip-gallery-${t.id}`}
+                                        className="min-h-0 min-w-0 overflow-hidden rounded-2xl"
+                                        style={{ minHeight: 0, minWidth: 0 }}
+                                    >
+                                        {renderTile(t)}
+                                    </div>
+                                ))}
                             </div>
                         ) : (
                             <div className={`flex h-full items-center justify-center text-[0.8rem] ${isLight ? "text-black/45" : "text-white/50"}`}>
