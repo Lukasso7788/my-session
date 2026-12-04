@@ -19,6 +19,12 @@
 
 /* A quiet loading sheen crosses the entire card without blocking actions. */
 .ms-reconnect-card{overflow:hidden;isolation:isolate}
-.ms-reconnect-card::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.045) 49%,rgba(82,134,246,.035) 53%,transparent 67%) 100% 0 / 300% 100%;animation:ms-room-joining-shimmer 1.8s linear infinite}
+.ms-reconnect-card::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.045) 49%,rgba(82,134,246,.035) 53%,transparent 67%) 100% 0 / 300% 100%;animation:ms-reconnect-card-sheen 4.8s linear infinite}
 .ms-reconnect-card[data-light=true]::after{background-image:linear-gradient(105deg,transparent 35%,rgba(82,134,246,.045) 50%,transparent 67%)}
 @media(prefers-reduced-motion:reduce){.ms-reconnect-card::after{display:none;animation:none}}
+
+/* Alternate the two sweeps, with a short pause between them. */
+.ms-reconnect-heading .ms-room-joining-word{animation-name:ms-reconnect-title-sheen;animation-duration:4.8s}
+@keyframes ms-reconnect-title-sheen{0%{background-position:100% 0}35%,100%{background-position:0 0}}
+@keyframes ms-reconnect-card-sheen{0%,45%{background-position:100% 0}85%,100%{background-position:0 0}}
+@media(prefers-reduced-motion:reduce){.ms-reconnect-heading .ms-room-joining-word{animation:none}}

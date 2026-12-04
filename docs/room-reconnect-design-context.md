@@ -1,4 +1,4 @@
-# Room reconnect design вЂ” handoff
+# Room reconnect design РІР‚вЂќ handoff
 
 Full project architecture and technical context: [my-session-project-context.md](./my-session-project-context.md).
 
@@ -38,3 +38,5 @@ Current heading revision: RoomReconnectCard takes explicit title prop. Static 20
 Whole-card shimmer revision: headings use ASCII three dots to avoid malformed ellipsis encoding. Corrected accidental encoding/line-ending churn in RoomPageLiveKit by rebuilding only the reconnect edit over HEAD. Whole-card subtle white/blue sheen shares the existing 1.8s loading shimmer; pointer-events none, clipped to card, reduced-motion disabled. Icon remains static.
 
 Publication handoff 2026-12-04: isolated checkout C:/projects/mysession-reconnect-publish, branch codex/reconnect-dialog-polish based on origin/main 52187176. Only five reconnect-related files included; unrelated mobile/PiP changes remain in the original checkout. Vite production build passed in original checkout and the publication checkout. Local preview fixtures remain only in original checkout.
+
+Animation timing refinement: 4.8s shared cycle, title sweeps during 0–35%, pauses, card sweeps during 45–85%, then rests. Sweeps do not move simultaneously. Scoped keyframes leave the normal joining indicator unchanged. Reduced-motion remains disabled for both effects. Same CSS mirrored to local preview checkout.
