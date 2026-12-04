@@ -29,7 +29,7 @@ export function getBlogCoverCredit(post: BlogPost): { name: string; url: string 
   }
   const editorialCover = coverDetailsBySlug.get(post.slug);
   const source = coverPhotoBySlug.get(post.slug);
-  if (!editorialCover || !source || post.cover_image_url !== editorialCover.path) return null;
+  if (!editorialCover || !source || post.cover_image_url !== editorialCover.path || ("kind" in source && source.kind === "screenshot")) return null;
   return { name: source.photographer, url: source.sourcePage };
 }
 

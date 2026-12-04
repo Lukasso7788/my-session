@@ -62,7 +62,7 @@ for (const post of editorialManifest) {
     markdown,
     image: `https://mysession.club${post.coverImagePath}`,
     imageAlt: post.coverImageAlt,
-    photoCredit: editorialCoverBySlug.get(post.slug),
+    photoCredit: editorialCoverBySlug.get(post.slug)?.kind === "screenshot" ? null : editorialCoverBySlug.get(post.slug),
     breadcrumb: route.startsWith("/guides/")
       ? { name: "Body doubling", path: "/body-doubling" }
       : { name: "Blog", path: "/blog" },
@@ -141,7 +141,7 @@ function renderPage(page) {
   if (page.markdown) {
     const articleHtml = marked.parse(page.markdown, { async: false, gfm: true });
     const coverHtml = page.image
-      ? `<figure><img src="${escapeAttribute(page.image)}" alt="${escapeAttribute(page.imageAlt)}" width="1200" height="630" decoding="async" />${page.photoCredit ? `<figcaption>Photo by <a href="${escapeAttribute(page.photoCredit.sourcePage)}">${escapeAttribute(page.photoCredit.photographer)}</a> on Pexels · MySession composition</figcaption>` : ""}</figure>`
+      ? `<figure><img src="${escapeAttribute(page.image)}" alt="${escapeAttribute(page.imageAlt)}" width="1200" height="630" decoding="async" />${page.photoCredit ? `<figcaption>Photo by <a href="${escapeAttribute(page.photoCredit.sourcePage)}">${escapeAttribute(page.photoCredit.photographer)}</a> on Pexels В· MySession composition</figcaption>` : ""}</figure>`
       : "";
     const breadcrumb = page.breadcrumb || { name: "Blog", path: "/blog" };
     const visibleContent = `<main class="seo-prerender"><nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="${escapeAttribute(breadcrumb.path)}">${escapeAttribute(breadcrumb.name)}</a></nav><article><h1>${escapeAttribute(page.headline)}</h1>${coverHtml}${articleHtml}</article></main>`;

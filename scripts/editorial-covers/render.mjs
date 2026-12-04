@@ -71,6 +71,7 @@ async function openPage(port, url) {
 await mkdir(compositions, { recursive: true });
 await mkdir(destination, { recursive: true });
 for (const source of sources) {
+  if (source.kind === "screenshot") continue;
   await readFile(path.join(root, "photos", `${source.slug}.jpg`));
   await writeFile(path.join(compositions, `${source.slug}.html`), materialize(source), "utf8");
 }
@@ -85,6 +86,7 @@ const child = spawn(chrome, [
 try {
   const port = await waitForPort(profile, child);
   for (const source of sources) {
+  if (source.kind === "screenshot") continue;
     const url = pathToFileURL(path.join(compositions, `${source.slug}.html`)).href;
     const page = await openPage(port, url);
     try {

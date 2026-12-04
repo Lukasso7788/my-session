@@ -25,3 +25,5 @@ Do not replace photo-page URLs with a search-result URL. Confirm the source
 photo and the current [Pexels license](https://www.pexels.com/license/) before
 changing a source, and keep the photographer credit. The photos are editorial
 illustrations, not photographs of MySession members or testimonials.
+
+Screenshot covers use kind=screenshot source entries and are skipped by the stock-photo download/render scripts. Rebuild the StudyStream alternatives screenshot composition with python scripts/editorial-covers/render-screenshot-cover.py; retain the captured public UI source and first-party attribution.

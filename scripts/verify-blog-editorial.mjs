@@ -54,10 +54,12 @@ for (const post of posts) {
   }
   if (image.length > 220_000) errors.push(`${post.slug}: cover is larger than 220 KB`);
   const source = coverSourceBySlug.get(post.slug);
-  if (!source?.sourcePage?.startsWith("https://www.pexels.com/photo/") || !source.photographer) {
+  const isProductScreenshot = source?.kind === "screenshot" && source.sourcePage === "https://mysession.club/sessions" && source.photographer === "MySession";
+  if (!isProductScreenshot && (!source?.sourcePage?.startsWith("https://www.pexels.com/photo/") || !source.photographer)) {
     errors.push(`${post.slug}: missing licensed photo provenance`);
   }
   const composition = await readFile(path.resolve("scripts/editorial-covers/compositions", `${post.slug}.html`), "utf8");
+  if (isProductScreenshot) await readFile(path.resolve("scripts/editorial-covers/photos", `${post.slug}-ui.jpg`));
   if (!composition.includes(source?.headline || "<missing headline>")) errors.push(`${post.slug}: composition does not match source metadata`);
 
   const markdown = await readFile(path.resolve("src/content/blog", post.markdownFile), "utf8");
@@ -76,13 +78,13 @@ for (const post of posts) {
   if (!html.includes(`<meta name="description" content="${post.metaDescription}"`)) errors.push(`${post.slug}: incorrect HTML description`);
   if (!html.includes(`<meta property="og:image" content="${imageUrl}"`)) errors.push(`${post.slug}: missing cover in social metadata`);
   if (!html.includes(`alt="${post.coverImageAlt}"`)) errors.push(`${post.slug}: missing descriptive image alt in HTML`);
-  if (source && !html.includes(`Photo by <a href="${source.sourcePage}">${source.photographer}</a>`)) {
+  if (source && !isProductScreenshot && !html.includes(`Photo by <a href="${source.sourcePage}">${source.photographer}</a>`)) {
     errors.push(`${post.slug}: photo credit missing from prerendered HTML`);
   }
   if (!html.includes('name="viewport"')) errors.push(`${post.slug}: missing mobile viewport`);
   if (!html.includes('"@type":"BlogPosting"')) errors.push(`${post.slug}: missing BlogPosting schema`);
   if (!html.includes('id="seo-prerender-clear"')) errors.push(`${post.slug}: missing React handoff`);
-  if (html.includes("MySession – Stay Focused 24/7</title>")) errors.push(`${post.slug}: inherited homepage title`);
+  if (html.includes("MySession вЂ“ Stay Focused 24/7</title>")) errors.push(`${post.slug}: inherited homepage title`);
   await readFile(path.resolve("dist", post.coverImagePath.slice(1)));
 }
 

@@ -1,5 +1,24 @@
 [
   {
+    "slug": "studystream-alternatives",
+    "title": "StudyStream Alternatives: Find an Online Study Room That Fits You",
+    "excerpt": "Compare MySession, Focusmate, and Flow Club by room format, accountability, camera expectations, and access.",
+    "category": "Comparisons",
+    "tags": [
+      "StudyStream alternatives",
+      "online study rooms",
+      "virtual coworking",
+      "body doubling"
+    ],
+    "seoTitle": "StudyStream Alternatives: Online Study Rooms | MySession",
+    "metaDescription": "Compare StudyStream alternatives for online study.",
+    "focusKeyword": "StudyStream alternatives",
+    "coverImagePath": "/blog/editorial/studystream-alternatives-cover.jpg",
+    "coverImageAlt": "StudyStream alternatives headline above a real MySession directory screenshot showing Pomodoro and Deep Work rooms",
+    "markdownFile": "studystream-alternatives.md",
+    "publishedAt": "2026-12-04T09:00:00.000Z"
+  },
+  {
     "slug": "what-is-body-doubling",
     "route": "/guides/what-is-body-doubling",
     "title": "What Is Body Doubling? A Practical Guide",

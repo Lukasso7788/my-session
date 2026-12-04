@@ -357,5 +357,18 @@
     "number": "23",
     "theme": "paper",
     "compositionMethod": "Photograph crop only; no generated imagery or text overlay"
+  },
+  {
+    "slug": "studystream-alternatives",
+    "kind": "screenshot",
+    "photoId": 0,
+    "photographer": "MySession",
+    "sourcePage": "https://mysession.club/sessions",
+    "photoDescription": "Public MySession session directory, captured signed out on December 4, 2026",
+    "category": "COMPARISONS",
+    "headline": "StudyStream alternatives",
+    "subline": "",
+    "number": "",
+    "theme": "paper"
   }
 ]
