@@ -277,3 +277,8 @@ Full npm ci and npm run build completed locally with Vite/SEO/public-route/sitem
 ## Authorized0.4.22 installer refresh (2026-11-29)
 
 User requested publishing/pushing main and reinstalling/running the latest app. Page EXE URL/version/filename updated0.4.21->0.4.22. Release adds restored original animated gradient AI spark and supplied vectorized Hyper Focus target; app0.4.22 source4241040. Extension0.2.7 and optional ZIP remain byte-identical (SHA2566dd7f26f99d22edfc9a008ea5395ecfc9f8c27af45169fd148cd79e192de6d1d). Baseline current production/main ca4b051d46895f40c54f2879a6bda7683c8ea6a4, live deployment dpl_ApVSwbrXKrda2mS5jjcm7ctPGT89. No website behavior, auth, API or schema change. Verify published0.4.22 artifact before staging/promoting page. Desktop full continuation remains in standalone outputs/PROJECT_CONTEXT.md; final release/production/local-install evidence follows after actual verification.
+
+
+## FocusShield0.4.23 countdown refresh (2026-12-04)
+
+User authorized local reinstall/run and MySession/main publication. Standalone sourcedc5c485 adds per-second cancellation refill countdown and exact local date/time; rolling7day accounting and stored credits unchanged. Website update changes EXE/version/filename0.4.22->0.4.23 and describes countdown in existing cancellation instruction. Extension0.2.7 and ZIP remain unchanged. Production baseline freshly verifiedcb51995774cbbf47fd21370d110961b708978d15 (PiP layout/typography restoration), Vercel dpl_DFj94VXzLrBZ5wGSwVJWbQPNHMPM. Preserve these unrelated changes and existing pairing/auth. New release must be built/hash-verified/published before page promotion. Final release and deployment evidence is in standalone outputs/PROJECT_CONTEXT.md.
