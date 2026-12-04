@@ -1,4 +1,5 @@
 // src/pages/RoomPageLiveKit.tsx
+import RoomReconnectCard from "../components/RoomReconnectCard";
 import React, {
   useCallback,
   useEffect,
@@ -22657,32 +22658,16 @@ export function RoomPageLiveKit({
                     />
                   ) : null}
 
-                  <div
-                    className={[
-                      "relative w-full max-w-[420px] rounded-[28px] border px-5 py-5 text-center shadow-2xl",
-                      isLight
-                        ? "border-[#CFCFCF] bg-[#F1F1F1]/95 text-black"
-                        : "border-[#2B2B2B] bg-[#1B1B1B] text-white",
-                    ].join(" ")}
-                  >
-                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#5286F6]/15 text-[24px]">
-                      🟢
-                    </div>
-
-                    <div className="mt-3 text-[20px] font-bold leading-tight">
-                      {mobileRestoreMode === "restoring"
-                        ? "Restoring your connection…"
-                        : "Still reconnecting…"}
-                    </div>
+                  <RoomReconnectCard light={isLight} title={mobileRestoreMode === "restoring" ? "Reconnecting..." : "Still reconnecting..."}>
 
                     <div
                       className={`mt-2 text-[13px] leading-5 ${isLight ? "text-black/60" : "text-white/65"}`}
                     >
                       {typeof navigator !== "undefined" && navigator.onLine === false
-                        ? "Waiting for your network. MySession reconnects automatically as soon as you are back online."
+                        ? "Waiting for internet. We’ll reconnect automatically."
                         : mobileRestoreMode === "restoring"
-                          ? "Your browser or network paused the room. Please wait a few seconds while MySession reconnects."
-                          : "MySession keeps trying automatically. If it takes too long, rejoin now."}
+                          ? "Reconnecting automatically. Please wait."
+                          : "Taking longer than usual? Try rejoining."}
                     </div>
 
                     {frozenLocalVideoFrame ? (
@@ -22732,7 +22717,7 @@ export function RoomPageLiveKit({
                         : "border border-[#2B2B2B] bg-[#252525] text-white/70 hover:bg-[#424242]"
                         }`}
                     >
-                      I can see/hear everything
+                      Everything works
                     </button>
 
                     <button
@@ -22765,7 +22750,7 @@ export function RoomPageLiveKit({
                         Copy diagnostics
                       </button>
                     ) : null}
-                  </div>
+                  </RoomReconnectCard>
                 </div>
               )}
 
