@@ -15,3 +15,5 @@ Photo pipeline is still unchanged for stock photos: download/render scripts skip
 Validation: npm run build passed, including all eight SEO verification stages, 24 editorial routes/browser articles and 57 sitemap pages. Known existing bundle-size and outdated browsers-data warnings. Cover visually inspected before publication. Verify deployed URL and cover after Git push; do not claim live publication before checking.
 
 Prior approved reconnect timing adjustment is separate: 4.8s alternating title/card shimmer in RoomReconnectCard.css; context docs/room-reconnect-design-context.md. Unrelated unfinished mobile/PiP changes remain in C:/projects/mysession-mac-web-release, not this checkout. Do not add .reconnect-build or local node_modules junction to Git.
+
+Owner typography requirement (2026-12-04): all MySession text should use Inter; wordmark uses Inter Extra Bold 800. Cover regenerated with bundled Inter Bold, Regular and ExtraBold WOFF2, decoded in memory via fontTools + Brotli for Pillow. No system Arial dependency. Persisted in root AGENTS.md and local user memory. Reproduce requires Pillow, fonttools and brotli.
