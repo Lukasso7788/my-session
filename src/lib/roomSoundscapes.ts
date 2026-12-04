@@ -279,9 +279,15 @@ export class RoomSoundscapeEngine {
     }
 
     try {
-      // The standby stream must not delay initial playback. It can prepare its
-      // metadata independently for the existing seamless crossfade behavior.
-      await waitForAudioMetadata(audio, controller.signal);
+      // Start while the user's click is still active. Waiting for metadata
+      // first can turn a cold/slow load into blocked autoplay in Firefox.
+      // Attach both promises immediately so early play() failures are handled.
+      audio.volume = this.requestedVolume;
+      audio.muted = this.muted;
+      await Promise.all([
+        waitForAudioMetadata(audio, controller.signal),
+        audio.play(),
+      ]);
       if (controller.signal.aborted || generation !== this.playbackGeneration) return false;
       const duration = Number(audio.duration || 0);
       const requestedPosition = Math.max(0, Number(positionSeconds || 0));
@@ -296,10 +302,6 @@ export class RoomSoundscapeEngine {
         } catch {}
       }
 
-      audio.volume = this.requestedVolume;
-      audio.muted = this.muted;
-      await audio.play();
-      if (controller.signal.aborted || generation !== this.playbackGeneration) return false;
       this.playing = true;
       this.scheduleSeamlessLoop();
       return true;
