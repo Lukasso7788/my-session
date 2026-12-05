@@ -1,3 +1,4 @@
+import "./room-media-menu.css";
 import React, { useEffect, useRef, useState } from "react";
 import { AudioLines, ChevronUp, ImagePlus } from "lucide-react";
 import {
@@ -327,8 +328,15 @@ export function LiveKitBottomBar(props: {
             const target = event.target as Node | null;
             if (target && !mediaMenuRef.current?.contains(target)) setMediaMenu(null);
         };
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key === "Escape") setMediaMenu(null);
+        };
         document.addEventListener("mousedown", onDown);
-        return () => document.removeEventListener("mousedown", onDown);
+        document.addEventListener("keydown", onKeyDown);
+        return () => {
+            document.removeEventListener("mousedown", onDown);
+            document.removeEventListener("keydown", onKeyDown);
+        };
     }, [mediaMenu]);
 
     const menuSurface = isLight
@@ -833,7 +841,7 @@ export function LiveKitBottomBar(props: {
                                 </button>
                             </div>
                             {mediaMenu === "camera" ? (
-                                <div className={`absolute bottom-[54px] left-1/2 z-[80] max-h-[min(560px,calc(100dvh-90px))] w-[320px] -translate-x-1/2 overflow-y-auto rounded-2xl p-2 shadow-2xl ${menuSurface}`}>
+                                <div role="dialog" aria-label="Camera and backgrounds" className={`ms-room-camera-menu absolute bottom-[54px] left-1/2 z-[80] max-h-[min(560px,calc(100dvh-90px))] w-[320px] -translate-x-1/2 overflow-y-auto rounded-2xl p-2 shadow-2xl ${menuSurface}`}>
                                     <div className="px-2 pb-2 pt-1 text-[11px] font-semibold opacity-55">Camera</div>
                                     <div className="max-h-[160px] overflow-y-auto">
                                         {(videoInputs.length ? videoInputs : [{ deviceId: "", label: "Default camera" } as MediaDeviceInfo]).map((device, index) => {

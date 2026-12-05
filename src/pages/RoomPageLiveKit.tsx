@@ -1,3 +1,5 @@
+import { shouldConfirmFocusUnmute } from "../lib/focusUnmutePolicy";
+import FocusUnmuteDialog from "../components/FocusUnmuteDialog";
 // src/pages/RoomPageLiveKit.tsx
 import RoomReconnectCard from "../components/RoomReconnectCard";
 import React, {
@@ -15508,6 +15510,19 @@ export function RoomPageLiveKit({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const [unmuteConfirmation, setUnmuteConfirmation] = useState<"room" | "pip" | null>(null);
+  const [unmuteConfirmationBusy, setUnmuteConfirmationBusy] = useState(false);
+  useEffect(() => { if (!connected) setUnmuteConfirmation(null); }, [connected]);
+  const requestMicToggle = (surface: "room" | "pip") => {
+    if (!connected) return;
+    if (shouldConfirmFocusUnmute({ connected, micOn, silentRoom: isSilentRoom,
+      stageType: stages[currentStage]?.type,
+      started: !!stagebarStartTime && serverNow() >= Date.parse(stagebarStartTime),
+      remaining: remainingTimeStore.getSnapshot(),
+    })) { setUnmuteConfirmation(surface); return; }
+    void toggleMic().catch(() => {});
+  };
+
   // toggle mic
   const toggleMic = async () => {
     const room = roomRef.current || roomState;
@@ -20439,9 +20454,7 @@ export function RoomPageLiveKit({
         micOn={micOn}
         camOn={camOn}
         screenShareOn={screenShareOn}
-        onToggleMic={() => {
-          toggleMic().catch(() => { });
-        }}
+        onToggleMic={() => requestMicToggle("pip")}
         onToggleCam={() => {
           toggleCam().catch(() => { });
         }}
@@ -21954,6 +21967,21 @@ export function RoomPageLiveKit({
 
   return (
     <>
+      {connected && unmuteConfirmation && (() => {
+        const dialog = <FocusUnmuteDialog light={isLight} busy={unmuteConfirmationBusy}
+          onCancel={() => setUnmuteConfirmation(null)}
+          onConfirm={() => {
+            if (unmuteConfirmationBusy) return;
+            setUnmuteConfirmationBusy(true);
+            const action = micOn ? Promise.resolve() : toggleMic();
+            void action.catch(() => {}).finally(() => {
+              setUnmuteConfirmationBusy(false);
+              setUnmuteConfirmation(null);
+            });
+          }} />;
+        return unmuteConfirmation === "pip" && pipMountEl ? createPortal(dialog, pipMountEl) : dialog;
+      })()}
+
       <style>{`
         @keyframes msReactionFloatUp {
           0%   { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.92); }
@@ -22978,7 +23006,7 @@ export function RoomPageLiveKit({
               alert(String((e as any)?.message || e || "pip_toggle_failed"));
             });
           }}
-          onToggleMic={() => toggleMic().catch(() => { })}
+          onToggleMic={() => requestMicToggle("room")}
           onToggleCam={() => toggleCam().catch(() => { })}
           onRefreshMediaDevices={() => { void loadBrowserDevices({ preserveSelection: true }).catch(() => {}); }}
           audioInputs={devices.audioInputs}
