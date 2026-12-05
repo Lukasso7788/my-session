@@ -17,3 +17,9 @@ Validation: four semantic policy tests in scripts/focus-unmute-policy.test.mjs, 
 Publication: owner authorized commit/push after showing local preview; no additional approval gate requested. Only stage this feature and its documentation/tests. Other generated sitemap churn, .reconnect-build, .focus-controls-build, firefox fixture and preview files are unrelated/untracked.
 
 Final validation: production npm run build passed after the latest source changes, including all SEO/public route checks. Four policy tests passed. Local screenshots shown to the owner before commit/push. Mobile final preview uses the same Ocean/Forest/Violet/Sunset presets as production.
+
+Local animation refinement: native dialog [open] enters over 220ms with opacity, 8px upward settle and subtle .985-to-1 scale; backdrop fades over 180ms. Reduced-motion disables both animations. Focus trapping, keyboard handling and unmute policy remain unchanged. Included in the approved animation commit.
+
+Local fade-out refinement: FocusUnmuteDialog defers cancel/confirm callbacks by 180ms while the native modal remains mounted and surface/backdrop exit animations run. Closing actions are single-flight, timer uses ownerDocument window (PiP-safe), cleared on unmount; callbacks stay current via ref. Escape follows same path; busy/closing disables buttons. Reduced-motion invokes callback immediately. Included in the approved animation commit.
+
+Animation publication check: Vite production build passed after fade-in/fade-out changes (3099 modules); existing size/browser-data warnings only. Local preview verified cancellation and confirmation, state changes and focus restoration. User explicitly authorized commit/push. Only dialog TSX, CSS and this handoff are included.
