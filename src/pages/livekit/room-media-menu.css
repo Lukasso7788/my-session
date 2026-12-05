@@ -1,5 +1,5 @@
 /* Keep the camera/background menu within the mobile viewport. */
 @media(max-width:767px){
- .ms-room-camera-menu{position:fixed!important;left:12px!important;right:12px;bottom:calc(76px + env(safe-area-inset-bottom))!important;width:auto!important;max-height:calc(100dvh - 100px - env(safe-area-inset-bottom))!important;transform:none!important;overscroll-behavior:contain;touch-action:pan-y;padding:12px!important;scrollbar-width:thin;overflow-x:hidden}
- .ms-room-camera-menu button{min-height:36px}
+ .ms-room-camera-menu,.ms-room-mic-menu{position:fixed!important;left:12px!important;right:12px;bottom:calc(76px + env(safe-area-inset-bottom))!important;width:auto!important;max-height:calc(100dvh - 100px - env(safe-area-inset-bottom))!important;transform:none!important;overscroll-behavior:contain;touch-action:pan-y;padding:12px!important;scrollbar-width:thin;overflow-x:hidden}
+ .ms-room-camera-menu button,.ms-room-mic-menu button{min-height:36px}
 }

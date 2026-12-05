@@ -133,6 +133,9 @@ export function LiveKitBottomBar(props: {
     onToggleMic: () => void;
     onToggleCam: () => void;
     onRefreshMediaDevices?: () => void;
+    mediaDevicesLoading?: boolean;
+    mediaDevicesError?: string;
+    onRequestMediaDeviceAccess?: (kind: "microphone" | "camera") => void;
     audioInputs?: MediaDeviceInfo[];
     videoInputs?: MediaDeviceInfo[];
     selectedAudioInputId?: string;
@@ -197,6 +200,9 @@ export function LiveKitBottomBar(props: {
         onToggleMic,
         onToggleCam,
         onRefreshMediaDevices,
+        mediaDevicesLoading = false,
+        mediaDevicesError = "",
+        onRequestMediaDeviceAccess,
         audioInputs = [],
         videoInputs = [],
         selectedAudioInputId = "",
@@ -338,6 +344,20 @@ export function LiveKitBottomBar(props: {
             document.removeEventListener("keydown", onKeyDown);
         };
     }, [mediaMenu]);
+
+    const renderDeviceDiscovery = (kind: "microphone" | "camera", inputs: MediaDeviceInfo[]) => (
+        <div className="px-2 pb-2 text-[11px] leading-4">
+            {mediaDevicesLoading ? <p role="status" className="mb-2 opacity-60">Checking devices...</p> : null}
+            {mediaDevicesError ? <p role="status" className="mb-2 text-[#ef7777]">{mediaDevicesError}</p> : null}
+            {!inputs.some(device => device.deviceId && device.label.trim()) && onRequestMediaDeviceAccess ? (
+                <>
+                    <p className="mb-2 opacity-60">Allow {kind} access to see all available devices. This does not turn it on for the room.</p>
+                    <button type="button" disabled={mediaDevicesLoading} onClick={() => onRequestMediaDeviceAccess(kind)} className="mb-2 w-full rounded-xl bg-[#5286F6] px-3 py-2 text-white disabled:opacity-50">Allow {kind} access</button>
+                </>
+            ) : null}
+            {onRefreshMediaDevices ? <button type="button" disabled={mediaDevicesLoading} onClick={onRefreshMediaDevices} className={`w-full rounded-xl px-2 py-2 text-left disabled:opacity-50 ${menuItem}`}>Refresh devices</button> : null}
+        </div>
+    );
 
     const menuSurface = isLight
         ? "border border-black/10 bg-[#F7F7F7] text-[#2F2F2F]"
@@ -812,8 +832,9 @@ export function LiveKitBottomBar(props: {
                                 </button>
                             </div>
                             {mediaMenu === "mic" ? (
-                                <div className={`absolute bottom-[54px] left-1/2 z-[80] w-[280px] -translate-x-1/2 overflow-hidden rounded-2xl p-2 shadow-2xl ${menuSurface}`}>
+                                <div role="dialog" aria-label="Microphone devices" className={`ms-room-mic-menu absolute bottom-[54px] left-1/2 z-[80] w-[280px] -translate-x-1/2 overflow-y-auto rounded-2xl p-2 shadow-2xl ${menuSurface}`}>
                                     <div className="px-2 pb-2 pt-1 text-[11px] font-semibold opacity-55">Microphone</div>
+                                    {renderDeviceDiscovery("microphone", audioInputs)}
                                     <div className="max-h-[230px] overflow-y-auto">
                                         {(audioInputs.length ? audioInputs : [{ deviceId: "", label: "Default microphone" } as MediaDeviceInfo]).map((device, index) => {
                                             const deviceId = device.deviceId || "";
@@ -843,6 +864,7 @@ export function LiveKitBottomBar(props: {
                             {mediaMenu === "camera" ? (
                                 <div role="dialog" aria-label="Camera and backgrounds" className={`ms-room-camera-menu absolute bottom-[54px] left-1/2 z-[80] max-h-[min(560px,calc(100dvh-90px))] w-[320px] -translate-x-1/2 overflow-y-auto rounded-2xl p-2 shadow-2xl ${menuSurface}`}>
                                     <div className="px-2 pb-2 pt-1 text-[11px] font-semibold opacity-55">Camera</div>
+                                    {renderDeviceDiscovery("camera", videoInputs)}
                                     <div className="max-h-[160px] overflow-y-auto">
                                         {(videoInputs.length ? videoInputs : [{ deviceId: "", label: "Default camera" } as MediaDeviceInfo]).map((device, index) => {
                                             const deviceId = device.deviceId || "";

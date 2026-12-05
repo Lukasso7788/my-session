@@ -1,3 +1,4 @@
+import { groupBrowserMediaDevices, selectEnumeratedDeviceId } from "../lib/browserMediaDevices";
 import { shouldConfirmFocusUnmute } from "../lib/focusUnmutePolicy";
 import FocusUnmuteDialog from "../components/FocusUnmuteDialog";
 // src/pages/RoomPageLiveKit.tsx
@@ -6516,7 +6517,11 @@ export function RoomPageLiveKit({
   >(null);
   const localCameraEndedCleanupRef = useRef<(() => void) | null>(null);
   const cameraStopExpectedRef = useRef(false);
-  const deviceLabelsWarmupAttemptedRef = useRef(false);
+  const deviceEnumerationGenerationRef = useRef(0);
+  const [mediaDevicesLoading, setMediaDevicesLoading] = useState(false);
+  const [mediaDeviceAccessBusy, setMediaDeviceAccessBusy] = useState(false);
+  const selectedDeviceIdsRef = useRef({ video: selectedVideoInputId, audio: selectedAudioInputId, output: selectedAudioOutputId });
+  selectedDeviceIdsRef.current = { video: selectedVideoInputId, audio: selectedAudioInputId, output: selectedAudioOutputId };
 
   // roles
   const [moderatorUserIds, setModeratorUserIds] = useState<string[]>([]);
@@ -8791,136 +8796,100 @@ export function RoomPageLiveKit({
     }
   };
 
-  const loadBrowserDevices = useCallback(
+  const loadBrowserDevices = useLatestCallback(
     async (opts?: { preserveSelection?: boolean }) => {
-      console.time("lk:loadBrowserDevices");
-
+      // Some browsers return privacy-masked or stale lists in hidden pages.
+      if (document.visibilityState === "hidden") return;
+      const generation = ++deviceEnumerationGenerationRef.current;
+      setMediaDevicesLoading(true);
       try {
         setDeviceError("");
         setAudioOutputSupported(canUseSetSinkId());
-
         if (!navigator.mediaDevices?.enumerateDevices) {
-          setDeviceError(
-            "This browser does not support media device enumeration.",
-          );
-          return;
+          throw new Error("This browser does not support media device selection.");
         }
-
-        let list = await navigator.mediaDevices.enumerateDevices();
-
-        const labelsMissing = list.some((d) => {
-          if (d.kind !== "videoinput" && d.kind !== "audioinput") return false;
-          return !String(d.label || "").trim();
-        });
-
-        const shouldWarmupLabels = false;
-
-        if (shouldWarmupLabels) {
-          deviceLabelsWarmupAttemptedRef.current = true;
-
-          try {
-            const warmupStream = await navigator.mediaDevices.getUserMedia({
-              video: prejoinRef.current.videoEnabled
-                ? {
-                  width: { ideal: 160 },
-                  height: { ideal: 120 },
-                  frameRate: { ideal: 5, max: 5 },
-                }
-                : false,
-              audio: false,
-            });
-
-            warmupStream.getTracks().forEach((t) => t.stop());
-
-            list = await navigator.mediaDevices.enumerateDevices();
-          } catch {
-            // labels may stay empty, but device list can still be available
-          }
-        }
-
-        const videoInputs = list.filter((d) => d.kind === "videoinput");
-        const audioInputs = list.filter((d) => d.kind === "audioinput");
-        const audioOutputs = list.filter((d) => d.kind === "audiooutput");
-
+        const list = await navigator.mediaDevices.enumerateDevices();
+        if (generation !== deviceEnumerationGenerationRef.current || document.hidden) return;
+        const { videoInputs, audioInputs, audioOutputs } = groupBrowserMediaDevices(list);
         setDevices({ videoInputs, audioInputs, audioOutputs });
-
-        const nextVideoInputId = pickExistingDeviceId(
-          opts?.preserveSelection
-            ? selectedVideoInputId || prejoinRef.current.videoInputId
-            : prejoinRef.current.videoInputId,
+        const current = selectedDeviceIdsRef.current;
+        const nextVideoInputId = selectEnumeratedDeviceId(
+          (opts?.preserveSelection ? current.video : "") || prejoinRef.current.videoInputId,
           videoInputs,
         );
-
-        const nextAudioInputId = pickExistingDeviceId(
-          opts?.preserveSelection
-            ? selectedAudioInputId || prejoinRef.current.audioInputId
-            : prejoinRef.current.audioInputId,
+        const nextAudioInputId = selectEnumeratedDeviceId(
+          (opts?.preserveSelection ? current.audio : "") || prejoinRef.current.audioInputId,
           audioInputs,
         );
-
         const nextAudioOutputId = canUseSetSinkId()
-          ? pickExistingDeviceId(
-            opts?.preserveSelection
-              ? selectedAudioOutputId || prejoinRef.current.audioOutputId
-              : prejoinRef.current.audioOutputId,
-            audioOutputs,
-            "default",
-          ) || "default"
+          ? selectEnumeratedDeviceId((opts?.preserveSelection ? current.output : "") || prejoinRef.current.audioOutputId, audioOutputs, "default")
           : "default";
-
-        setPrejoin((prev) => ({
-          ...prev,
-          videoInputId: nextVideoInputId,
-          audioInputId: nextAudioInputId,
-          audioOutputId: nextAudioOutputId,
-        }));
-
-        prejoinRef.current = {
-          ...prejoinRef.current,
-          videoInputId: nextVideoInputId,
-          audioInputId: nextAudioInputId,
-          audioOutputId: nextAudioOutputId,
-        };
-
+        const selection = { videoInputId: nextVideoInputId, audioInputId: nextAudioInputId, audioOutputId: nextAudioOutputId };
+        prejoinRef.current = { ...prejoinRef.current, ...selection };
+        setPrejoin(prev => ({ ...prev, ...selection }));
         setSelectedVideoInputId(nextVideoInputId);
         setSelectedAudioInputId(nextAudioInputId);
         setSelectedAudioOutputId(nextAudioOutputId);
-      } catch (e: any) {
-        console.error("loadBrowserDevices error:", e);
-        setDeviceError(String(e?.message || e || "device_enumeration_failed"));
+      } catch (error) {
+        if (generation === deviceEnumerationGenerationRef.current) {
+          setDeviceError(error instanceof Error ? error.message : "Could not refresh devices.");
+        }
       } finally {
-        console.timeEnd("lk:loadBrowserDevices");
+        if (generation === deviceEnumerationGenerationRef.current) setMediaDevicesLoading(false);
       }
     },
-    [
-      selectedVideoInputId,
-      selectedAudioInputId,
-      selectedAudioOutputId,
-      isMobileQuery,
-      isTabletQuery,
-    ],
   );
 
+  // Permission prompts are explicit and scoped to the device menu requested.
+  // Temporary tracks are never published to LiveKit and are always released.
+  const requestMediaDeviceAccess = async (kind: "microphone" | "camera") => {
+    if (mediaDeviceAccessBusy) return;
+    setMediaDeviceAccessBusy(true);
+    setDeviceError("");
+    let stream: MediaStream | null = null;
+    try {
+      if (!navigator.mediaDevices?.getUserMedia) throw new Error("Media device access is unavailable in this browser.");
+      stream = await navigator.mediaDevices.getUserMedia(kind === "microphone"
+        ? { audio: true, video: false }
+        : { video: { width: { ideal: 160 }, height: { ideal: 120 }, frameRate: { ideal: 5 } }, audio: false });
+      await loadBrowserDevices({ preserveSelection: true });
+    } catch (error) {
+      setDeviceError(error instanceof DOMException && error.name === "NotAllowedError"
+        ? `Allow ${kind} access in your browser, then refresh devices.`
+        : error instanceof Error ? error.message : "Could not access devices.");
+    } finally {
+      stream?.getTracks().forEach(track => track.stop());
+      setMediaDeviceAccessBusy(false);
+    }
+  };
+
   useEffect(() => {
-    if (!navigator.mediaDevices?.addEventListener) return;
-
     let timer: number | null = null;
-
-    const onDeviceChange = () => {
-      if (timer) window.clearTimeout(timer);
-      timer = window.setTimeout(() => {
-        loadBrowserDevices({ preserveSelection: true }).catch(() => { });
-      }, 450);
+    let disposed = false;
+    const permissions: PermissionStatus[] = [];
+    const refresh = () => {
+      if (timer !== null) window.clearTimeout(timer);
+      timer = window.setTimeout(() => { void loadBrowserDevices({ preserveSelection: true }); }, 200);
     };
-
-    navigator.mediaDevices.addEventListener("devicechange", onDeviceChange);
-
+    const visible = () => { if (document.visibilityState === "visible") refresh(); };
+    navigator.mediaDevices?.addEventListener?.("devicechange", refresh);
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", visible);
+    for (const name of ["camera", "microphone"] as PermissionName[]) {
+      void navigator.permissions?.query({ name }).then(status => {
+        if (disposed) return;
+        permissions.push(status);
+        status.addEventListener("change", refresh);
+      }).catch(() => {}); // Not every browser supports these permission names.
+    }
     return () => {
-      if (timer) window.clearTimeout(timer);
-      navigator.mediaDevices.removeEventListener(
-        "devicechange",
-        onDeviceChange,
-      );
+      disposed = true;
+      deviceEnumerationGenerationRef.current += 1;
+      if (timer !== null) window.clearTimeout(timer);
+      navigator.mediaDevices?.removeEventListener?.("devicechange", refresh);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", visible);
+      permissions.forEach(status => status.removeEventListener("change", refresh));
     };
   }, [loadBrowserDevices]);
 
@@ -12459,6 +12428,10 @@ export function RoomPageLiveKit({
 
   const [micOn, setMicOn] = useState(false);
   const [camOn, setCamOn] = useState(false);
+
+  useEffect(() => {
+    void loadBrowserDevices({ preserveSelection: true });
+  }, [connected, micOn, camOn, loadBrowserDevices]);
   const [screenShareOn, setScreenShareOn] = useState(false);
   const connectionDiagnosticWriteTimesRef = useRef<Record<string, number>>({});
   const connectionDiagnosticRemoteWriteTimesRef = useRef<Record<string, number>>({});
@@ -23008,7 +22981,10 @@ export function RoomPageLiveKit({
           }}
           onToggleMic={() => requestMicToggle("room")}
           onToggleCam={() => toggleCam().catch(() => { })}
-          onRefreshMediaDevices={() => { void loadBrowserDevices({ preserveSelection: true }).catch(() => {}); }}
+          onRefreshMediaDevices={() => { void loadBrowserDevices({ preserveSelection: true }); }}
+          mediaDevicesLoading={mediaDevicesLoading || mediaDeviceAccessBusy}
+          mediaDevicesError={deviceError}
+          onRequestMediaDeviceAccess={kind => { void requestMediaDeviceAccess(kind); }}
           audioInputs={devices.audioInputs}
           videoInputs={devices.videoInputs}
           selectedAudioInputId={selectedAudioInputId}
