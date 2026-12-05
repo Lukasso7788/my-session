@@ -12,16 +12,10 @@
 .ms-focus-unmute button:hover{filter:brightness(1.1)}
 .ms-focus-unmute button:focus-visible{outline:2px solid #5286f6;outline-offset:3px}
 .ms-focus-unmute button:disabled{opacity:.6;cursor:wait}
-/* Native dialog keeps its focus trap while the surface and backdrop enter. */
-.ms-focus-unmute[open]{animation:ms-focus-unmute-enter 220ms cubic-bezier(.16,1,.3,1) both}
-.ms-focus-unmute[open]::backdrop{animation:ms-focus-unmute-backdrop 180ms ease-out both}
-@keyframes ms-focus-unmute-enter{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
-@keyframes ms-focus-unmute-backdrop{from{opacity:0}to{opacity:1}}
-@media(prefers-reduced-motion:reduce){.ms-focus-unmute[open],.ms-focus-unmute[open]::backdrop{animation:none}}
-
-/* Keep the dialog mounted until its surface and backdrop finish fading out. */
-.ms-focus-unmute[open][data-closing=true]{animation:ms-focus-unmute-exit 180ms ease-in both;pointer-events:none}
-.ms-focus-unmute[open][data-closing=true]::backdrop{animation:ms-focus-unmute-backdrop-exit 180ms ease-in both}
-@keyframes ms-focus-unmute-exit{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(4px) scale(.99)}}
-@keyframes ms-focus-unmute-backdrop-exit{from{opacity:1}to{opacity:0}}
-@media(prefers-reduced-motion:reduce){.ms-focus-unmute[open][data-closing=true],.ms-focus-unmute[open][data-closing=true]::backdrop{animation:none}}
+/* Paint the hidden state after showModal, then fade both top-layer surfaces. */
+.ms-focus-unmute[open]{opacity:0;transform:translateY(6px) scale(.99);transition:opacity 240ms ease,transform 240ms cubic-bezier(.16,1,.3,1)}
+.ms-focus-unmute[open]::backdrop{opacity:0;transition:opacity 240ms ease}
+.ms-focus-unmute[open][data-visible=true]{opacity:1;transform:translateY(0) scale(1)}
+.ms-focus-unmute[open][data-visible=true]::backdrop{opacity:1}
+.ms-focus-unmute[data-closing=true]{pointer-events:none}
+@media(prefers-reduced-motion:reduce){.ms-focus-unmute[open],.ms-focus-unmute[open]::backdrop{transition:none}}
