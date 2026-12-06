@@ -2275,3 +2275,39 @@ it adds `/body-doubling-app`, and `public/sitemap-guides.xml` because it updates
 the modified coworking guide's lastmod. Commit/push only task files after
 checking `origin/main`; no force push. Pushing `main` may create a preview,
 but do not claim production deployment without verifying exact SHA/alias.
+
+## 2026-12-06 — Daily schedule digest moves to a Resend 100/day rotation
+
+Read-only production check on 2026-12-06: the daily digest has delivered
+nothing since 2026-11-01. Every ledger row since then is `failed` with
+`plunk_transport_failed:fetch failed` (about 27 attempts per day before the
+run stops); `mail-api.mysession.club` resolves but its connection times out.
+The last successful day was 2026-10-31 (400 sent). At that check there
+were 924 Auth users, 76 daily opt-outs and 847 eligible recipients.
+
+The same Cloudflare call at 07:00 Kyiv (`daily_schedule_send_all_active`) now
+switches to Resend whenever `RESEND_API_KEY` and `RESEND_DAILY_SCHEDULE_FROM`
+(or `RESEND_FROM_EMAIL`) are set in Vercel. No Worker redeploy is needed.
+Each day it sends **one** Resend batch request (`api/_lib/resend.ts`) to the
+next `RESEND_DAILY_LIMIT` people (default and maximum 100) in signup order,
+continuing after the last person the rotation emailed and wrapping to the
+oldest signups (`api/_lib/dailyScheduleRotation.ts`). With 847 eligible
+people one cycle is 9 days. Eligibility is unchanged: plausible address,
+not opted out, not already attempted on that Kyiv date.
+
+State lives in the existing `daily_schedule_email_sends` ledger, so no
+migration is needed. Rotation rows store `resend_id = 'resend:<Resend id>'`;
+the cursor is the newest such row (highest `selected_rank` in that batch)
+whose user still exists. Today's `resend:` rows count against the daily limit,
+so repeated calls on one day send nothing more. The response sets
+`candidatesCount = selectedCount` so the Worker stops after one batch;
+`eligibleCount` holds the real audience size. A failed batch writes `failed`
+rows without the prefix, so the cursor does not move and the same people are
+tried the next day. The batch idempotency key is date + hash of the selected
+user ids. Unsubscribe tokens are now created only for selected recipients,
+and Resend emails carry a `List-Unsubscribe` header.
+
+Without the Resend variables the old Plunk all-active path runs unchanged.
+Tests: `node --test api/_lib/resend.test.mjs api/_lib/dailyScheduleRotation.test.mjs`
+plus the earlier email tests. Check the first scheduled run with a read-only
+ledger query for `resend_id like 'resend:%'` after 07:00 Kyiv.

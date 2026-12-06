@@ -4,6 +4,8 @@ import { RoomServiceClient, TrackSource } from "livekit-server-sdk";
 import { cameraRestrictionMinutes, ordinaryMediaSources, readCameraRestriction } from "../_lib/roomCameraRestriction.js";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { missingPlunkEnvironment, sendPlunkEmail } from "../_lib/plunk.js";
+import { missingResendEnvironment, sendResendBatch } from "../_lib/resend.js";
+import { RESEND_LEDGER_PREFIX, resendDailyLimit, selectRotationBatch, type RotationMember } from "../_lib/dailyScheduleRotation.js";
 import { buildFoundingThanksEmail, FOUNDING_THANKS_CAMPAIGN } from "../_lib/foundingThanksEmail.js";
 import { classifyYesterdayAudience, previousDateKey, utcDayBounds, yesterdayIntro, type YesterdayIntro, type YesterdayKind } from "../_lib/yesterdayInvite.js";
 import { canReceiveDailyDigest, isLocalMorning, isPlausibleEmail } from "../_lib/dailyScheduleAudience.js";
@@ -99,6 +101,8 @@ type Body = {
   includeSampleHostSlot?: boolean;
   localMorningOnly?: boolean;
   useRecipientLocalDate?: boolean;
+  /** Send today's Resend batch to the next people in signup order. */
+  rotation?: boolean;
 
   // Sender lifecycle email actions
   senderEventId?: string;
@@ -2172,6 +2176,148 @@ async function handleFoundingThanksAction(params: {
   });
 }
 
+async function loadResendRotationState(params: {
+  sb: SupabaseClient;
+  scheduleDate: string;
+  users: any[];
+}): Promise<{ sentToday: number; cursor: RotationMember | null }> {
+  const { sb, scheduleDate, users } = params;
+
+  const { count, error: countError } = await sb
+    .from("daily_schedule_email_sends")
+    .select("id", { count: "exact", head: true })
+    .eq("schedule_date", scheduleDate)
+    .like("resend_id", `${RESEND_LEDGER_PREFIX}%`);
+  if (countError) throw countError;
+
+  // A batch is inserted in one statement, so its rows share created_at and
+  // selected_rank orders them; the newest batch's last row is the cursor.
+  const { data, error } = await sb
+    .from("daily_schedule_email_sends")
+    .select("user_id")
+    .like("resend_id", `${RESEND_LEDGER_PREFIX}%`)
+    .order("created_at", { ascending: false })
+    .order("selected_rank", { ascending: false })
+    .limit(100);
+  if (error) throw error;
+
+  const createdAtByUser = new Map<string, string>(
+    users.map((u) => [String(u.id || ""), String(u.created_at || "")])
+  );
+  for (const row of data || []) {
+    const userId = String((row as any).user_id || "");
+    if (createdAtByUser.has(userId)) {
+      return { sentToday: count || 0, cursor: { userId, createdAt: createdAtByUser.get(userId) || null } };
+    }
+  }
+  return { sentToday: count || 0, cursor: null };
+}
+
+async function sendResendRotationBatch(params: {
+  res: VercelResponse;
+  sb: SupabaseClient;
+  scheduleDate: string;
+  selected: RecipientCandidate[];
+  sessionsForDate: (date: string, timeZone: string) => DailyScheduleSessionRow[];
+  hostingSlotsForDate: (date: string, timeZone: string) => InfiniteHostingSlot[];
+  rotationInfo: Record<string, unknown>;
+}) {
+  const { res, sb, scheduleDate, selected, sessionsForDate, hostingSlotsForDate, rotationInfo } = params;
+  const summary = {
+    ok: true,
+    dryRun: false,
+    scheduleDate,
+    ...rotationInfo,
+    selectedCount: selected.length,
+    // The Cloudflare cron keeps calling while candidatesCount exceeds
+    // selectedCount; with Resend one batch is the whole day's send.
+    candidatesCount: selected.length,
+  };
+
+  if (selected.length === 0) {
+    return res.status(200).json({ ...summary, sentCount: 0, failedCount: 0, results: [] });
+  }
+
+  const missingResendEnv = missingResendEnvironment();
+  if (missingResendEnv.length) {
+    return res.status(500).json({ error: "missing_resend_env", required: missingResendEnv });
+  }
+
+  const replyTo = env("RESEND_REPLY_TO") || "yaroslav@mysession.club";
+  const emails = selected.map((recipient) => {
+    const timeZone = recipient.timeZone || "UTC";
+    const email = buildDailyScheduleEmail({
+      scheduleDate: recipient.scheduleDate,
+      sessions: sessionsForDate(recipient.scheduleDate, timeZone),
+      infiniteHostingSlots: hostingSlotsForDate(recipient.scheduleDate, timeZone),
+      recipientName: recipient.name,
+      recipientTimeZone: timeZone,
+      unsubscribeToken: recipient.unsubscribeToken,
+    });
+    const unsubscribeUrl = `${getAppUrl()}/email/unsubscribe?token=${encodeURIComponent(recipient.unsubscribeToken)}`;
+    return {
+      to: recipient.email,
+      subject: email.subject,
+      html: email.html,
+      text: email.text,
+      replyTo,
+      headers: {
+        "List-Unsubscribe": `<${unsubscribeUrl}>`,
+        "X-MySession-Email-Type": "daily_schedule",
+        "X-MySession-Schedule-Date": recipient.scheduleDate.replaceAll("-", "_"),
+      },
+    };
+  });
+
+  const batchHash = createHash("sha256").update(selected.map((r) => r.userId).join(",")).digest("hex").slice(0, 32);
+  let ids: string[] = [];
+  let failure = "";
+  try {
+    ids = await sendResendBatch(emails, `mysession-daily-schedule-${scheduleDate}-${batchHash}`);
+  } catch (e: any) {
+    failure = String(e?.message || e || "send_failed");
+  }
+
+  // Failed rows keep resend_id empty so tomorrow's rotation retries the same people.
+  const { error: ledgerError } = await sb.from("daily_schedule_email_sends").insert(
+    selected.map((recipient, i) => ({
+      user_id: recipient.userId,
+      email: recipient.email,
+      schedule_date: recipient.scheduleDate,
+      status: failure ? "failed" : "sent",
+      selected_rank: i + 1,
+      ...(failure ? { error: failure } : { resend_id: `${RESEND_LEDGER_PREFIX}${ids[i]}` }),
+    }))
+  );
+  if (ledgerError) {
+    console.error("[daily-email] Resend batch ledger write failed", { scheduleDate, accepted: !failure, error: ledgerError });
+    return res.status(503).json({ error: "daily_send_ledger_write_failed", acceptedBeforeFailure: !failure });
+  }
+
+  if (!failure) {
+    const now = new Date().toISOString();
+    const { error: lastSentError } = await sb
+      .from("daily_schedule_email_preferences")
+      .update({ last_sent_at: now, updated_at: now })
+      .in("user_id", selected.map((r) => r.userId))
+      .eq("enabled", true);
+    if (lastSentError) console.error("[daily-email] last_sent_at update failed", { error: lastSentError });
+  }
+
+  return res.status(200).json({
+    ...summary,
+    sentCount: failure ? 0 : selected.length,
+    failedCount: failure ? selected.length : 0,
+    ...(failure ? { error: failure } : {}),
+    results: selected.map((recipient, i) => ({
+      userId: recipient.userId,
+      email: recipient.email,
+      status: failure ? "failed" : "sent",
+      ...(failure ? { error: failure } : { resendId: ids[i] }),
+    })),
+  });
+}
+
 async function handleDailyScheduleEmailAction(params: {
   req: VercelRequest;
   res: VercelResponse;
@@ -2349,13 +2495,6 @@ async function handleDailyScheduleEmailAction(params: {
 
     if (scored.score < -1000) continue;
 
-    const unsubscribeToken = await ensureUnsubscribeToken({
-      sb,
-      userId,
-      email,
-      pref,
-    });
-
     candidates.push({
       userId,
       email,
@@ -2367,18 +2506,48 @@ async function handleDailyScheduleEmailAction(params: {
       lastSentAt: pref?.last_sent_at || null,
       createdAt: String(user.created_at || profile?.created_at || "").trim() || null,
       enabled: pref?.enabled !== false,
-      unsubscribeToken,
+      unsubscribeToken: "",
     });
   }
 
-  candidates.sort((a, b) => {
-    const audiencePriority = emailAudiencePriorityCompare(a, b);
-    if (audiencePriority) return audiencePriority;
-    if (b.score !== a.score) return b.score - a.score;
-    return a.email.localeCompare(b.email);
-  });
+  let selected: RecipientCandidate[];
+  let rotationInfo: Record<string, unknown> | null = null;
+  if (body.rotation) {
+    let rotation: Awaited<ReturnType<typeof loadResendRotationState>>;
+    try {
+      rotation = await loadResendRotationState({ sb, scheduleDate, users });
+    } catch (error) {
+      console.error("[daily-email] rotation state unavailable", error);
+      return res.status(503).json({ error: "daily_rotation_state_unavailable" });
+    }
+    const remainingToday = Math.max(0, resendDailyLimit(env("RESEND_DAILY_LIMIT")) - rotation.sentToday);
+    selected = selectRotationBatch(candidates, rotation.cursor, Math.min(limit, remainingToday));
+    rotationInfo = {
+      provider: "Resend",
+      eligibleCount: candidates.length,
+      alreadySentToday: rotation.sentToday,
+      remainingToday,
+      cursorUserId: rotation.cursor?.userId || null,
+    };
+  } else {
+    candidates.sort((a, b) => {
+      const audiencePriority = emailAudiencePriorityCompare(a, b);
+      if (audiencePriority) return audiencePriority;
+      if (b.score !== a.score) return b.score - a.score;
+      return a.email.localeCompare(b.email);
+    });
+    selected = candidates.slice(0, limit);
+  }
 
-  const selected = candidates.slice(0, limit);
+  // Tokens are created only for people who will actually get this email.
+  for (const recipient of selected) {
+    recipient.unsubscribeToken = await ensureUnsubscribeToken({
+      sb,
+      userId: recipient.userId,
+      email: recipient.email,
+      pref: prefsByUser.get(recipient.userId) || null,
+    });
+  }
 
   if (dryRun) {
     // Yesterday invite: tag each recipient and render one sample per intro.
@@ -2413,6 +2582,10 @@ async function handleDailyScheduleEmailAction(params: {
       samples,
       ...extraResponse,
     });
+  }
+
+  if (rotationInfo) {
+    return await sendResendRotationBatch({ res, sb, scheduleDate, selected, sessionsForDate, hostingSlotsForDate, rotationInfo });
   }
 
   const missingPlunkEnv = missingPlunkEnvironment();
@@ -2662,6 +2835,10 @@ async function handleDailyScheduleAllActiveCronAction(params: {
     return res.status(401).json({ error: "cron_unauthorized" });
   }
 
+  // Resend allows about 100 emails a day, so with Resend configured each day
+  // reaches the next 100 people in signup order instead of everyone at once.
+  const rotation = missingResendEnvironment().length === 0;
+
   return await handleDailyScheduleEmailAction({
     req,
     res,
@@ -2670,8 +2847,11 @@ async function handleDailyScheduleAllActiveCronAction(params: {
     body: {
       action: "daily_schedule_send",
       scheduleDate: dateKeyInTimeZone(new Date(), "Europe/Kyiv"),
-      limit: clampDailyEmailLimit(getQueryParam(req, "limit") || DAILY_EMAIL_DEFAULT_LIMIT),
+      limit: rotation
+        ? resendDailyLimit(env("RESEND_DAILY_LIMIT"))
+        : clampDailyEmailLimit(getQueryParam(req, "limit") || DAILY_EMAIL_DEFAULT_LIMIT),
       useRecipientLocalDate: false,
+      rotation,
     },
     action: "daily_schedule_send",
     skipAdminCheck: true,
