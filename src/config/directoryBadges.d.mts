@@ -7,8 +7,8 @@ export type DirectoryBadge = {
   height: number;
 };
 
-export const directoryBadges: DirectoryBadge[];
+export const launchScalerVerifyContent: string;
 
-export function directoryBadgeRepeatCount(badges?: DirectoryBadge[]): number;
+export const directoryBadges: DirectoryBadge[];
 
 export function renderDirectoryBadgesHtml(badges?: DirectoryBadge[]): string;

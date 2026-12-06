@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { applyPageSeo } from "../lib/pageSeo";
 import DirectoryBadges from "../components/DirectoryBadges";
+import { launchScalerVerifyContent } from "../config/directoryBadges.mjs";
 
 const HOME_META_DESCRIPTION =
     "Join live virtual coworking and body doubling sessions, work alongside focused people, and use structured focus rooms to finally get things done.";
@@ -865,6 +866,13 @@ export default function LandingPage() {
             canonicalUrl: "https://mysession.club/",
             type: "website",
         });
+        let verify = document.head.querySelector('meta[name="launchscaler-verify"]');
+        if (!verify) {
+            verify = document.createElement("meta");
+            verify.setAttribute("name", "launchscaler-verify");
+            document.head.appendChild(verify);
+        }
+        verify.setAttribute("content", launchScalerVerifyContent);
     }, []);
 
     const heroCopy = useMemo(

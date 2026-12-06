@@ -388,7 +388,7 @@ body {
   border-top: 1px solid #eaeaea;
   background: #fff;
   color: #2f2f2f;
-  font-family: Inter, system-ui, sans-serif;
+  font-family: "Inter", sans-serif;
 }
 
 .ms-dir-badges__bar {
@@ -404,6 +404,7 @@ body {
   flex: 0 0 auto;
   margin: 0;
   color: #747474;
+  font-family: "Inter", sans-serif;
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -432,6 +433,24 @@ body {
 .ms-dir-badges:hover .ms-dir-badges__track,
 .ms-dir-badges:focus-within .ms-dir-badges__track {
   animation-play-state: paused;
+}
+
+.ms-dir-badges--static .ms-dir-badges__bar {
+  justify-content: center;
+}
+
+.ms-dir-badges--static .ms-dir-badges__viewport {
+  flex: 0 1 auto;
+}
+
+.ms-dir-badges--static .ms-dir-badges__track {
+  animation: none;
+  transform: none;
+  will-change: auto;
+}
+
+.ms-dir-badges--static .ms-dir-badges__row {
+  padding-right: 0;
 }
 
 .ms-dir-badges__row {
