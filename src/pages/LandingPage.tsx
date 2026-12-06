@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { applyPageSeo } from "../lib/pageSeo";
+import DirectoryBadges from "../components/DirectoryBadges";
 
 const HOME_META_DESCRIPTION =
     "Join live virtual coworking and body doubling sessions, work alongside focused people, and use structured focus rooms to finally get things done.";
@@ -880,6 +881,7 @@ export default function LandingPage() {
     );
 
     return (
+        <>
         <main className="min-h-screen overflow-hidden bg-[linear-gradient(90deg,#F2FAF2_0%,#F7F8FA_45%,#F1F5FF_100%)] text-[#2F2F2F]">
             <section className="relative mx-auto max-w-[1440px] px-4 pb-[54px] pt-[92px] sm:px-5 sm:pb-[64px] sm:pt-[112px] md:px-6 md:pb-[78px] md:pt-[132px] lg:px-8 lg:pb-[88px] lg:pt-[150px]">
                 <div className="mx-auto max-w-[760px] text-center">
@@ -957,5 +959,7 @@ export default function LandingPage() {
                 }
             `}</style>
         </main>
+        <DirectoryBadges />
+        </>
     );
 }
