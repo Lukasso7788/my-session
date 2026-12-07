@@ -68,6 +68,17 @@ export default function DownloadAppPage() {
                         ))}
                     </ol>
                 </section>
+                <section aria-labelledby="ai-focus-shield-heading" className="mt-5 rounded-3xl border border-[#DFE4EB] bg-white p-6 sm:p-8">
+                    <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+                        <img src="/icons/focusshield-logo.png" className="h-16 w-16 shrink-0" alt="" />
+                        <div className="min-w-0 flex-1">
+                            <p className="text-xs font-semibold text-[#315DCB]">Distraction blocker</p>
+                            <h2 id="ai-focus-shield-heading" className="mt-1 text-2xl font-semibold">AI Focus Shield</h2>
+                            <p className="mt-2 max-w-xl text-sm leading-6 text-[#686C73]">A full AI assistant for Windows. It blocks the apps and sites that pull you away, talks the task through, and can use your MySession tasks.</p>
+                        </div>
+                        <Link to="/focus-shield" className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-full bg-[#2F2F2F] px-5 py-3 text-sm font-semibold text-white hover:bg-[#444444]">Download</Link>
+                    </div>
+                </section>
                 <p className="mt-6 text-sm text-[#737780]">Prefer the web version? <Link to="/sessions" className="rounded font-medium text-[#315DCB] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#5288FF]">Open MySession in your browser</Link></p>
             </div>
         </main>

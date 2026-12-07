@@ -80,22 +80,23 @@ export default function FocusShieldPage() {
                         )}
                     </section>
                 )}
-                <header className="mb-9 max-w-3xl">
-                    <div className="mb-5 flex items-center gap-3">
-                        <img src="/icons/focusshield-logo.png" className="h-12 w-12" alt="" />
-                        <span className="text-sm font-semibold text-gray-600">FocusShield by MySession</span>
+                <header className="mb-9 flex max-w-3xl flex-col gap-5 sm:flex-row sm:items-center">
+                    <img src="/icons/focusshield-logo.png" className="h-20 w-20 shrink-0 sm:h-24 sm:w-24" alt="" />
+                    <div>
+                        <p className="text-sm font-semibold text-[#4678d8]">Distraction blocker</p>
+                        <h1 className="mt-1 text-4xl font-semibold tracking-tight sm:text-5xl">AI Focus Shield</h1>
+                        <p className="mt-4 text-lg leading-8 text-gray-600">A full AI assistant for the work in front of you. It blocks the apps and websites that pull you away, talks the task through, and uses your MySession tasks. For Windows, by MySession.</p>
                     </div>
-                    <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">FocusShield</h1>
-                    <p className="mt-5 text-lg leading-8 text-gray-600">Block distracting apps and websites, plan focus time, and get help from AI Assistant. Start with the FocusShield app for Windows.</p>
                 </header>
 
                 <section className="grid gap-5 lg:grid-cols-[1.35fr_1fr]" aria-label="Download FocusShield">
                     <article className="rounded-3xl bg-[#202b43] p-7 text-white sm:p-8" aria-labelledby="desktop-download-title">
-                        <p className="text-sm font-medium text-[#b6ceff]">The FocusShield desktop app</p>
-                        <h2 id="desktop-download-title" className="mt-3 text-3xl font-semibold">Your focus, protected on Windows.</h2>
-                        <a href="https://github.com/Lukasso7788/focus-shield-releases/releases/download/v0.4.24/FocusShield-Setup-0.4.24.exe" className="mt-7 inline-flex items-center justify-center rounded-full bg-[#5286f6] px-6 py-3.5 text-base font-semibold text-white transition hover:bg-[#4477e3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">Download FocusShield for Windows</a>
+                        <img src="/icons/focusshield-logo.png" className="h-14 w-14" alt="" />
+                        <p className="mt-5 text-sm font-medium text-[#b6ceff]">AI assistant and distraction blocker</p>
+                        <h2 id="desktop-download-title" className="mt-3 text-3xl font-semibold">Stay with the work.</h2>
+                        <a href="https://github.com/Lukasso7788/focus-shield-releases/releases/download/v0.4.24/FocusShield-Setup-0.4.24.exe" className="mt-7 inline-flex items-center justify-center rounded-full bg-[#5286f6] px-6 py-3.5 text-base font-semibold text-white transition hover:bg-[#4477e3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">Download AI Focus Shield for Windows</a>
                         <p className="mt-4 text-sm leading-6 text-[#b6c4de]">Version 0.4.24 · Windows 10 / 11 · 64-bit · About 544 MB</p>
-                        <p className="mt-4 text-base leading-7 text-[#d1daeb]">Block selected applications, run independent focus timers, save block lists and schedules, or work on one task in Hyper Focus. Switch between FocusShield, Hyper Focus and AI Assistant at the top. All three can run together. AI Assistant can remind you about distractions, suggest a next step, and talk through your task by text or voice. Add task context directly in its window.</p>
+                        <p className="mt-4 text-base leading-7 text-[#d1daeb]">AI Focus Shield is the assistant and the blocker in one Windows app. It notices when you drift, suggests the next step, and can talk the task through by text or voice. It also closes the apps and sites you choose, including a Hyper Focus mode that leaves only the workspace this task needs.</p>
                         <a href="#install-desktop" className="mt-3 inline-block text-sm font-medium text-white underline underline-offset-4">Windows installation instructions</a>
                     </article>
                     <article className="rounded-3xl border border-gray-200 bg-white p-7 sm:p-8" aria-labelledby="extension-download-title">
@@ -110,9 +111,9 @@ export default function FocusShieldPage() {
 
                 <section className="mt-6 grid gap-4 md:grid-cols-3" aria-label="How FocusShield helps">
                     {[
-                        ["Block what pulls you away", "Choose Windows applications, websites or individual URLs. Website blocking uses the browser extension."],
-                        ["Make focus a routine", "Save reusable lists, schedule focus windows and run multiple independent sessions. Keep the app running in the tray."],
-                        ["Stay on track", "Use distraction reminders and task advice together. Choose “Install package for AI usage” in the app to get started (about 3.4 GB download)."],
+                        ["A full AI assistant", "Reminders when you drift, a useful next step, and a text or voice conversation about the task. Sign in and it uses the tasks from your MySession Tasks Panel."],
+                        ["A distraction blocker", "Choose the Windows apps, websites or exact URLs to close. Hyper Focus leaves only the workspace this one task needs."],
+                        ["Ready when you are", "Choose “Install package for AI usage” in the app to get started (about 3.4 GB). Blocking, lists and schedules work alongside the assistant."],
                     ].map(([title, description]) => <article key={title} className="rounded-2xl border border-gray-200 bg-white p-6"><h2 className="text-base font-semibold">{title}</h2><p className="mt-3 text-base leading-7 text-gray-600">{description}</p></article>)}
                 </section>
 
@@ -120,7 +121,7 @@ export default function FocusShieldPage() {
                     <p className="text-sm font-medium text-[#4678d8]">Start here</p>
                     <h2 id="install-desktop-title" className="mt-2 text-2xl font-semibold">Install the Windows app</h2>
                     <ol className="mt-6 list-decimal space-y-4 pl-6 text-base leading-7 text-gray-600 marker:font-semibold marker:text-[#4678d8]">
-                        <li>Click <strong className="text-gray-900">Download FocusShield for Windows</strong> and wait for the EXE to finish downloading.</li>
+                        <li>Click <strong className="text-gray-900">Download AI Focus Shield for Windows</strong> and wait for the EXE to finish downloading.</li>
                         <li>Run <code className="break-all text-sm text-gray-900">FocusShield-Setup-0.4.24.exe</code> and follow the installer. If FocusShield is already open, finish your active sessions and close it before upgrading.</li>
                         <li>Open FocusShield from your desktop or Start menu. Choose the apps to block, set a duration, then start your session.</li>
                         <li>For website blocking, click Browser extension in FocusShield. The files are already included. Follow the one-time browser steps below and keep FocusShield running in the system tray.</li>

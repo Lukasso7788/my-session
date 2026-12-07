@@ -513,7 +513,7 @@ export default function Header() {
                                                     className="flex w-full items-center gap-2 px-4 py-2 text-left text-sm font-light hover:bg-slate-50"
                                                 >
                                                     <img src="/icons/focusshield-logo.png" className="h-4 w-4" alt="" />
-                                                    <span>FocusShield</span>
+                                                    <span>AI Focus Shield</span>
                                                 </button>
 
                                                 <button
@@ -634,7 +634,7 @@ export default function Header() {
                                     className="inline-flex items-center gap-3 text-left"
                                 >
                                     <img src="/icons/focusshield-logo.png" className="h-5 w-5" alt="" />
-                                    <span>FocusShield</span>
+                                    <span>AI Focus Shield</span>
                                 </button>
 
                                 {user && (
