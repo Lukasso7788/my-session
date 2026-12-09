@@ -12,8 +12,10 @@ const DEVHUB_HREF = "https://devhub.best/projects/mysession?utm_source=badge";
 const DEVHUB_IMG = "https://r2.direasy-multi-tenant.focusapps.app/uploads/616d0b1a-3979-4b8c-94d1-b4f1fedd3ead/1783239702078/53yqmim54zv/featured-on-light.svg";
 const BUILTBYINDIES_HREF = "https://builtbyindies.com/products/mysession?utm_source=badge&utm_medium=embed&utm_campaign=live";
 const BUILTBYINDIES_IMG = "https://builtbyindies.com/badge/d19b84f5-5c66-4fc8-a5f5-de4de745cef6.svg";
+const FOUNDRLIST_HREF = "https://foundrlist.com/product/mysession?utm_source=badge&utm_medium=embed";
+const FOUNDRLIST_IMG = "https://foundrlist.com/api/badge/mysession";
 
-test("the homepage lists the verified DevHub and Builtbyindies badges only", () => {
+test("the homepage lists the verified DevHub, Builtbyindies, and FoundrList badges only", () => {
   assert.deepEqual(directoryBadges, [
     {
       name: "DevHub",
@@ -31,25 +33,37 @@ test("the homepage lists the verified DevHub and Builtbyindies badges only", () 
       width: 250,
       height: 60,
     },
+    {
+      name: "FoundrList",
+      href: FOUNDRLIST_HREF,
+      imgSrc: FOUNDRLIST_IMG,
+      alt: "Featured on FoundrList",
+      width: 150,
+      height: 48,
+    },
   ]);
   assert.equal(launchScalerVerifyContent, "17af33d694f7223f4f77b19ae880ab46");
   assert.doesNotMatch(JSON.stringify(directoryBadges), /fazier/i);
 });
 
-test("two badges scroll as one set plus a hidden loop copy", () => {
+test("three badges scroll as one set plus a hidden loop copy", () => {
   const html = renderDirectoryBadgesHtml();
 
   assert.equal((html.match(/alt="Featured on DevHub"/g) || []).length, 1);
   assert.equal((html.match(/alt="BuiltByIndies"/g) || []).length, 1);
+  assert.equal((html.match(/alt="Featured on FoundrList"/g) || []).length, 1);
   assert.equal((html.match(/devhub\.best\/projects\/mysession\?utm_source=badge/g) || []).length, 2);
   assert.equal((html.match(/utm_source=badge&amp;utm_medium=embed&amp;utm_campaign=live/g) || []).length, 2);
+  assert.equal((html.match(/foundrlist\.com\/product\/mysession\?utm_source=badge&amp;utm_medium=embed/g) || []).length, 2);
   assert.equal((html.match(new RegExp(DEVHUB_IMG.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g")) || []).length, 2);
   assert.equal((html.match(new RegExp(BUILTBYINDIES_IMG.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g")) || []).length, 2);
-  assert.equal((html.match(/<img\b/g) || []).length, 4);
+  assert.equal((html.match(new RegExp(FOUNDRLIST_IMG.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g")) || []).length, 2);
+  assert.equal((html.match(/<img\b/g) || []).length, 6);
   assert.match(html, /width="150"/);
   assert.match(html, /height="44"/);
   assert.match(html, /width="250"/);
   assert.match(html, /height="60"/);
+  assert.match(html, /height="48"/);
   assert.match(html, /target="_blank"/);
   assert.match(html, /rel="noopener"/);
   assert.doesNotMatch(html, /nofollow|ugc|sponsored|noreferrer|fazier|ms-dir-badges--static/i);

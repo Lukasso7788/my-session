@@ -31,6 +31,14 @@ export const directoryBadges = [
     width: 250,
     height: 60,
   },
+  {
+    name: "FoundrList",
+    href: "https://foundrlist.com/product/mysession?utm_source=badge&utm_medium=embed",
+    imgSrc: "https://foundrlist.com/api/badge/mysession",
+    alt: "Featured on FoundrList",
+    width: 150,
+    height: 48,
+  },
 ];
 
 const DISPLAY_HEIGHT_PX = 36;
