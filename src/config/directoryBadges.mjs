@@ -39,6 +39,14 @@ export const directoryBadges = [
     width: 150,
     height: 48,
   },
+  {
+    name: "LaunchNest",
+    href: "https://launchnest.io/p/mysession",
+    imgSrc: "https://launchnest.io/badge/mysession.svg?variant=listed",
+    alt: "MySession on LaunchNest",
+    width: 220,
+    height: 56,
+  },
 ];
 
 const DISPLAY_HEIGHT_PX = 36;
