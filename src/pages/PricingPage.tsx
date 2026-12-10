@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { X } from "lucide-react";
+import { Mic, Video, X } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { PricingPlanCard } from "../components/PricingPlanCard";
 import { supabase } from "../lib/supabase";
@@ -13,6 +13,7 @@ type PricingInfo = {
 };
 
 const DONATION_LOGIN_URL = "/login?redirect=" + encodeURIComponent("/pricing?donate=1");
+const hostingInputClass = "mt-1.5 block min-h-11 w-full min-w-0 rounded-xl border border-black/10 bg-white px-3 py-2 text-sm font-normal text-[#2F2F2F] outline-none focus:border-[#5286F6] focus:ring-2 focus:ring-[#5286F6]/20";
 const PRICING_OPTIONS = [
     { value: "monthly", label: "Monthly" },
     { value: "yearly", label: "Yearly" },
@@ -473,20 +474,50 @@ export default function PricingPage() {
                                     Host a Session
                                 </button>
                                 {showHostingQuota && (
-                                    <div id="pricing-host-quota" className="mt-3 rounded-2xl bg-black/[0.04] p-4">
-                                        <p className="text-sm font-semibold">{hostingPlaces === null ? "10 complimentary host places · live availability unavailable" : `${hostingPlaces} of 10 host places available`}</p>
-                                        <p className="mt-1 text-sm text-black/60">Approved hosts get Pro access while they actively host.</p>
+                                    <div id="pricing-host-quota" className="mt-3 rounded-[22px] border border-black/10 bg-white p-4 text-[#2F2F2F] sm:p-5">
+                                        <div className="flex items-start gap-3">
+                                            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#F4F4F4]">
+                                                <img src="/icons/schedule-inactive.svg" alt="" className="h-5 w-5 object-contain" />
+                                            </span>
+                                            <div>
+                                                <h3 className="text-lg font-semibold leading-tight">Apply for hosting</h3>
+                                                <p className="mt-1 text-sm text-black/65">Get Pro access while you actively host.</p>
+                                            </div>
+                                        </div>
+                                        <p className="mt-3 rounded-xl bg-[#F4F6FA] px-3 py-2 text-sm font-semibold">{hostingPlaces === null ? "10 host places · availability unavailable" : `${hostingPlaces} of 10 host places available`}</p>
                                         {hostingPreview && <p className="mt-2 text-xs text-black/60">Local preview · application submission is disabled.</p>}
                                         {hostingPlaces === 0 ? <p className="mt-3 text-sm">All host places are currently filled.</p> : isLoggedIn || hostingPreview ? (
-                                            <form onSubmit={submitHostingApplication} className="mt-4 grid gap-3 text-sm">
-                                                <h3 className="font-semibold">Apply for hosting</h3>
-                                                <p>Priority slots are 06:00–16:00 Kyiv time. You can also choose any other time. Enter times in your local time zone.</p>
-                                                <label>Session title <input className="block w-full rounded-lg border p-2" name="title" required maxLength={120} /></label>
-                                                <label>Starts <input className="block w-full rounded-lg border p-2" name="start" type="datetime-local" required /></label>
-                                                <label>Ends <input className="block w-full rounded-lg border p-2" name="end" type="datetime-local" required /></label>
-                                                <label>Can you host on camera? <select name="camera" required defaultValue=""><option value="" disabled>Choose</option><option value="yes">Yes</option><option value="no">No</option></select></label>
-                                                <label>Do you have a microphone? <select name="microphone" required defaultValue=""><option value="" disabled>Choose</option><option value="yes">Yes</option><option value="no">No</option></select></label>
-                                                <button type="submit" disabled={hostingBusy || hostingPreview} className="rounded-xl bg-[#2F2F2F] px-4 py-2 text-white disabled:opacity-50">Apply</button>
+                                            <form onSubmit={submitHostingApplication} className="mt-4 grid gap-4 text-sm">
+                                                <label className="font-medium">Session title
+                                                    <input className={hostingInputClass} name="title" placeholder="e.g. Morning deep work" required maxLength={120} />
+                                                </label>
+                                                <fieldset className="min-w-0">
+                                                    <legend className="font-semibold">When can you host?</legend>
+                                                    <p className="mt-1 text-xs leading-relaxed text-black/65">Priority hours are 06:00–16:00 Kyiv time. Any time is welcome. Enter your local time below.</p>
+                                                    <div className="mt-2 grid gap-3 min-[480px]:grid-cols-2">
+                                                        <label className="min-w-0 font-medium">Starts <input className={hostingInputClass} name="start" type="datetime-local" required /></label>
+                                                        <label className="min-w-0 font-medium">Ends <input className={hostingInputClass} name="end" type="datetime-local" required /></label>
+                                                    </div>
+                                                </fieldset>
+                                                <div className="grid gap-3 min-[480px]:grid-cols-2">
+                                                    {[
+                                                        { name: "camera", question: "Can you host on camera?", Icon: Video },
+                                                        { name: "microphone", question: "Do you have a microphone?", Icon: Mic },
+                                                    ].map(({ name, question, Icon }) => (
+                                                        <fieldset key={name} className="min-w-0 rounded-xl border border-black/10 px-3 pb-3">
+                                                            <legend className="px-1 text-xs font-semibold"><span className="inline-flex items-center gap-1.5"><Icon size={14} aria-hidden="true" />{question}</span></legend>
+                                                            <div className="mt-2 grid grid-cols-2 gap-2">
+                                                                {["yes", "no"].map((value) => (
+                                                                    <label key={value} className="cursor-pointer">
+                                                                        <input type="radio" required name={name} value={value} className="peer sr-only" />
+                                                                        <span className="grid min-h-9 place-items-center rounded-lg bg-[#F4F4F4] px-2 capitalize peer-checked:bg-[#2F2F2F] peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-[#5286F6]">{value}</span>
+                                                                    </label>
+                                                                ))}
+                                                            </div>
+                                                        </fieldset>
+                                                    ))}
+                                                </div>
+                                                <button type="submit" disabled={hostingBusy || hostingPreview} className="min-h-11 rounded-full bg-[#2F2F2F] px-4 font-semibold text-white hover:bg-black disabled:opacity-50">{hostingBusy ? "Sending…" : "Send application"}</button>
                                             </form>
                                         ) : <Link className="mt-3 inline-block underline" to="/login?redirect=%2Fpricing">Sign in to apply</Link>}
                                         {hostingStatus && <p role="status" className="mt-3 text-sm">{hostingStatus}</p>}
