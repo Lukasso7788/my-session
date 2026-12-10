@@ -49,6 +49,49 @@ export default function PricingPage() {
     const [checkingAuth, setCheckingAuth] = useState<boolean>(true);
 
     const [isUpgrading, setIsUpgrading] = useState<boolean>(false);
+    const hostingPreview = import.meta.env.DEV && new URLSearchParams(search).get("preview") === "hosting";
+    const [showHostingQuota, setShowHostingQuota] = useState(() => hostingPreview || new URLSearchParams(search).get("hosting") === "1");
+    const [hostingPlaces, setHostingPlaces] = useState<number | null>(null);
+    const [hostingStatus, setHostingStatus] = useState("");
+    const [hostingBusy, setHostingBusy] = useState(false);
+
+    useEffect(() => {
+        if (!showHostingQuota) return;
+        let current = true;
+        void supabase.rpc("hosting_available_places").then(({ data, error }) => {
+            if (current) setHostingPlaces(!error && typeof data === "number" ? data : null);
+        });
+        return () => { current = false; };
+    }, [showHostingQuota]);
+
+    const submitHostingApplication = async (event: React.FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        if (hostingPreview) return;
+        if (hostingBusy) return;
+        const form = new FormData(event.currentTarget);
+        const start = new Date(String(form.get("start")));
+        const end = new Date(String(form.get("end")));
+        if (!(start.getTime() > Date.now() && end > start)) {
+            setHostingStatus("Choose a future start time and a later end time.");
+            return;
+        }
+        setHostingBusy(true);
+        try {
+            const { error } = await supabase.rpc("apply_for_hosting", {
+                title: String(form.get("title")),
+                starts_at: start.toISOString(),
+                ends_at: end.toISOString(),
+                camera: form.get("camera") === "yes",
+                microphone: form.get("microphone") === "yes",
+            });
+            setHostingStatus(error?.code === "23505"
+                ? "You already have an application on file."
+                : error ? "Could not submit your application. Please try again."
+                : "Application received. Temporary access lasts up to 24 hours while we review it.");
+        } finally {
+            setHostingBusy(false);
+        }
+    };
     const [checkoutLoadingPlan, setCheckoutLoadingPlan] = useState<CheckoutPlan | null>(null);
     const [billingCycle, setBillingCycle] = useState<BillingCycle>("monthly");
     const [donationSelected, setDonationSelected] = useState(() => new URLSearchParams(search).get("donate") === "1");
@@ -290,7 +333,7 @@ export default function PricingPage() {
                     ? "Checking account..."
                     : isUpgrading || checkoutLoadingPlan === "pro_monthly"
                         ? "Opening payment..."
-                        : "Upgrade to Pro Monthly",
+                        : "Subscribe",
                 footnote: "Cancel anytime",
             };
         }
@@ -311,7 +354,7 @@ export default function PricingPage() {
                     ? "Checking account..."
                     : isUpgrading || checkoutLoadingPlan === "pro_yearly"
                         ? "Opening payment..."
-                        : "Upgrade to Pro Yearly",
+                        : "Subscribe",
                 footnote: `Pay ${showPrice(yearlyPrice)}/year instead of ${showPrice(yearlyAsMonthly)}`,
             };
         }
@@ -358,7 +401,7 @@ export default function PricingPage() {
                         Start free. Upgrade when you want unlimited access.
                     </p>
                     <p className="mt-2 text-[14px] text-black/50">
-                        Your first 15 sessions are free. No credit card needed.
+                        Subscribe for unlimited access or apply to host MySession sessions.
                     </p>
                 </div>
 
@@ -392,11 +435,11 @@ export default function PricingPage() {
                     <PricingPlanCard
                         title="Free"
                         price="$0"
-                        subtitle="For getting started"
+                        subtitle="21-day free trial"
                         badge="Starter"
                         highlights={[
-                            "Your first 15 sessions are free",
-                            "Join and host sessions",
+                            "21 days of access from sign-up",
+                            "Apply for complimentary Pro access as a host",
                             "Upgrade later when you want unlimited access",
                         ]}
                         ctaLabel="Start free"
@@ -417,6 +460,40 @@ export default function PricingPage() {
                             footnote={activeCard.footnote}
                             onCta={handleUpgrade}
                         />
+
+                        {billingCycle !== "lifetime" && (
+                            <div className="mt-3">
+                                <button
+                                    type="button"
+                                    aria-expanded={showHostingQuota}
+                                    aria-controls="pricing-host-quota"
+                                    onClick={() => setShowHostingQuota((value) => !value)}
+                                    className="h-11 w-full rounded-2xl border border-black/10 px-4 text-sm font-semibold hover:bg-black/[0.04]"
+                                >
+                                    Host a Session
+                                </button>
+                                {showHostingQuota && (
+                                    <div id="pricing-host-quota" className="mt-3 rounded-2xl bg-black/[0.04] p-4">
+                                        <p className="text-sm font-semibold">{hostingPlaces === null ? "10 complimentary host places · live availability unavailable" : `${hostingPlaces} of 10 host places available`}</p>
+                                        <p className="mt-1 text-sm text-black/60">Approved hosts get Pro access while they actively host.</p>
+                                        {hostingPreview && <p className="mt-2 text-xs text-black/60">Local preview · application submission is disabled.</p>}
+                                        {hostingPlaces === 0 ? <p className="mt-3 text-sm">All host places are currently filled.</p> : isLoggedIn || hostingPreview ? (
+                                            <form onSubmit={submitHostingApplication} className="mt-4 grid gap-3 text-sm">
+                                                <h3 className="font-semibold">Apply for hosting</h3>
+                                                <p>Priority slots are 06:00–16:00 Kyiv time. You can also choose any other time. Enter times in your local time zone.</p>
+                                                <label>Session title <input className="block w-full rounded-lg border p-2" name="title" required maxLength={120} /></label>
+                                                <label>Starts <input className="block w-full rounded-lg border p-2" name="start" type="datetime-local" required /></label>
+                                                <label>Ends <input className="block w-full rounded-lg border p-2" name="end" type="datetime-local" required /></label>
+                                                <label>Can you host on camera? <select name="camera" required defaultValue=""><option value="" disabled>Choose</option><option value="yes">Yes</option><option value="no">No</option></select></label>
+                                                <label>Do you have a microphone? <select name="microphone" required defaultValue=""><option value="" disabled>Choose</option><option value="yes">Yes</option><option value="no">No</option></select></label>
+                                                <button type="submit" disabled={hostingBusy || hostingPreview} className="rounded-xl bg-[#2F2F2F] px-4 py-2 text-white disabled:opacity-50">Apply</button>
+                                            </form>
+                                        ) : <Link className="mt-3 inline-block underline" to="/login?redirect=%2Fpricing">Sign in to apply</Link>}
+                                        {hostingStatus && <p role="status" className="mt-3 text-sm">{hostingStatus}</p>}
+                                    </div>
+                                )}
+                            </div>
+                        )}
 
                         {pricing?.region === "south_asia" ? (
                             <p className="mt-3 text-center text-xs text-black/50">
@@ -639,8 +716,8 @@ export default function PricingPage() {
                         <div>
                             <div className="text-sm font-medium">What is included on Free?</div>
                             <p className="mt-1 text-sm text-black/60">
-                                Your first 15 sessions are free. After that, Pro keeps joining and
-                                hosting unlimited while supporting the video infrastructure.
+                                You can get started for free. Pro includes unlimited joining and hosting.
+                                MySession also reserves 10 complimentary Pro places for approved hosts.
                             </p>
                         </div>
 
@@ -649,8 +726,8 @@ export default function PricingPage() {
                                 Can I try MySession before paying?
                             </div>
                             <p className="mt-1 text-sm text-black/60">
-                                Yes. Your first 15 sessions are free on the Free plan, no credit card
-                                needed. Upgrade to Pro whenever you want unlimited sessions.
+                                Yes. You can get started without a credit card and subscribe whenever
+                                you want unlimited access.
                             </p>
                         </div>
 

@@ -5840,6 +5840,7 @@ export function RoomPageLiveKit({
       entitlement: entitlementState.entitlement,
       usage: entitlementState.usage,
       lifetimeSessionsCount: entitlementState.lifetimeSessionsCount,
+      hostingAccess: entitlementState.hostingAccess,
     });
   }, [entitlementState]);
 
@@ -21715,7 +21716,7 @@ export function RoomPageLiveKit({
           open={paywallModalOpen}
           onClose={() => setPaywallModalOpen(false)}
           title="Upgrade to join this session"
-          description="You’ve used your 15 free sessions. Upgrade to Pro to keep using MySession without limits."
+          description="Your free access has ended. Subscribe or apply to host."
         />
       </>
     );

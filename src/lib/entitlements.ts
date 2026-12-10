@@ -1,4 +1,5 @@
 import { supabase } from "./supabase";
+import type { HostingAccessState } from "./hostingAccessPolicy";
 import {
   UserEntitlement,
   hasUnlimitedAccess,
@@ -20,6 +21,7 @@ export type EntitlementState = {
   entitlement: UserEntitlement | null;
   usage: WeeklyUsageRow | null;
   lifetimeSessionsCount: number | null;
+  hostingAccess?: HostingAccessState | null;
 
   isLoggedIn: boolean;
 
@@ -186,9 +188,10 @@ function loggedOutEntitlementState(): EntitlementState {
 }
 
 async function loadEntitlementStateForUser(userId: string): Promise<EntitlementState> {
-  const [entitlement, lifetimeSessionsCount] = await Promise.all([
+  const [entitlement, lifetimeSessionsCount, hosting] = await Promise.all([
     getUserEntitlement(userId),
     getLifetimeSessionsCount(userId),
+    supabase.rpc("hosting_access_state"),
   ]);
 
   const rawWeekStart = getWeekStartDate();
@@ -236,6 +239,7 @@ async function loadEntitlementStateForUser(userId: string): Promise<EntitlementS
     entitlement,
     usage,
     lifetimeSessionsCount,
+    hostingAccess: hosting.error ? null : hosting.data as HostingAccessState | null,
     isLoggedIn: true,
     isActive,
     isTrial,

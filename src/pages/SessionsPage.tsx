@@ -86,6 +86,12 @@ type SessionWithRelations = Session & {
   public_chat_disabled?: boolean | null;
 
   session_bookings?: SessionBookingRow[];
+  host_slots?: {
+    user_id: string;
+    starts_at: string;
+    ends_at: string;
+    profiles?: BookingProfile | BookingProfile[] | null;
+  }[];
 
   live_count?: number;
   active_host_user_id?: string | null;
@@ -503,7 +509,7 @@ export function SessionsPage() {
 
   const [sessionTypeTab, setSessionTypeTab] = useState<
     "group" | "infinite" | "one-on-one"
-  >("infinite");
+  >("group");
 
   const [dateFilter, setDateFilter] = useState<string | null>(null);
   const [currentProfile, setCurrentProfile] = useState<CurrentProfile | null>(
@@ -2563,10 +2569,12 @@ const visibleSessions = useMemo(() => {
   }, [closeCommunityPromptModal, closeHostPromptModal, closeSupportModal]);
 
 
-  const renderSessionCard = (s: SessionWithRelations) => (
+  const renderSessionCard = (s: SessionWithRelations, inSchedule = false, hostedTime?: { startsAt: number; endsAt: number }, key = s.id) => (
     <SessionCard
-      key={s.id}
+      key={key}
       session={s}
+      hostedTime={hostedTime}
+      inSchedule={inSchedule}
       musicPlaying={musicSessionIds.has(String(s.id))}
       userId={user?.id}
       currentUser={
@@ -2599,18 +2607,62 @@ const visibleSessions = useMemo(() => {
     />
   );
 
-  const alwaysOpen = privacyFilteredSessions
+  const schedulePreview = import.meta.env.DEV && searchParams.get("preview") === "schedule";
+  const previewStart = (minutes: number) => new Date(Date.now() + minutes * 60_000).toISOString();
+  const previewRoom = privacyFilteredSessions.find((session) => resolveSessionType(session) === "infinite");
+  const listingSessions = schedulePreview && previewRoom ? [
+    {
+      ...previewRoom,
+      id: "schedule-preview-group",
+      title: "Evening Focus Sprint",
+      session_format_type: "group",
+      start_time: previewStart(30),
+      session_bookings: [],
+    },
+    {
+      ...previewRoom,
+      session_bookings: [],
+      host_slots: [{ user_id: "preview-host", starts_at: previewStart(90), ends_at: previewStart(150), profiles: { full_name: "Alex (demo)" } as BookingProfile }],
+    },
+  ] : privacyFilteredSessions;
+  const alwaysOpen = listingSessions
     .filter((session) => resolveSessionType(session) === "infinite")
     .sort((a, b) => Number(b.is_pinned === true) - Number(a.is_pinned === true));
-  const scheduled = privacyFilteredSessions
+  const scheduled = listingSessions
     .filter((session) => resolveSessionType(session) === "group")
-    .sort((a, b) => String(a.start_time || "").localeCompare(String(b.start_time || "")));
-  const groups = new Map<string, SessionWithRelations[]>();
-  for (const session of scheduled) {
-    const key = session.start_time ? toLocalYMDFromISO(session.start_time) || "__undated__" : "__undated__";
+    .map((session) => ({ start: session.start_time || "", card: renderSessionCard(session, true) }));
+  const now = Date.now();
+  for (const room of alwaysOpen) {
+    const seen = new Set<string>();
+    const windows = [
+      ...(room.session_bookings || []).filter((booking) => booking.booking_role === "host"),
+      ...(room.host_slots || []).map((slot) => ({
+        user_id: slot.user_id,
+        booked_start_time: slot.starts_at,
+        booked_end_time: slot.ends_at,
+        profiles: Array.isArray(slot.profiles) ? slot.profiles[0] : slot.profiles,
+      })),
+    ];
+    for (const slot of windows) {
+      const start = Date.parse(slot.booked_start_time || "");
+      const end = Date.parse(slot.booked_end_time || "");
+      if (!Number.isFinite(start) || !(end > now && end > start)) continue;
+      const key = `${slot.user_id}-${start}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      scheduled.push({
+        start: new Date(start).toISOString(),
+        card: renderSessionCard(room, true, { startsAt: start, endsAt: end }, `host-slot-${room.id}-${key}`),
+      });
+    }
+  }
+  scheduled.sort((a, b) => (a.start ? Date.parse(a.start) : Infinity) - (b.start ? Date.parse(b.start) : Infinity));
+  const groups = new Map<string, typeof scheduled>();
+  for (const entry of scheduled) {
+    const key = entry.start ? toLocalYMDFromISO(entry.start) || "__undated__" : "__undated__";
     if (!isAllDatesValue(dateFilter) && key !== dateFilter) continue;
     const items = groups.get(key) || [];
-    items.push(session);
+    items.push(entry);
     groups.set(key, items);
   }
 
@@ -2623,14 +2675,15 @@ const visibleSessions = useMemo(() => {
       ) : null}
 
       <Suspense fallback={<div className="py-12 text-center text-sm text-[#606060]">Loading sessions…</div>}>
+        {schedulePreview && <p className="pt-3 text-center text-sm text-[#606060]">Local preview · sample schedule</p>}
         {sessionTypeTab === "one-on-one" ? <OneOnOnePage embedded /> : (
           <UnifiedSessionsLayout
             infiniteRoomsIntro={<InfiniteRoomsIntroCard headingId="always-open-heading" />}
-            alwaysOpenCards={alwaysOpen.map(renderSessionCard)}
+            alwaysOpenCards={alwaysOpen.map((room) => renderSessionCard(room))}
             scheduledGroups={Array.from(groups, ([key, items]) => ({
               key,
               ...getDateGroupMeta(key),
-              cards: items.map(renderSessionCard),
+              cards: items.map(({ card }) => card),
             }))}
             dateFilter={isAllDatesValue(dateFilter) ? null : dateFilter}
             onDateChange={setDateFilter}

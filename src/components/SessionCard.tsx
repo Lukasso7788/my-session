@@ -74,6 +74,8 @@ interface SessionCardProps {
      * For lists grouped by day, where the date is already in the heading.
      */
     showTimeColumn?: boolean;
+    inSchedule?: boolean;
+    hostedTime?: { startsAt: number; endsAt: number };
 
     onBook: (sessionId: string, opts?: BookSessionOptions) => boolean | Promise<boolean>;
     onCancelBooking: (sessionId: string) => void;
@@ -4669,6 +4671,8 @@ export default function SessionCard({
     detailsOnly = false,
     onDetailsClose,
     showTimeColumn = false,
+    inSchedule = false,
+    hostedTime,
 }: SessionCardProps) {
     const navigate = useNavigate();
     const [hostIdOverride, setHostIdOverride] = useState<string | null>(null);
@@ -4872,6 +4876,7 @@ export default function SessionCard({
             entitlement: entitlementState.entitlement,
             usage: entitlementState.usage,
             lifetimeSessionsCount: entitlementState.lifetimeSessionsCount,
+            hostingAccess: entitlementState.hostingAccess,
         });
     }, [entitlementState]);
 
@@ -5170,14 +5175,17 @@ export default function SessionCard({
 
     // Wide-screen time column: "10:30 AM" over "– 12:30 PM".
     const startMs = session.start_time ? Date.parse(session.start_time) : NaN;
-    const timeColumn = showTimeColumn && !isInfinite && Number.isFinite(startMs)
+    const columnStart = hostedTime?.startsAt ?? startMs;
+    const timeColumn = showTimeColumn && (hostedTime || !isInfinite) && Number.isFinite(columnStart)
         ? (() => {
             const format = (ms: number) =>
                 new Date(ms).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
             const minutes = Number(session.duration_minutes);
             return {
-                start: format(startMs),
-                end: Number.isFinite(minutes) && minutes > 0 ? format(startMs + minutes * 60_000) : null,
+                start: format(columnStart),
+                end: hostedTime
+                    ? format(hostedTime.endsAt)
+                    : Number.isFinite(minutes) && minutes > 0 ? format(startMs + minutes * 60_000) : null,
             };
         })()
         : null;
@@ -6074,7 +6082,7 @@ export default function SessionCard({
                 <div className="flex flex-col min-[1024px]:flex-row min-[1024px]:items-center w-full gap-3 min-[1024px]:gap-3 xl:gap-4">
                     <div className={`flex w-full min-w-0 items-stretch justify-between gap-3 min-[1024px]:w-auto min-[1024px]:max-w-[600px] min-[1024px]:shrink-0 ${timeColumn ? "min-[1280px]:max-w-[720px] min-[1280px]:gap-4" : ""}`}>
                         {timeColumn && (
-                            <div data-session-time-column className="hidden min-[1280px]:flex w-[100px] shrink-0 flex-col justify-center self-center font-inter tabular-nums">
+                            <div data-session-time-column className={`${hostedTime ? "flex w-[72px]" : inSchedule ? "hidden min-[1024px]:flex min-[1024px]:w-[86px]" : "hidden"} min-[1280px]:flex min-[1280px]:w-[100px] shrink-0 flex-col justify-center self-center font-inter tabular-nums`}>
                                 <span className="whitespace-nowrap text-[17px] font-bold leading-tight text-[#2F2F2F]">{timeColumn.start}</span>
                                 {timeColumn.end && (
                                     <span className="mt-1 whitespace-nowrap text-[12px] font-normal leading-tight text-[#8A8A8A]">– {timeColumn.end}</span>
@@ -6122,12 +6130,12 @@ export default function SessionCard({
                             </div>
 
                             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] sm:text-[12px] text-[#606060]">
-                                <div className={isInfinite ? "hidden min-[481px]:flex items-center gap-1" : "flex items-center gap-1"}>
+                                {(!inSchedule || isInfinite) && <div className={isInfinite ? "hidden min-[481px]:flex items-center gap-1" : "flex items-center gap-1"}>
                                     <img src="/icons/duration.svg" className="w-4 h-4 opacity-70" alt="" />
                                     <span>{isInfinite ? "Infinite" : `${session.duration_minutes} min`}</span>
-                                </div>
+                                </div>}
 
-                                {!isInfinite && (
+                                {!isInfinite && !inSchedule && (
                                     // With the time column, wide screens drop this small date,
                                     // except for hosts, who edit the start time here.
                                     <div className={`flex items-center gap-1 ${timeColumn && !canEdit ? "min-[1280px]:hidden" : ""}`}>
@@ -6271,7 +6279,7 @@ export default function SessionCard({
                             </GuestBlur>
                         </button>}
 
-                        {showBookingButton && (isBookingConfirmed ? confirmedBookingButton : bookSessionButton)}
+                        {showBookingButton && !(inSchedule && isInfinite) && (isBookingConfirmed ? confirmedBookingButton : bookSessionButton)}
 
                         {showJoinButton && <button
                             onClick={handleJoinRoom}
@@ -6345,6 +6353,12 @@ export default function SessionCard({
                                     </div>
 
                                     <div className="p-2 flex flex-col gap-1">
+                                        {inSchedule && isInfinite && (
+                                            <MenuItem label="Host a time" icon={<img src="/icons/book-session.svg" className="h-4 w-4" alt="" />} onClick={() => {
+                                                setIsOptionsOpen(false);
+                                                void handleBookSession();
+                                            }} />
+                                        )}
                                         <MenuItem
                                             icon={
                                                 copyInviteState === "copied"
@@ -7208,7 +7222,7 @@ export default function SessionCard({
                 open={paywallOpen}
                 onClose={() => setPaywallOpen(false)}
                 title="Upgrade to join sessions"
-                description="You’ve used your 15 free sessions. Upgrade to Pro to keep joining sessions without limits."
+                description="Your free access has ended. Subscribe or apply to host."
             />
         </>
     );

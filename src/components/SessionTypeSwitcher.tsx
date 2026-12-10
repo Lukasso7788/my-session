@@ -7,9 +7,9 @@ const BUTTON_HEIGHT_PX = 48;
 const tabs = [
   {
     id: "group",
-    label: "Group sessions",
-    iconActive: "/icons/group-active.svg",
-    iconInactive: "/icons/group-inactive.svg",
+    label: "Schedule",
+    iconActive: "/icons/schedule-active.svg",
+    iconInactive: "/icons/schedule-inactive.svg",
   },
   {
     id: "infinite",

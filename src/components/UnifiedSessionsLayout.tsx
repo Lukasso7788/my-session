@@ -4,13 +4,12 @@ import { SessionsDateFilter } from "./SessionsDateFilter";
 import { SessionTypeSwitcher } from "./SessionTypeSwitcher";
 
 const SECTION_LINKS = [
+  { id: "group" as const, href: "#schedule", label: "Schedule" },
   { id: "infinite" as const, href: "#infinite-rooms", label: "24/7 sessions" },
-  { id: "group" as const, href: "#group-sessions", label: "Group sessions" },
 ];
 
 const FULL_SWITCHER_HEIGHT = 72;
 const COMPACT_SWITCHER_HEIGHT = 44;
-const SWITCHER_VERTICAL_PADDING = 16;
 const SWITCHER_BOTTOM_MARGIN = 24;
 
 type Props = {
@@ -65,15 +64,12 @@ export default function UnifiedSessionsLayout({
 }: Props) {
   const location = useLocation();
   const navigate = useNavigate();
-  const [activeSection, setActiveSection] = useState<"infinite" | "group">("infinite");
+  const activeSection = location.hash === "#infinite-rooms" ||
+    (!location.hash && new URLSearchParams(location.search).get("tab") === "infinite")
+    ? "infinite" : "group";
   const [isSwitcherSticky, setIsSwitcherSticky] = useState(false);
   const switcherSentinelRef = useRef<HTMLDivElement | null>(null);
-  const infiniteRef = useRef<HTMLElement | null>(null);
-  const groupRef = useRef<HTMLElement | null>(null);
-  const initialAnchorApplied = useRef(false);
   const [headerHeight, setHeaderHeight] = useState(80);
-  // Anchor destinations use the final sticky size even when scrolling from the full switcher.
-  const anchorOffset = headerHeight + COMPACT_SWITCHER_HEIGHT + SWITCHER_VERTICAL_PADDING + 16;
   const hasSessions = alwaysOpenCards.length > 0 || scheduledGroups.some((group) => group.cards.length > 0);
 
   useLayoutEffect(() => {
@@ -95,12 +91,6 @@ export default function UnifiedSessionsLayout({
       if (sentinel) {
         setIsSwitcherSticky(sentinel.getBoundingClientRect().top <= headerHeight);
       }
-      const group = groupRef.current;
-      if (group) {
-        const groupTop = group.getBoundingClientRect().top;
-        const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
-        setActiveSection(groupTop <= anchorOffset + 2 || (atBottom && groupTop < window.innerHeight) ? "group" : "infinite");
-      }
     };
     const onScroll = () => {
       if (!frame) frame = window.requestAnimationFrame(updateScrollState);
@@ -113,30 +103,15 @@ export default function UnifiedSessionsLayout({
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
-  }, [anchorOffset, headerHeight, isLoading, dateFilter]);
+  }, [headerHeight]);
 
   useEffect(() => {
     onSectionChange(activeSection);
   }, [activeSection, onSectionChange]);
 
-  useEffect(() => {
-    if (isLoading) return;
-    const section = location.hash === "#group-sessions" || (!location.hash && new URLSearchParams(location.search).get("tab") === "group") ? "group" : "infinite";
-    const hasAnchor = Boolean(location.hash) || new URLSearchParams(location.search).get("tab") === "group";
-    const target = section === "group" ? groupRef.current : infiniteRef.current;
-    if (hasAnchor && target) {
-      target.scrollIntoView({ block: "start", behavior: !initialAnchorApplied.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
-    }
-    initialAnchorApplied.current = true;
-  }, [location.hash, location.search, isLoading, hasSessions, anchorOffset]);
-
   const goToSection = (section: "infinite" | "group" | "one-on-one") => {
-    if (section === "one-on-one") return;
-    const hash = section === "group" ? "#group-sessions" : "#infinite-rooms";
-    if (location.hash === hash) {
-      (section === "group" ? groupRef.current : infiniteRef.current)?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
-      return;
-    }
+    if (section === "one-on-one" || section === activeSection) return;
+    const hash = section === "group" ? "#schedule" : "#infinite-rooms";
     const params = new URLSearchParams(location.search);
     params.delete("tab");
     navigate({ pathname: "/sessions", search: params.toString(), hash }, { replace: true });
@@ -151,7 +126,7 @@ export default function UnifiedSessionsLayout({
           </h1>
         </div>
 
-        {infiniteRoomsIntro}
+        {activeSection === "infinite" && infiniteRoomsIntro}
 
         <div ref={switcherSentinelRef} aria-hidden="true" />
         <nav
@@ -197,7 +172,8 @@ export default function UnifiedSessionsLayout({
             </div>
           ) : (
             <div className="space-y-10 md:space-y-12">
-              <section id="infinite-rooms" ref={infiniteRef} aria-labelledby="always-open-heading" style={{ scrollMarginTop: anchorOffset }}>
+              {activeSection === "infinite" ? (
+              <section aria-labelledby="always-open-heading">
                 {alwaysOpenCards.length > 0 ? (
                   <SessionCardStack cards={alwaysOpenCards} />
                 ) : (
@@ -205,15 +181,16 @@ export default function UnifiedSessionsLayout({
                 )}
               </section>
 
-              <section id="group-sessions" ref={groupRef} aria-labelledby="scheduled-sessions-heading" style={{ scrollMarginTop: anchorOffset }}>
+               ) : (
+              <section aria-labelledby="scheduled-sessions-heading">
                 <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
                     <img src="/icons/group-active-black.svg" className="h-6 w-6" alt="" />
                     <h2 id="scheduled-sessions-heading" className="text-[20px] sm:text-[24px] font-semibold">
-                      Group sessions
+                      Schedule
                     </h2>
                   </div>
-                  <span className="text-[13px] text-[#606060]">Join a focus session to stay accountable</span>
+                  <span className="text-[13px] text-[#606060]">Group sessions and hosted times in 24/7 rooms</span>
                 </div>
                 <div className="mb-6 w-full">
                   <SessionsDateFilter value={dateFilter} onChange={onDateChange} weeksAhead={3} />
@@ -224,13 +201,13 @@ export default function UnifiedSessionsLayout({
                     {scheduledGroups.map((group) => (
                       <section key={group.key} aria-label={`${group.label}, ${group.pretty}`}>
                         <div className="flex items-center gap-3 mb-4 md:mb-5">
-                          <div className="inline-flex items-center gap-2 rounded-full border border-[#DBD8D8] bg-[#F8F8F8] px-4 py-2">
+                          <h3 className="inline-flex items-center gap-2 rounded-full border border-[#DBD8D8] bg-[#F8F8F8] px-4 py-2">
                             <span className="text-[11px] uppercase tracking-[0.12em] font-semibold text-[#606060]">
                               {group.label}
                             </span>
                             <span className="text-[#BDBDBD]">•</span>
                             <span className="text-[13px] font-semibold text-brandBlack">{group.pretty}</span>
-                          </div>
+                          </h3>
                           <div className="hidden sm:block h-px flex-1 bg-[#EAEAEA]" />
                           <div className="hidden md:inline-flex items-center rounded-full border border-[#EAEAEA] bg-white px-3 py-1 text-[12px] text-[#606060]">
                             {group.cards.length} {group.cards.length === 1 ? "session" : "sessions"}
@@ -244,13 +221,14 @@ export default function UnifiedSessionsLayout({
                   <div className="rounded-[24px] px-3 py-3 md:border md:border-[#DBD8D8] md:p-8">
                     <div className="p-2 text-center">
                       <p className="mb-4 text-sm text-slate-600">
-                        No active sessions {dateFilter ? "for this date" : "available"}
+                        No scheduled sessions or hosted times {dateFilter ? "for this date" : "available"}
                       </p>
                       {emptyAction}
                     </div>
                   </div>
                 )}
               </section>
+              )}
             </div>
           )}
         </div>

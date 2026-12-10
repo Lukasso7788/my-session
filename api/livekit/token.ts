@@ -1,6 +1,8 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { AccessToken } from "livekit-server-sdk";
 import { createClient } from "@supabase/supabase-js";
+import { hasUnlimitedAccess } from "../../src/lib/billing.js";
+import { allowsHostingAccess, type HostingAccessState } from "../../src/lib/hostingAccessPolicy.js";
 import { allowedRoomMediaSources, readCameraRestriction } from "../_lib/roomCameraRestriction.js";
 
 type Body = { roomName?: string; identity?: string; name?: string; sessionId?: string; isHost?: boolean; isModerator?: boolean; baseUserId?: string; tabId?: string; inviteToken?: string; };
@@ -396,6 +398,23 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       }
 
       role = resolved;
+
+      if (String(process.env.PAYWALL_ENABLED ?? process.env.VITE_PAYWALL_ENABLED).toLowerCase() === "true") {
+        const account = createClient(supabaseUrl, serviceKey, {
+          global: { headers: { Authorization: `Bearer ${accessToken}` } },
+          auth: { persistSession: false, autoRefreshToken: false },
+        });
+        const [access, entitlement] = await Promise.all([
+          account.rpc("hosting_access_state"),
+          adminClient(supabaseUrl, serviceKey).from("user_entitlements").select("*").eq("user_id", resolved.userId).maybeSingle(),
+        ]);
+        if (access.error || entitlement.error || !access.data) {
+          return res.status(503).json({ error: "ACCESS_CHECK_UNAVAILABLE" });
+        }
+        if (entitlement.data?.force_paywall || (!hasUnlimitedAccess(entitlement.data) && !allowsHostingAccess(access.data as HostingAccessState))) {
+          return res.status(403).json({ error: "PAYWALL_REQUIRED", message: "Subscribe or apply to host to continue." });
+        }
+      }
 
       // Independent read-only gates run together. Admission (which can claim an
       // invitation booking) still runs only after both security gates pass.

@@ -16,6 +16,7 @@ import { getFreeSessionUsage } from "../lib/freeSessionNotice";
 import { PAYWALL_ENABLED } from "../lib/flags";
 import { getMembershipBadge, isComplimentaryPro } from "../lib/membershipPresentation";
 import { defaultAvatarUrl } from "../lib/defaultAvatar";
+import { supabase } from "../lib/supabase";
 
 import { ANDROID_APP_PAGE_PATH, APP_DOWNLOAD_PAGE_PATH } from "../lib/appDownloads";
 
@@ -62,7 +63,7 @@ function AppDownloadOptions({ onSelect }: { onSelect?: () => void }) {
 const tabs = [
     {
         id: "group",
-        label: "Group sessions",
+        label: "Schedule",
         iconActive: "/icons/group-active-black.svg",
         iconInactive: "/icons/group-inactive.svg",
     },
@@ -125,6 +126,29 @@ export default function Header() {
     const { user, profile, loading, signOut } = useAuth();
 
     const [showUserMenu, setShowUserMenu] = useState(false);
+    const [adminWork, setAdminWork] = useState<{ userId: string; reports: number; applications: number } | null>(null);
+    const counts = adminWork?.userId === user?.id ? adminWork : null;
+    const adminTotal = counts ? counts.reports + counts.applications : 0;
+    useEffect(() => {
+        const userId = user?.id;
+        if (!userId) return;
+        let stopped = false;
+        let timer: number | undefined;
+        const refresh = async () => {
+            window.clearTimeout(timer);
+            const { data, error } = await supabase.rpc("admin_work_counts");
+            if (stopped) return;
+            if (!error) setAdminWork(data ? { userId, reports: data.reports, applications: data.applications } : null);
+            if (data || error) timer = window.setTimeout(refresh, 30_000);
+        };
+        void refresh();
+        window.addEventListener("mysession:admin-work-changed", refresh);
+        return () => {
+            stopped = true;
+            window.clearTimeout(timer);
+            window.removeEventListener("mysession:admin-work-changed", refresh);
+        };
+    }, [user?.id, location.pathname]);
     const [showDesktopNotice, setShowDesktopNotice] = useState(() => {
         try {
             return window.sessionStorage.getItem("mysession-desktop-notice-dismissed") !== "1";
@@ -151,7 +175,7 @@ export default function Header() {
         defaultAvatarUrl(profile?.full_name);
 
     const activeSessionsTab: SessionTabId = useMemo(() => {
-        if (isUnifiedSessions && new URLSearchParams(location.search).get("tab") !== "one-on-one") return location.hash === "#group-sessions" ? "group" : "infinite";
+        if (isUnifiedSessions && new URLSearchParams(location.search).get("tab") !== "one-on-one") return location.hash === "#infinite-rooms" || (!location.hash && new URLSearchParams(location.search).get("tab") === "infinite") ? "infinite" : "group";
         if (location.pathname === "/one-on-one") return "one-on-one";
 
         const params = new URLSearchParams(location.search);
@@ -176,6 +200,7 @@ export default function Header() {
             entitlement: entitlementState.entitlement,
             usage: entitlementState.usage,
             lifetimeSessionsCount: entitlementState.lifetimeSessionsCount,
+            hostingAccess: entitlementState.hostingAccess,
         });
     }, [entitlementState]);
 
@@ -254,7 +279,7 @@ export default function Header() {
 
     const goToSessions = (tabId: SessionTabId) => {
         if (tabId !== "one-on-one") {
-            navigate(`/sessions#${tabId === "infinite" ? "infinite-rooms" : "group-sessions"}`);
+            navigate(`/sessions#${tabId === "infinite" ? "infinite-rooms" : "schedule"}`);
         } else {
             navigate(`/sessions?tab=${tabId}`);
         }
@@ -473,16 +498,21 @@ export default function Header() {
                                             <span>Create session</span>
                                         </button>
 
-                                        <button onClick={() => setShowUserMenu((v) => !v)} className="hidden sm:flex items-center">
+                                        <button onClick={() => setShowUserMenu((v) => !v)} className="relative hidden sm:flex items-center" aria-label={adminTotal ? `Account menu, ${adminTotal} pending admin items` : "Account menu"} aria-expanded={showUserMenu}>
                                             <img
                                                 src={avatarSrc}
                                                 className="w-[42px] h-[42px] md:w-[50px] md:h-[50px] rounded-full border border-borderGray object-cover"
                                                 alt=""
                                             />
+                                            {adminTotal > 0 && <span aria-hidden="true" className="absolute -bottom-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-red-600 px-1 text-[10px] font-bold leading-none text-white ring-2 ring-white">{adminTotal > 99 ? "99+" : adminTotal}</span>}
                                         </button>
 
                                         {showUserMenu && (
                                             <div className="hidden sm:block absolute right-0 top-14 w-52 bg-white rounded-xl shadow-lg border border-borderGray z-40 overflow-hidden">
+                                                {counts && <Link to="/admin" onClick={() => setShowUserMenu(false)} className="block border-b border-borderGray px-4 py-2 text-sm hover:bg-slate-50">
+                                                    <span className="block font-semibold">Admin inbox</span>
+                                                    <span className="text-xs text-[#606060]">Reports {counts.reports} · Hosting {counts.applications}</span>
+                                                </Link>}
                                                 <button
                                                     onClick={() => {
                                                         navigate("/profile");
@@ -531,7 +561,8 @@ export default function Header() {
                                     </>
                                 )}
 
-                                <button onClick={() => setMobileMenu(true)} className="lg:hidden flex items-center p-2">
+                                <button onClick={() => setMobileMenu(true)} className="relative lg:hidden flex items-center p-2">
+                                    {adminTotal > 0 && <span className="absolute bottom-0 right-0 rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">{adminTotal > 99 ? "99+" : adminTotal}</span>}
                                     <img src="/icons/burger-menu.svg" className="w-7 h-7" alt="Menu" />
                                 </button>
                             </>
@@ -750,7 +781,7 @@ export default function Header() {
                 open={paywallOpen}
                 onClose={() => setPaywallOpen(false)}
                 title="Upgrade to create sessions"
-                description="You’ve used your 15 free sessions. Upgrade to Pro to keep creating and hosting sessions."
+                description="Your free access has ended. Subscribe or apply to host."
             />
         </>
     );

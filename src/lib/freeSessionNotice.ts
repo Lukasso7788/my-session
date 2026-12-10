@@ -1,4 +1,11 @@
 import { hasUnlimitedAccess, PRICING, type UserEntitlement } from "./billing";
+import type { HostingAccessState } from "./hostingAccessPolicy";
+
+export function getTrialWarning(state: HostingAccessState | null | undefined, now = Date.now()) {
+  if (!state || state.status === "approved") return null;
+  const remaining = Date.parse(state.trialEndsAt) - now;
+  return remaining > 0 && remaining <= 3 * 86_400_000 ? Math.ceil(remaining / 86_400_000) : null;
+}
 
 export type FreeSessionUsage = {
   used: number;
@@ -14,7 +21,9 @@ export function getFreeSessionUsage(params: {
   isLoggedIn: boolean;
   entitlement: UserEntitlement | null;
   lifetimeSessionsCount: number | null;
+  hostingAccess?: HostingAccessState | null;
 }): FreeSessionUsage | null {
+  if (params.hostingAccess) return null;
   if (!params.enabled || !params.isLoggedIn || hasUnlimitedAccess(params.entitlement)) return null;
   if (params.lifetimeSessionsCount === null || !Number.isFinite(params.lifetimeSessionsCount)) return null;
 

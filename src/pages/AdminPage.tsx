@@ -1,3 +1,4 @@
+import AdminHostingApplications from "../components/AdminHostingApplications";
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
@@ -3160,6 +3161,7 @@ export default function AdminPage() {
             </div>
           </div>
         </header>
+        <AdminHostingApplications />
 
         {error ? (
           <div className="mt-6 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-[13px] text-red-700">

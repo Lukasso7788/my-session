@@ -1,4 +1,5 @@
 import { PAYWALL_ENABLED } from "./flags";
+import { allowsHostingAccess, type HostingAccessState } from "./hostingAccessPolicy";
 import {
   PRICING,
   getWeeklyLimitState,
@@ -10,7 +11,7 @@ import {
 export type PaywallDecision = {
   enabled: boolean;
   blocked: boolean;
-  reason: "disabled" | "unlimited" | "within_limits" | "lifetime_limit_reached";
+  reason: "disabled" | "unlimited" | "within_limits" | "lifetime_limit_reached" | "trial_ended";
   isUnlimited: boolean;
   lifetimeSessionsCount: number | null;
   lifetimeSessionsLimit: number;
@@ -21,6 +22,7 @@ export function getPaywallDecision(params: {
   entitlement: UserEntitlement | null;
   usage: WeeklyUsageRow | null;
   lifetimeSessionsCount: number | null;
+  hostingAccess?: HostingAccessState | null;
 }): PaywallDecision {
   const weekly = getWeeklyLimitState({
     entitlement: params.entitlement,
@@ -57,6 +59,14 @@ export function getPaywallDecision(params: {
       lifetimeSessionsCount,
       lifetimeSessionsLimit,
       weekly,
+    };
+  }
+
+  if (params.hostingAccess) {
+    const blocked = !allowsHostingAccess(params.hostingAccess);
+    return {
+      enabled: true, blocked, reason: blocked ? "trial_ended" : "within_limits",
+      isUnlimited, lifetimeSessionsCount, lifetimeSessionsLimit, weekly,
     };
   }
 
