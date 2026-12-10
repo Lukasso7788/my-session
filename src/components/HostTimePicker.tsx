@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
     HOST_DURATION_OPTIONS,
+    HOST_MAX_DURATION_MINUTES,
     HOST_PERIODS,
     buildHostDayOptions,
     buildHostStartTimes,
@@ -48,6 +49,8 @@ export default function HostTimePicker({
 }: Props) {
     // One clock for the whole open picker keeps "Today" and "Now" consistent.
     const [now] = useState(() => new Date());
+    const [customDuration, setCustomDuration] = useState(() => !HOST_DURATION_OPTIONS.some((minutes) => minutes === durationMinutes));
+    const [customHours, setCustomHours] = useState(() => String(Number((durationMinutes / 60).toFixed(2))));
     const days = useMemo(() => buildHostDayOptions(now), [now]);
     const times = useMemo(() => buildHostStartTimes(dayYmd, now), [dayYmd, now]);
     const startMinutes = hhmmToMinutes(startHhmm);
@@ -235,14 +238,14 @@ export default function HostTimePicker({
                 <div className={sectionLabel}>How long</div>
                 <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-8" role="radiogroup" aria-label="How long">
                     {HOST_DURATION_OPTIONS.map((minutes) => {
-                        const selected = minutes === durationMinutes;
+                        const selected = !customDuration && minutes === durationMinutes;
                         return (
                             <button
                                 key={minutes}
                                 type="button"
                                 role="radio"
                                 aria-checked={selected}
-                                onClick={() => onDurationChange(minutes)}
+                                onClick={() => { setCustomDuration(false); onDurationChange(minutes); }}
                                 className={`h-10 rounded-[12px] border text-[13px] font-semibold transition ${
                                     selected
                                         ? "border-[#111827] bg-[#111827] text-white"
@@ -254,6 +257,33 @@ export default function HostTimePicker({
                         );
                     })}
                 </div>
+                <button type="button" aria-expanded={customDuration} onClick={() => {
+                    if (!customDuration) setCustomHours(String(durationMinutes / 60));
+                    setCustomDuration(true);
+                }}
+                    className={`mt-2 h-10 rounded-[12px] border px-4 text-[13px] font-semibold ${customDuration ? "border-[#111827] bg-[#111827] text-white" : "border-[#E5E7EB] bg-white text-[#111827]"}`}>
+                    Custom
+                </button>
+                {customDuration && (
+                    <label className="mt-2 flex flex-wrap items-center gap-2 text-[13px] text-[#111827]">
+                        Duration in hours
+                        <input
+                            type="number"
+                            min={1 / 60}
+                            max={HOST_MAX_DURATION_MINUTES / 60}
+                            step="any"
+                            value={customHours}
+                            onChange={(event) => {
+                                const hours = event.currentTarget.valueAsNumber;
+                                setCustomHours(event.currentTarget.value);
+                                onDurationChange(hours > 0 && hours <= HOST_MAX_DURATION_MINUTES / 60 ? Math.round(hours * 60) : 0);
+                            }}
+                            className="h-10 w-24 rounded-xl border border-[#E5E7EB] px-3"
+                        />
+                        <span className="text-xs text-[#6B7280]">Up to 20 h</span>
+                        {!hostWindow && <span className="basis-full text-xs text-red-700">Enter a duration between 1 minute and 20 hours.</span>}
+                    </label>
+                )}
             </section>
 
             <button

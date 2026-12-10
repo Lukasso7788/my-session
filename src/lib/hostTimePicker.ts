@@ -5,6 +5,7 @@
 export const HOST_PICKER_DAYS = 14;
 export const HOST_TIME_STEP_MINUTES = 30;
 export const HOST_DURATION_OPTIONS = [30, 60, 90, 120, 180, 240, 360, 480] as const;
+export const HOST_MAX_DURATION_MINUTES = 20 * 60;
 export const HOST_DEFAULT_DURATION_MINUTES = 120;
 
 export type HostPeriodId = "night" | "morning" | "afternoon" | "evening";
@@ -116,12 +117,14 @@ export function hostWindowFromDraft(dayYmd: string, hhmm: string, durationMinute
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dayYmd || "")) || hhmmToMinutes(hhmm) === null) return null;
     const start = new Date(`${dayYmd}T${hhmm}:00`);
     const startMs = start.getTime();
-    if (!Number.isFinite(startMs) || !(durationMinutes > 0)) return null;
+    if (!Number.isFinite(startMs) || !Number.isInteger(durationMinutes) ||
+        durationMinutes < 1 || durationMinutes > HOST_MAX_DURATION_MINUTES) return null;
     return { startMs, endMs: startMs + durationMinutes * 60_000 };
 }
 
 export function formatHostDuration(minutes: number) {
     if (minutes < 60) return `${minutes} min`;
+    if (minutes % 30 !== 0) return `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
     const hours = minutes / 60;
     return `${Number.isInteger(hours) ? hours : hours.toFixed(1)} h`;
 }
