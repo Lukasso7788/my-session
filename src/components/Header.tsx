@@ -128,7 +128,7 @@ export default function Header() {
     const [showUserMenu, setShowUserMenu] = useState(false);
     const [adminWork, setAdminWork] = useState<{ userId: string; reports: number; applications: number } | null>(null);
     const counts = adminWork?.userId === user?.id ? adminWork : null;
-    const adminTotal = counts ? counts.reports + counts.applications : 0;
+    const adminTotal = counts?.applications ?? 0;
     useEffect(() => {
         const userId = user?.id;
         if (!userId) return;
@@ -511,7 +511,7 @@ export default function Header() {
                                             <div className="hidden sm:block absolute right-0 top-14 w-52 bg-white rounded-xl shadow-lg border border-borderGray z-40 overflow-hidden">
                                                 {counts && <Link to="/admin" onClick={() => setShowUserMenu(false)} className="block border-b border-borderGray px-4 py-2 text-sm hover:bg-slate-50">
                                                     <span className="block font-semibold">Admin inbox</span>
-                                                    <span className="text-xs text-[#606060]">Reports {counts.reports} · Hosting {counts.applications}</span>
+                                                    <span className="text-xs text-[#606060]">Hosting applications {counts.applications}</span>
                                                 </Link>}
                                                 <button
                                                     onClick={() => {

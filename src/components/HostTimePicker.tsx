@@ -21,6 +21,7 @@ type Props = {
     startHhmm: string;
     durationMinutes: number;
     repeatWeek: boolean;
+    allowRepeat?: boolean;
     /** Hosting windows already in this room's schedule. */
     busy: HostBusyWindow[];
     onDayChange: (ymd: string) => void;
@@ -41,6 +42,7 @@ export default function HostTimePicker({
     startHhmm,
     durationMinutes,
     repeatWeek,
+    allowRepeat = true,
     busy,
     onDayChange,
     onStartChange,
@@ -56,6 +58,7 @@ export default function HostTimePicker({
     const startMinutes = hhmmToMinutes(startHhmm);
     const [period, setPeriod] = useState<HostPeriodId>(() => periodForMinutes(startMinutes ?? 9 * 60));
     const selectedDayRef = useRef<HTMLButtonElement | null>(null);
+    const dateStripRef = useRef<HTMLDivElement | null>(null);
 
     useEffect(() => {
         if (startMinutes !== null) setPeriod(periodForMinutes(startMinutes));
@@ -108,8 +111,20 @@ export default function HostTimePicker({
     return (
         <div className="space-y-5">
             <section>
-                <div className={sectionLabel}>Day</div>
+                <div className="mb-2 flex items-center justify-between">
+                    <div className={sectionLabel.replace("mb-2 ", "")}>Day</div>
+                    <div className="flex gap-1">
+                        {[-1, 1].map((direction) => (
+                            <button key={direction} type="button" aria-label={direction < 0 ? "Scroll to earlier dates" : "Scroll to later dates"}
+                                onClick={() => dateStripRef.current?.scrollBy({ left: direction * 240 })}
+                                className="grid h-8 w-8 place-items-center rounded-full border border-[#E5E7EB] text-lg hover:bg-[#F3F4F6]">
+                                {direction < 0 ? "‹" : "›"}
+                            </button>
+                        ))}
+                    </div>
+                </div>
                 <div
+                    ref={dateStripRef}
                     className="-mx-5 flex snap-x scroll-px-5 gap-2 overflow-x-auto px-5 pb-1"
                     style={{ scrollbarWidth: "none" }}
                     role="radiogroup"
@@ -286,7 +301,7 @@ export default function HostTimePicker({
                 )}
             </section>
 
-            <button
+            {allowRepeat && <button
                 type="button"
                 role="switch"
                 aria-checked={repeatWeek}
@@ -300,7 +315,7 @@ export default function HostTimePicker({
                 <span className={`relative h-6 w-10 shrink-0 rounded-full transition ${repeatWeek ? "bg-[#5286F6]" : "bg-[#D1D5DB]"}`} aria-hidden="true">
                     <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-all ${repeatWeek ? "left-[18px]" : "left-0.5"}`} />
                 </span>
-            </button>
+            </button>}
 
             {summary ? (
                 <div className="flex items-start gap-3 rounded-[18px] border border-[#E5E7EB] bg-[#F9FAFB] px-4 py-3" aria-live="polite">

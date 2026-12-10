@@ -2569,7 +2569,7 @@ const visibleSessions = useMemo(() => {
   }, [closeCommunityPromptModal, closeHostPromptModal, closeSupportModal]);
 
 
-  const renderSessionCard = (s: SessionWithRelations, inSchedule = false, hostedTime?: { startsAt: number; endsAt: number }, key = s.id) => (
+  const renderSessionCard = (s: SessionWithRelations, inSchedule = false, hostedTime?: React.ComponentProps<typeof SessionCard>["hostedTime"], key = s.id) => (
     <SessionCard
       key={key}
       session={s}
@@ -2652,7 +2652,15 @@ const visibleSessions = useMemo(() => {
       seen.add(key);
       scheduled.push({
         start: new Date(start).toISOString(),
-        card: renderSessionCard(room, true, { startsAt: start, endsAt: end }, `host-slot-${room.id}-${key}`),
+        card: renderSessionCard(room, true, {
+          startsAt: start,
+          endsAt: end,
+          host: {
+            id: slot.user_id,
+            full_name: slot.profiles?.full_name || undefined,
+            avatar_url: slot.profiles?.avatar_url || undefined,
+          },
+        }, `host-slot-${room.id}-${key}`),
       });
     }
   }

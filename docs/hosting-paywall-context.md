@@ -14,3 +14,4 @@ The Free card on Pricing explicitly advertises a 21-day free trial starting at s
 Admin inbox badge combines open session_reports and pending hosting applications. Header shows a red total by the avatar and mobile menu, and separate counts in the avatar dropdown. Counts reload every 30 seconds for admins and immediately after a hosting review. The admin_hosting_badge migration verifies is_app_admin server-side before returning counts. Both hosting migrations are already applied to MySession Supabase.
 Local Pricing form styling uses a distinct capacity block, responsive datetime fields, labelled native radio groups for camera and microphone, and a pending submit state. The RPC payload and access rules are unchanged.
 The Apply for hosting heading reuses schedule-inactive.svg in #2F2F2F on a neutral background.
+The avatar badge and menu now show only pending hosting applications. The reports queue remains available in Admin, and report read tracking is deferred.

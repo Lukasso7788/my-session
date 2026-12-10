@@ -75,7 +75,7 @@ interface SessionCardProps {
      */
     showTimeColumn?: boolean;
     inSchedule?: boolean;
-    hostedTime?: { startsAt: number; endsAt: number };
+    hostedTime?: { startsAt: number; endsAt: number; host: Pick<BookedUser, "id" | "full_name" | "avatar_url"> };
 
     onBook: (sessionId: string, opts?: BookSessionOptions) => boolean | Promise<boolean>;
     onCancelBooking: (sessionId: string) => void;
@@ -4813,6 +4813,7 @@ export default function SessionCard({
     }, [detailsOnly, isBookersModalOpen, onDetailsClose]);
     const [isLiveUsersModalOpen, setIsLiveUsersModalOpen] = useState(false);
     const [isBookingTimeModalOpen, setIsBookingTimeModalOpen] = useState(false);
+    const [editingHostStart, setEditingHostStart] = useState<number | null>(null);
     const [bookingDateDraft, setBookingDateDraft] = useState(() => {
         const start = roundDateToNextQuarterHour();
         return toLocalDateInputValue(start);
@@ -5144,11 +5145,8 @@ export default function SessionCard({
     const joinHoverBg = JOIN_HOVER_BG[resolvedType] || "#111827";
 
     const activeInfiniteHost = isInfinite ? session?.active_host_profile : null;
-    const displayedHostId = String(
-        activeInfiniteHost?.id || session?.active_host_user_id || session?.host_id || "host"
-    );
-    const hostCardUser: BookedUser = {
-        id: displayedHostId,
+    const hostCardUser: BookedUser = hostedTime?.host ?? {
+        id: String(activeInfiniteHost?.id || session?.active_host_user_id || session?.host_id || "host"),
         full_name:
             activeInfiniteHost?.full_name ||
             session?.host_name ||
@@ -5163,6 +5161,7 @@ export default function SessionCard({
             session?.profiles?.avatar_url ||
             undefined,
     };
+    const displayedHostId = hostCardUser.id;
 
     const startDateString = session.start_time
         ? new Date(session.start_time).toLocaleString("en-US", {
@@ -5393,6 +5392,7 @@ export default function SessionCard({
         }
 
         if (isInfinite) {
+            setEditingHostStart(null);
             setBookingDraftError("");
 
             const start = roundDateToNextQuarterHour();
@@ -5411,6 +5411,43 @@ export default function SessionCard({
         setIsBookingConfirmed(true);
         ensureCurrentUserAsBooked();
         setIsHoveringBook(false);
+    };
+
+    const openHostedTimeEditor = (start: number, end: number) => {
+        setEditingHostStart(start);
+        setBookingDateDraft(toLocalDateInputValue(new Date(start)));
+        setBookingStartTimeDraft(toLocalTimeInputValue(new Date(start)));
+        setBookingDurationDraft(Math.round((end - start) / 60_000));
+        setRepeatWeekDraft(false);
+        setBookingDraftError("");
+        setIsOptionsOpen(false);
+        setIsBookersModalOpen(false);
+        setIsBookingTimeModalOpen(true);
+    };
+
+    const manageHostedTime = async (originalStart: number, newStart?: string, newEnd?: string) => {
+        const { data, error } = await supabase.rpc("manage_own_hosting_window", {
+            p_room: session.id,
+            p_original_start: new Date(originalStart).toISOString(),
+            p_new_start: newStart ?? null,
+            p_new_end: newEnd ?? null,
+        });
+        if (error || !data) throw new Error(error?.message || "This hosting slot is no longer available.");
+        setIsBookingTimeModalOpen(false);
+        setIsOptionsOpen(false);
+        await onHostTransferComplete?.();
+    };
+
+    const removeHostedTime = async (start: number) => {
+        if (isSavingHostBooking || !window.confirm("Remove this hosting slot?")) return;
+        setIsSavingHostBooking(true);
+        try {
+            await manageHostedTime(start);
+        } catch (error) {
+            window.alert(error instanceof Error ? error.message : "Could not remove the hosting slot.");
+        } finally {
+            setIsSavingHostBooking(false);
+        }
     };
 
     const handleConfirmInfiniteBooking = async () => {
@@ -5452,7 +5489,10 @@ export default function SessionCard({
 
         setIsSavingHostBooking(true);
         try {
-            await saveInfiniteBooking(startIso, endIso, extraSlots);
+            if (editingHostStart !== null) await manageHostedTime(editingHostStart, startIso, endIso);
+            else await saveInfiniteBooking(startIso, endIso, extraSlots);
+        } catch (error) {
+            setBookingDraftError(error instanceof Error ? error.message : "Could not save this booking.");
         } finally {
             setIsSavingHostBooking(false);
         }
@@ -6353,6 +6393,12 @@ export default function SessionCard({
                                     </div>
 
                                     <div className="p-2 flex flex-col gap-1">
+                                        {hostedTime && userId === hostedTime.host.id && (
+                                            <>
+                                                <MenuItem icon={null} label="Edit hosting time" onClick={() => openHostedTimeEditor(hostedTime.startsAt, hostedTime.endsAt)} />
+                                                <MenuItem icon={null} danger label="Remove hosting time" onClick={() => void removeHostedTime(hostedTime.startsAt)} />
+                                            </>
+                                        )}
                                         {inSchedule && isInfinite && (
                                             <MenuItem label="Host a time" icon={<img src="/icons/book-session.svg" className="h-4 w-4" alt="" />} onClick={() => {
                                                 setIsOptionsOpen(false);
@@ -6501,7 +6547,7 @@ export default function SessionCard({
             )}
 
             <ModalShell
-                title="Host this room"
+                title={editingHostStart === null ? "Host this room" : "Edit hosting time"}
                 isOpen={isBookingTimeModalOpen}
                 onClose={() => setIsBookingTimeModalOpen(false)}
                 widthClass="max-w-[560px]"
@@ -6526,7 +6572,7 @@ export default function SessionCard({
                                 disabled={isSavingHostBooking}
                                 className="h-11 flex-1 rounded-full bg-[#111827] px-4 text-[14px] font-semibold text-white transition hover:bg-[#2F2F2F] disabled:cursor-wait disabled:opacity-70"
                             >
-                                {isSavingHostBooking ? "Saving…" : repeatWeekDraft ? "Host every day" : "Host this time"}
+                                {isSavingHostBooking ? "Saving…" : editingHostStart !== null ? "Save changes" : repeatWeekDraft ? "Host every day" : "Host this time"}
                             </button>
                         </div>
                     </div>
@@ -6540,6 +6586,7 @@ export default function SessionCard({
                     startHhmm={bookingStartTimeDraft}
                     durationMinutes={bookingDurationDraft}
                     repeatWeek={repeatWeekDraft}
+                    allowRepeat={editingHostStart === null}
                     busy={hostBusyWindows}
                     onDayChange={(ymd) => {
                         setBookingDateDraft(ymd);
@@ -6949,6 +6996,7 @@ export default function SessionCard({
                                                             const timeOpts: Intl.DateTimeFormatOptions = { hour: "numeric", minute: "2-digit" };
 
                                                             return (
+                                                                <div key={`${booking.id}-${booking.booked_start_time}`}>
                                                                 <Link
                                                                     key={`${booking.id}-${booking.booked_start_time || ""}`}
                                                                     to={`/profile/${booking.id}`}
@@ -6972,6 +7020,13 @@ export default function SessionCard({
                                                                         <span className="shrink-0 rounded-full bg-[#5286F6] px-2 py-0.5 text-[10px] font-semibold text-white">Now</span>
                                                                     ) : null}
                                                                 </Link>
+                                                                {isCurrentUser && booking.booking_role === "host" && Number.isFinite(startMs) && Number.isFinite(endMs) && (
+                                                                    <div className="flex gap-3 px-3 pb-2 text-xs font-medium">
+                                                                        <button type="button" className="underline" onClick={() => openHostedTimeEditor(startMs, endMs)}>Edit time</button>
+                                                                        <button type="button" className="text-red-700 underline" disabled={isSavingHostBooking} onClick={() => void removeHostedTime(startMs)}>Remove</button>
+                                                                    </div>
+                                                                )}
+                                                                </div>
                                                             );
                                                         })}
                                                     </div>
