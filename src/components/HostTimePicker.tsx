@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Repeat2 } from "lucide-react";
 import {
     HOST_DURATION_OPTIONS,
     HOST_MAX_DURATION_MINUTES,
@@ -116,7 +117,11 @@ export default function HostTimePicker({
                     <div className="flex gap-1">
                         {[-1, 1].map((direction) => (
                             <button key={direction} type="button" aria-label={direction < 0 ? "Scroll to earlier dates" : "Scroll to later dates"}
-                                onClick={() => dateStripRef.current?.scrollBy({ left: direction * 240 })}
+                                onClick={() => {
+                                    const strip = dateStripRef.current;
+                                    if (!strip) return;
+                                    strip.scrollBy({ left: direction * strip.clientWidth * 0.7, behavior: "auto" });
+                                }}
                                 className="grid h-8 w-8 place-items-center rounded-full border border-[#E5E7EB] text-lg hover:bg-[#F3F4F6]">
                                 {direction < 0 ? "‹" : "›"}
                             </button>
@@ -125,7 +130,7 @@ export default function HostTimePicker({
                 </div>
                 <div
                     ref={dateStripRef}
-                    className="-mx-5 flex snap-x scroll-px-5 gap-2 overflow-x-auto px-5 pb-1"
+                    className="-mx-5 flex snap-x scroll-px-5 gap-2 overflow-x-auto overscroll-x-contain px-5 pb-1 motion-safe:scroll-smooth"
                     style={{ scrollbarWidth: "none" }}
                     role="radiogroup"
                     aria-label="Day"
@@ -308,9 +313,12 @@ export default function HostTimePicker({
                 onClick={() => onRepeatWeekChange(!repeatWeek)}
                 className={`flex w-full items-center justify-between gap-3 rounded-[16px] border px-4 py-3 text-left transition ${repeatWeek ? "border-[#5286F6] bg-[#EEF3FE]" : "border-[#E5E7EB] bg-white hover:border-[#A3A3A3]"}`}
             >
-                <span>
+                <span className="flex min-w-0 items-center gap-2.5">
+                    <Repeat2 size={18} className="shrink-0 text-[#606060]" aria-hidden="true" />
+                    <span>
                     <span className="block text-[13px] font-semibold text-[#111827]">Repeat every day for 7 days</span>
                     <span className="mt-0.5 block text-[11px] leading-4 text-[#7A7A7A]">Same time window, starting on the day above.</span>
+                    </span>
                 </span>
                 <span className={`relative h-6 w-10 shrink-0 rounded-full transition ${repeatWeek ? "bg-[#5286F6]" : "bg-[#D1D5DB]"}`} aria-hidden="true">
                     <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-all ${repeatWeek ? "left-[18px]" : "left-0.5"}`} />

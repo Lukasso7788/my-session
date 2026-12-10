@@ -75,7 +75,7 @@ interface SessionCardProps {
      */
     showTimeColumn?: boolean;
     inSchedule?: boolean;
-    hostedTime?: { startsAt: number; endsAt: number; host: Pick<BookedUser, "id" | "full_name" | "avatar_url"> };
+    hostedTime?: { startsAt: number; endsAt: number; seriesId?: string | null; host: Pick<BookedUser, "id" | "full_name" | "avatar_url"> };
 
     onBook: (sessionId: string, opts?: BookSessionOptions) => boolean | Promise<boolean>;
     onCancelBooking: (sessionId: string) => void;
@@ -127,7 +127,7 @@ interface SessionCardProps {
     };
 }
 
-type BookedUser = { id: string; full_name?: string; avatar_url?: string; created_at?: string | null; booked_start_time?: string | null; booked_end_time?: string | null; booking_role?: "participant" | "host" };
+type BookedUser = { id: string; seriesId?: string | null; full_name?: string; avatar_url?: string; created_at?: string | null; booked_start_time?: string | null; booked_end_time?: string | null; booking_role?: "participant" | "host" };
 type HostTransferCandidate = {
     id: string;
     full_name?: string | null;
@@ -4727,6 +4727,7 @@ export default function SessionCard({
             const profile = Array.isArray(slot?.profiles) ? slot.profiles[0] : slot?.profiles;
             return {
                 id: String(slot?.user_id || ""),
+                seriesId: slot.series_id,
                 full_name: profile?.full_name || undefined,
                 avatar_url: profile?.avatar_url || undefined,
                 booked_start_time: slot?.starts_at || null,
@@ -5450,6 +5451,24 @@ export default function SessionCard({
         }
     };
 
+    const removeHostedRepeat = async (seriesId: string) => {
+        if (isSavingHostBooking || !window.confirm("Remove every slot in this repeat?")) return;
+        setIsSavingHostBooking(true);
+        try {
+            const { data, error } = await supabase.rpc("remove_infinite_host_series", {
+                p_session_id: session.id,
+                p_series_id: seriesId,
+            });
+            if (error || !data) throw new Error(error?.message || "This repeat is no longer available.");
+            setIsOptionsOpen(false);
+            await onHostTransferComplete?.();
+        } catch (error) {
+            window.alert(error instanceof Error ? error.message : "Could not remove the repeat.");
+        } finally {
+            setIsSavingHostBooking(false);
+        }
+    };
+
     const handleConfirmInfiniteBooking = async () => {
         if (!userId) {
             navigate(buildLoginNext("/sessions"));
@@ -5503,6 +5522,15 @@ export default function SessionCard({
         endIso: string,
         extraSlots: Array<{ starts_at: string; ends_at: string }>,
     ) => {
+        if (extraSlots.length) {
+            const result = await onBookHostSlots?.(session.id, [{ starts_at: startIso, ends_at: endIso }, ...extraSlots]);
+            if (result !== "ok") {
+                setBookingDraftError("Could not save the repeat. Check for an existing slot at the same time and try again.");
+                return;
+            }
+            setIsBookingTimeModalOpen(false);
+            return;
+        }
         const saved = await Promise.resolve(onBook(session.id, {
             booked_start_time: startIso,
             booked_end_time: endIso,
@@ -5521,17 +5549,6 @@ export default function SessionCard({
             booking_role: bookingRoleDraft,
         });
 
-        if (extraSlots.length && onBookHostSlots) {
-            const result = await onBookHostSlots(session.id, extraSlots);
-            if (result !== "ok") {
-                setBookingDraftError(
-                    result === "unavailable"
-                        ? "Your first day is booked. Booking the whole week is not available yet."
-                        : "Your first day is booked, but the other days could not be saved. Please try again."
-                );
-                return;
-            }
-        }
         setIsBookingTimeModalOpen(false);
         setIsHoveringBook(false);
     };
@@ -6396,6 +6413,7 @@ export default function SessionCard({
                                         {hostedTime && userId === hostedTime.host.id && (
                                             <>
                                                 <MenuItem icon={null} label="Edit hosting time" onClick={() => openHostedTimeEditor(hostedTime.startsAt, hostedTime.endsAt)} />
+                                                {hostedTime.seriesId && <MenuItem icon={null} danger label="Remove entire repeat" onClick={() => void removeHostedRepeat(hostedTime.seriesId!)} />}
                                                 <MenuItem icon={null} danger label="Remove hosting time" onClick={() => void removeHostedTime(hostedTime.startsAt)} />
                                             </>
                                         )}
@@ -7024,6 +7042,7 @@ export default function SessionCard({
                                                                     <div className="flex gap-3 px-3 pb-2 text-xs font-medium">
                                                                         <button type="button" className="underline" onClick={() => openHostedTimeEditor(startMs, endMs)}>Edit time</button>
                                                                         <button type="button" className="text-red-700 underline" disabled={isSavingHostBooking} onClick={() => void removeHostedTime(startMs)}>Remove</button>
+                                                                        {booking.seriesId && <button type="button" className="text-red-700 underline" disabled={isSavingHostBooking} onClick={() => void removeHostedRepeat(booking.seriesId!)}>Remove entire repeat</button>}
                                                                     </div>
                                                                 )}
                                                                 </div>

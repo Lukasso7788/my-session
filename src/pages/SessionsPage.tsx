@@ -87,6 +87,7 @@ type SessionWithRelations = Session & {
 
   session_bookings?: SessionBookingRow[];
   host_slots?: {
+    series_id?: string | null;
     user_id: string;
     starts_at: string;
     ends_at: string;
@@ -1568,7 +1569,7 @@ export function SessionsPage() {
           const { data: slotRows, error: slotError } = await withTimeout(
             supabase
               .from("infinite_room_host_slots")
-              .select("id, session_id, user_id, starts_at, ends_at, profiles(full_name, avatar_url)")
+              .select("*, profiles(full_name, avatar_url)")
               .in("session_id", infiniteIds)
               .gt("ends_at", new Date().toISOString())
               .order("starts_at", { ascending: true }),
@@ -2187,7 +2188,7 @@ const visibleSessions = useMemo(() => {
     slots: Array<{ starts_at: string; ends_at: string }>
   ): Promise<"ok" | "unavailable" | "error"> => {
     if (!user || !slots.length) return "ok";
-    const { error } = await supabase.rpc("save_infinite_room_host_slots", {
+    const { error } = await supabase.rpc("create_infinite_host_series", {
       p_session_id: id,
       p_slots: slots,
     });
@@ -2199,7 +2200,7 @@ const visibleSessions = useMemo(() => {
       if (!missing) console.error("[DEBUG Sessions] Host slots error:", error);
       return missing ? "unavailable" : "error";
     }
-    captureProductEvent("infinite_room_host_week_booked", { days: slots.length + 1 });
+    captureProductEvent("infinite_room_host_week_booked", { days: slots.length });
     await fetchSessions();
     return "ok";
   };
@@ -2635,9 +2636,12 @@ const visibleSessions = useMemo(() => {
   for (const room of alwaysOpen) {
     const seen = new Set<string>();
     const windows = [
-      ...(room.session_bookings || []).filter((booking) => booking.booking_role === "host"),
+      ...(room.session_bookings || [])
+        .filter((booking) => booking.booking_role === "host")
+        .map((booking) => ({ ...booking, seriesId: null })),
       ...(room.host_slots || []).map((slot) => ({
         user_id: slot.user_id,
+        seriesId: slot.series_id,
         booked_start_time: slot.starts_at,
         booked_end_time: slot.ends_at,
         profiles: Array.isArray(slot.profiles) ? slot.profiles[0] : slot.profiles,
@@ -2655,6 +2659,7 @@ const visibleSessions = useMemo(() => {
         card: renderSessionCard(room, true, {
           startsAt: start,
           endsAt: end,
+          seriesId: slot.seriesId,
           host: {
             id: slot.user_id,
             full_name: slot.profiles?.full_name || undefined,
