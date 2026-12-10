@@ -410,6 +410,7 @@ function ModalShell({
     children,
     footer,
     widthClass = "max-w-[560px]",
+    fadeIn = false,
 }: {
     title: string;
     isOpen: boolean;
@@ -417,11 +418,12 @@ function ModalShell({
     children: any;
     footer?: any;
     widthClass?: string;
+    fadeIn?: boolean;
 }) {
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 z-[9999]">
+        <div className={`fixed inset-0 z-[9999] ${fadeIn ? "motion-safe:animate-[fadeIn_220ms_ease-out_both]" : ""}`}>
             <div className="absolute inset-0 bg-black/40" onClick={onClose} />
             <div className="absolute inset-0 flex items-center justify-center p-4">
                 <div
@@ -448,6 +450,11 @@ function ModalShell({
             </div>
         </div>
     );
+}
+
+function HostTimeIcon() {
+    const mask = "url('/icons/host-a-time.svg') center / contain no-repeat";
+    return <span aria-hidden="true" className="h-4 w-4 shrink-0 bg-current transition-colors duration-200" style={{ mask, WebkitMask: mask }} />;
 }
 
 function IconEdit({ size = 16 }: { size?: number }) {
@@ -6044,11 +6051,11 @@ export default function SessionCard({
                 }
             `}
         >
-            <img
-                src={isInfinite ? "/icons/host-a-time.svg" : isHoveringBook ? "/icons/book-session-green.svg" : "/icons/book-session.svg"}
+            {isInfinite ? <HostTimeIcon /> : <img
+                src={isHoveringBook ? "/icons/book-session-green.svg" : "/icons/book-session.svg"}
                 className="w-4 h-4"
                 alt=""
-            />
+            />}
             <span className="hidden min-[1024px]:inline">{isInfinite ? "Host a time" : "Book session"}</span>
         </button>
     );
@@ -6418,7 +6425,7 @@ export default function SessionCard({
                                             </>
                                         )}
                                         {inSchedule && isInfinite && (
-                                            <MenuItem label="Host a time" icon={<img src="/icons/host-a-time.svg" className="h-4 w-4" alt="" />} onClick={() => {
+                                            <MenuItem label="Host a time" icon={<HostTimeIcon />} onClick={() => {
                                                 setIsOptionsOpen(false);
                                                 void handleBookSession();
                                             }} />
@@ -6566,6 +6573,7 @@ export default function SessionCard({
 
             <ModalShell
                 title={editingHostStart === null ? "Host this room" : "Edit hosting time"}
+                fadeIn={editingHostStart !== null}
                 isOpen={isBookingTimeModalOpen}
                 onClose={() => setIsBookingTimeModalOpen(false)}
                 widthClass="max-w-[560px]"
@@ -7039,17 +7047,13 @@ export default function SessionCard({
                                                                     ) : null}
                                                                 </Link>
                                                                 {isCurrentUser && booking.booking_role === "host" && Number.isFinite(startMs) && Number.isFinite(endMs) && (
-                                                                    <div className="flex flex-wrap gap-1.5 px-3 pb-2 text-xs font-medium">
-                                                                        <button type="button" aria-label="Edit hosting time" title="Edit hosting time" className="grid h-9 w-9 place-items-center rounded-lg hover:bg-black/5 focus-visible:ring-2" onClick={() => openHostedTimeEditor(startMs, endMs)}>
-                                                                            <img src="/icons/chat-edit.svg" className="h-4 w-4" alt="" />
-                                                                        </button>
-                                                                        <button type="button" aria-label="Remove hosting time" title="Remove hosting time" className="grid h-9 w-9 place-items-center rounded-lg hover:bg-red-50 focus-visible:ring-2 disabled:opacity-50" disabled={isSavingHostBooking} onClick={() => void removeHostedTime(startMs)}>
-                                                                            <img src="/icons/chat-delete.svg" className="h-4 w-4" alt="" />
-                                                                        </button>
-                                                                        {booking.seriesId && <button type="button" className="flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-red-700 hover:bg-red-50 disabled:opacity-50" disabled={isSavingHostBooking} onClick={() => void removeHostedRepeat(booking.seriesId!)}>
-                                                                            <img src="/icons/chat-delete.svg" className="h-4 w-4" alt="" /> Remove entire repeat
-                                                                        </button>}
-                                                                    </div>
+                                                                    <ul aria-label="Hosting slot actions" className="mx-3 mb-2 space-y-0.5 border-t border-black/5 pt-1">
+                                                                        <li><MenuItem icon={<img src="/icons/chat-edit.svg" className="h-4 w-4" alt="" />} label="Edit hosting time" onClick={() => openHostedTimeEditor(startMs, endMs)} /></li>
+                                                                        <li><MenuItem icon={<img src="/icons/chat-delete.svg" className="h-4 w-4" alt="" />} danger label="Remove hosting time" onClick={() => void removeHostedTime(startMs)} /></li>
+                                                                        {booking.seriesId && (
+                                                                            <li><MenuItem icon={<img src="/icons/chat-delete.svg" className="h-4 w-4" alt="" />} danger label="Remove entire repeat" onClick={() => void removeHostedRepeat(booking.seriesId!)} /></li>
+                                                                        )}
+                                                                    </ul>
                                                                 )}
                                                                 </div>
                                                             );
@@ -7138,7 +7142,7 @@ export default function SessionCard({
                                         onClick={() => void handleBookSession()}
                                         className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full border border-[#2F2F2F] text-[14px] font-semibold text-[#2F2F2F] transition hover:border-[#65D46C] hover:bg-[#65D46C]/10 hover:text-[#2F8F35]"
                                     >
-                                        {isInfinite && <img src="/icons/host-a-time.svg" className="h-4 w-4" alt="" />}
+                                        {isInfinite && <HostTimeIcon />}
                                         {isInfinite ? "Host a time" : "Book session"}
                                     </button>
                                 )}
