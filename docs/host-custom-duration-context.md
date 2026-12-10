@@ -9,3 +9,4 @@ Date arrows advance about 70% of the visible strip. CSS smooth scrolling respect
 
 Repeat removal adds a series ID and authenticated create/remove RPCs. New repeats save seven related windows atomically. Individual edits retain the series ID. Both Schedule and the room details offer removal of the authenticated owner’s series. Legacy repeats lack an identifier and remain manageable per slot. Apply the hosting_repeat_series migration before releasing repeat creation.
 Hosting repeat migration applied to MySession. Verified under the authenticated database role in a rolled-back transaction that editing a slot preserves series membership and deleting one series removes seven slots while preserving a second series.
+Hosting schedule uses existing chat-edit.svg and chat-delete.svg for accessible icon buttons. A separate labelled repeat removal action remains. The Host a time CTA and menu use the Vectorize trace public/icons/host-a-time.svg.

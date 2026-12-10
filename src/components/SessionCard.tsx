@@ -6045,7 +6045,7 @@ export default function SessionCard({
             `}
         >
             <img
-                src={isHoveringBook ? "/icons/book-session-green.svg" : "/icons/book-session.svg"}
+                src={isInfinite ? "/icons/host-a-time.svg" : isHoveringBook ? "/icons/book-session-green.svg" : "/icons/book-session.svg"}
                 className="w-4 h-4"
                 alt=""
             />
@@ -6412,13 +6412,13 @@ export default function SessionCard({
                                     <div className="p-2 flex flex-col gap-1">
                                         {hostedTime && userId === hostedTime.host.id && (
                                             <>
-                                                <MenuItem icon={null} label="Edit hosting time" onClick={() => openHostedTimeEditor(hostedTime.startsAt, hostedTime.endsAt)} />
-                                                {hostedTime.seriesId && <MenuItem icon={null} danger label="Remove entire repeat" onClick={() => void removeHostedRepeat(hostedTime.seriesId!)} />}
-                                                <MenuItem icon={null} danger label="Remove hosting time" onClick={() => void removeHostedTime(hostedTime.startsAt)} />
+                                                <MenuItem icon={<img src="/icons/chat-edit.svg" className="h-4 w-4" alt="" />} label="Edit hosting time" onClick={() => openHostedTimeEditor(hostedTime.startsAt, hostedTime.endsAt)} />
+                                                {hostedTime.seriesId && <MenuItem icon={<img src="/icons/chat-delete.svg" className="h-4 w-4" alt="" />} danger label="Remove entire repeat" onClick={() => void removeHostedRepeat(hostedTime.seriesId!)} />}
+                                                <MenuItem icon={<img src="/icons/chat-delete.svg" className="h-4 w-4" alt="" />} danger label="Remove hosting time" onClick={() => void removeHostedTime(hostedTime.startsAt)} />
                                             </>
                                         )}
                                         {inSchedule && isInfinite && (
-                                            <MenuItem label="Host a time" icon={<img src="/icons/book-session.svg" className="h-4 w-4" alt="" />} onClick={() => {
+                                            <MenuItem label="Host a time" icon={<img src="/icons/host-a-time.svg" className="h-4 w-4" alt="" />} onClick={() => {
                                                 setIsOptionsOpen(false);
                                                 void handleBookSession();
                                             }} />
@@ -7039,10 +7039,16 @@ export default function SessionCard({
                                                                     ) : null}
                                                                 </Link>
                                                                 {isCurrentUser && booking.booking_role === "host" && Number.isFinite(startMs) && Number.isFinite(endMs) && (
-                                                                    <div className="flex gap-3 px-3 pb-2 text-xs font-medium">
-                                                                        <button type="button" className="underline" onClick={() => openHostedTimeEditor(startMs, endMs)}>Edit time</button>
-                                                                        <button type="button" className="text-red-700 underline" disabled={isSavingHostBooking} onClick={() => void removeHostedTime(startMs)}>Remove</button>
-                                                                        {booking.seriesId && <button type="button" className="text-red-700 underline" disabled={isSavingHostBooking} onClick={() => void removeHostedRepeat(booking.seriesId!)}>Remove entire repeat</button>}
+                                                                    <div className="flex flex-wrap gap-1.5 px-3 pb-2 text-xs font-medium">
+                                                                        <button type="button" aria-label="Edit hosting time" title="Edit hosting time" className="grid h-9 w-9 place-items-center rounded-lg hover:bg-black/5 focus-visible:ring-2" onClick={() => openHostedTimeEditor(startMs, endMs)}>
+                                                                            <img src="/icons/chat-edit.svg" className="h-4 w-4" alt="" />
+                                                                        </button>
+                                                                        <button type="button" aria-label="Remove hosting time" title="Remove hosting time" className="grid h-9 w-9 place-items-center rounded-lg hover:bg-red-50 focus-visible:ring-2 disabled:opacity-50" disabled={isSavingHostBooking} onClick={() => void removeHostedTime(startMs)}>
+                                                                            <img src="/icons/chat-delete.svg" className="h-4 w-4" alt="" />
+                                                                        </button>
+                                                                        {booking.seriesId && <button type="button" className="flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-red-700 hover:bg-red-50 disabled:opacity-50" disabled={isSavingHostBooking} onClick={() => void removeHostedRepeat(booking.seriesId!)}>
+                                                                            <img src="/icons/chat-delete.svg" className="h-4 w-4" alt="" /> Remove entire repeat
+                                                                        </button>}
                                                                     </div>
                                                                 )}
                                                                 </div>
@@ -7132,6 +7138,7 @@ export default function SessionCard({
                                         onClick={() => void handleBookSession()}
                                         className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full border border-[#2F2F2F] text-[14px] font-semibold text-[#2F2F2F] transition hover:border-[#65D46C] hover:bg-[#65D46C]/10 hover:text-[#2F8F35]"
                                     >
+                                        {isInfinite && <img src="/icons/host-a-time.svg" className="h-4 w-4" alt="" />}
                                         {isInfinite ? "Host a time" : "Book session"}
                                     </button>
                                 )}
