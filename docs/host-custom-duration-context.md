@@ -12,3 +12,5 @@ Hosting repeat migration applied to MySession. Verified under the authenticated 
 Hosting schedule uses existing chat-edit.svg and chat-delete.svg for accessible icon buttons. A separate labelled repeat removal action remains. The Host a time CTA and menu use the Vectorize trace public/icons/host-a-time.svg.
 HostTimeIcon uses the SVG as a mask so it follows button text color on hover. Edit hosting time uses the existing fadeIn keyframes for the backdrop and dialog, with reduced motion respected.
 The room details group hosting actions in one labelled list per slot using the same icon-and-label rows as Schedule Options.
+The Session options popover uses one compact list of borderless rows with consistent icon sizing. Public link is a one-line footer. Long menus scroll within the viewport.
+Pin and Unpin rows in Session options reuse participant-pin.svg and participant-unpin.svg at the same size as other action icons.

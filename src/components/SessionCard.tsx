@@ -10,7 +10,7 @@ import {
 import { createPortal } from "react-dom";
 import { Link, useNavigate } from "react-router-dom";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { Layers, ArrowUp, ArrowDown, Trash2, RotateCcw, Eraser, Search, Crown, UserCheck, Lock, Eye, EyeOff, Pin, PinOff, MessageSquareOff } from "lucide-react";
+import { Layers, ArrowUp, ArrowDown, Trash2, RotateCcw, Eraser, Search, Crown, UserCheck, Lock, Eye, EyeOff, Pin, MessageSquareOff } from "lucide-react";
 import { MonitorUp, MicOff, Link2, Check as CheckIcon, X as XIcon, Plus as PlusIcon, GripVertical, ChevronDown as ChevronDownIcon, Copy as CopyIcon } from "lucide-react";
 import { SessionStageBar } from "./SessionStageBar";
 import { supabase } from "../lib/supabase";
@@ -578,14 +578,12 @@ function MenuItem({
     label,
     danger,
     success,
-    outlined,
     onClick,
 }: {
     icon: any;
     label: string;
     danger?: boolean;
     success?: boolean;
-    outlined?: boolean;
     onClick: () => void;
 }) {
     const baseTone = danger
@@ -594,17 +592,10 @@ function MenuItem({
             ? "text-[#22C55E] hover:bg-[#F0FDF4]"
             : "text-[#111827]";
 
-    const outlinedTone = outlined
-        ? success
-            ? "border border-[#BBF7D0] bg-[#F0FDF4] hover:border-[#22C55E] hover:bg-[#DCFCE7]"
-            : "border border-[#E5E7EB] hover:border-[#111827] hover:bg-[#F6F6F6]"
-        : "";
-
     return (
         <button
             className={[
-                "w-full text-left px-3 py-2 rounded-[12px] text-[13px] font-semibold flex items-center gap-2 transition",
-                outlined ? outlinedTone : "hover:bg-[#F3F4F6]",
+                "flex min-h-9 w-full items-center gap-2 rounded-lg px-2.5 py-1 text-left text-[13px] font-semibold leading-tight transition-colors hover:bg-[#F3F4F6] sm:min-h-8",
                 baseTone,
             ].join(" ")}
             onClick={onClick}
@@ -612,11 +603,11 @@ function MenuItem({
         >
             <span
                 className={
-                    danger
+                    "grid h-4 w-4 shrink-0 place-items-center [&_svg]:h-4 [&_svg]:w-4 " + (danger
                         ? "text-[#F65252]"
                         : success
                             ? "text-[#22C55E]"
-                            : "text-[#111827]"
+                            : "text-[#111827]")
                 }
             >
                 {icon}
@@ -6412,11 +6403,11 @@ export default function SessionCard({
                                         overflow-hidden
                                     "
                                 >
-                                    <div className="px-4 py-3 text-[12px] text-[#606060] border-b border-[#F3F4F6]">
+                                    <div className="border-b border-[#F3F4F6] px-3 py-2 text-xs text-[#606060]">
                                         Session options
                                     </div>
 
-                                    <div className="p-2 flex flex-col gap-1">
+                                    <div className="flex max-h-[min(24rem,65dvh)] flex-col overflow-y-auto p-1.5">
                                         {hostedTime && userId === hostedTime.host.id && (
                                             <>
                                                 <MenuItem icon={<img src="/icons/chat-edit.svg" className="h-4 w-4" alt="" />} label="Edit hosting time" onClick={() => openHostedTimeEditor(hostedTime.startsAt, hostedTime.endsAt)} />
@@ -6437,7 +6428,6 @@ export default function SessionCard({
                                                     : <IconCopy />
                                             }
                                             label={copyInviteLabel}
-                                            outlined
                                             success={copyInviteState === "copied"}
                                             onClick={handleCopyInviteLink}
                                         />
@@ -6450,29 +6440,15 @@ export default function SessionCard({
                                                         : <IconCopy />
                                                 }
                                                 label={copyHostLabel}
-                                                outlined
                                                 success={copyHostState === "copied"}
                                                 onClick={handleCopyHostLink}
                                             />
                                         )}
 
-                                        <div className="mt-1 rounded-[12px] border border-[#E5E7EB] bg-[#F9FAFB] px-3 py-2">
-                                            <div className="text-[10px] font-semibold uppercase tracking-wide text-[#9CA3AF]">
-                                                Public link
-                                            </div>
-                                            <div
-                                                className="mt-1 truncate font-mono text-[12px] text-[#111827]"
-                                                title={publicSessionUrl}
-                                            >
-                                                {publicSessionUrlLabel}
-                                            </div>
-                                        </div>
-
                                         {canEdit && (
                                             <MenuItem
                                                 icon={<IconEdit />}
                                                 label="Edit…"
-                                                outlined
                                                 onClick={() => {
                                                     setIsOptionsOpen(false);
                                                     setIsEditModalOpen(true);
@@ -6482,7 +6458,7 @@ export default function SessionCard({
 
                                         {canTogglePinned && (
                                             <MenuItem
-                                                icon={isPinned ? <PinOff /> : <Pin />}
+                                                icon={<img src={isPinned ? "/icons/participant-unpin.svg" : "/icons/participant-pin.svg"} className="h-4 w-4 object-contain" alt="" />}
                                                 label={
                                                     isSavingPinned
                                                         ? "Saving…"
@@ -6490,7 +6466,6 @@ export default function SessionCard({
                                                           ? "Unpin from top"
                                                           : "Pin to top"
                                                 }
-                                                outlined
                                                 onClick={async () => {
                                                     if (isSavingPinned) return;
                                                     setIsSavingPinned(true);
@@ -6517,7 +6492,6 @@ export default function SessionCard({
                                                           ? "Unhide session"
                                                           : "Hide session"
                                                 }
-                                                outlined
                                                 onClick={async () => {
                                                     if (isSavingVisibility) return;
                                                     setIsSavingVisibility(true);
@@ -6557,11 +6531,10 @@ export default function SessionCard({
                                             />
                                         )}
 
-                                        {!canEdit && !canCancelBooking && !canCancelSession && (
-                                            <div className="px-3 py-2 text-[12px] text-[#606060]">
-                                                No actions available
-                                            </div>
-                                        )}
+                                        <div className="mt-1 flex min-w-0 items-center gap-2 border-t border-[#F3F4F6] px-2.5 py-1.5 text-[11px]">
+                                            <span className="shrink-0 font-medium text-[#606060]">Public link</span>
+                                            <span className="truncate font-mono text-[#111827]" title={publicSessionUrl}>{publicSessionUrlLabel}</span>
+                                        </div>
                                     </div>
                                 </div>
                             )}
