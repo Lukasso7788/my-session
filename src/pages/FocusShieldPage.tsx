@@ -148,7 +148,7 @@ export default function FocusShieldPage() {
                     <div className="mt-6 rounded-2xl border border-gray-200 bg-gray-50 p-5 text-base leading-7 text-gray-600"><strong className="text-gray-900">If Chrome or Edge reports a missing manifest</strong><p className="mt-1">Use Copy folder path or Open extension folder in the app to find the folder containing manifest.json. Keep only one FocusShield extension per profile. After upgrading the app, click Reload on the browser’s Extensions page to load the bundled files. ZIP users can extract the optional download to a permanent folder and select the focusshield-extension folder instead.</p></div>
                 </section>
 
-                <footer className="py-8 text-sm leading-6 text-gray-500">FocusShield is a Windows app with a companion browser extension. No MySession account is needed to use the app or its browser extension. Sign in only if you want your MySession tasks in AI Assistant and your block lists synced.</footer>
+                <footer className="py-8 text-sm leading-6 text-gray-500">FocusShield is a Windows app with a companion browser extension. Sign in with your MySession account to activate FocusShield or MySession Premium. Founding members get full FocusShield and AI Assistant access free.</footer>
             </div>
         </main>
     );
