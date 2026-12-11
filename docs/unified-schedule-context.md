@@ -14,3 +14,10 @@ Scheduled 24/7 cards now pass the booking owner profile into hostedTime. Session
 Only Schedule list cards suppress live participant avatars and occupancy numbers. Room details still show current attendance. Scheduled slot cards explicitly label the scheduled host. In Schedule details a hosting row displays a live dot only while its booked window is active and that host is present.
 The Hosts directory uses the existing community_hosts response with a migration that includes public 24/7 host windows. The earliest future group session or booked 24/7 window wins. Completed 24/7 windows count with overlapping host attendance. Schedule cards omit the Scheduled host text while retaining the avatar.
 The Hosts directory migration was applied to MySession Supabase and the directory RPC was checked against live data.
+
+Mobile and tablet Schedule layout is based on production commit 38d0a26e. Below 1024px, SessionCard shows the shared SessionStageBar on a full-width row under the session information. Join fills the action row beside Options. Group sessions retain Book as the primary action before joining opens.
+
+Below 1024px, Schedule cards put the start–end interval inline with the format under the title. The Infinite label and Details button are hidden at these widths. Clicking the card opens session details. At 1024px and above the time uses the leading column.
+Below 1024px the avatar and metadata align on the same vertical center. Schedule titles are 1px smaller at each mobile breakpoint and the inline time uses 11px.
+From 540px to 1023px, the Schedule card uses a two-column grid with actions centered to the right of the session metadata. The timeline spans both columns below. Below 540px the action row is stacked after the timeline.
+The 540–1023px action placement uses the standard 24px horizontal padding on Join and Book.

@@ -5177,7 +5177,7 @@ export default function SessionCard({
     // Wide-screen time column: "10:30 AM" over "– 12:30 PM".
     const startMs = session.start_time ? Date.parse(session.start_time) : NaN;
     const columnStart = hostedTime?.startsAt ?? startMs;
-    const timeColumn = showTimeColumn && (hostedTime || !isInfinite) && Number.isFinite(columnStart)
+    const timeColumn = (showTimeColumn || inSchedule) && (hostedTime || !isInfinite) && Number.isFinite(columnStart)
         ? (() => {
             const format = (ms: number) =>
                 new Date(ms).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
@@ -6009,6 +6009,7 @@ export default function SessionCard({
     const joinWindowOpen = Number.isFinite(presenceOpensAt) && presenceTime >= presenceOpensAt;
     const showJoinButton = !singleButtonMode || joinWindowOpen;
     const showBookingButton = !singleButtonMode || !joinWindowOpen;
+    const showSecondaryBooking = showJoinButton && showBookingButton && !(inSchedule && isInfinite);
     const bookingFilled = singleButtonMode;
 
     const bookSessionButton = bookingFilled ? (
@@ -6137,10 +6138,10 @@ export default function SessionCard({
                     ${isOptionsOpen || quickTimeline === "card" ? "z-[220]" : "z-0"}
                 `}
             >
-                <div className={`w-full gap-3 min-[1024px]:flex min-[1024px]:items-center xl:gap-4 ${inSchedule ? "grid grid-cols-[auto_minmax(0,1fr)_auto] items-center" : "flex flex-col min-[1024px]:flex-row"}`}>
-                    <div className={`${inSchedule ? "contents min-[1024px]:flex" : "flex"} w-full min-w-0 items-stretch justify-between gap-3 min-[1024px]:w-auto min-[1024px]:max-w-[600px] min-[1024px]:shrink-0 ${timeColumn ? "min-[1280px]:max-w-[720px] min-[1280px]:gap-4" : ""}`}>
+                <div className={`flex w-full flex-col gap-3 min-[1024px]:flex-row min-[1024px]:items-center xl:gap-4 ${inSchedule ? "min-[540px]:max-[1023px]:grid min-[540px]:max-[1023px]:grid-cols-[minmax(0,1fr)_auto] min-[540px]:max-[1023px]:items-center" : ""}`}>
+                    <div className={`flex w-full min-w-0 items-stretch justify-between gap-3 min-[1024px]:w-auto min-[1024px]:max-w-[600px] min-[1024px]:shrink-0 ${timeColumn ? "min-[1280px]:max-w-[720px] min-[1280px]:gap-4" : ""}`}>
                         {timeColumn && (
-                            <div data-session-time-column className={`${inSchedule ? "col-start-2 row-start-1 flex min-[1024px]:w-[86px]" : "hidden"} min-[1280px]:flex min-[1280px]:w-[100px] shrink-0 flex-col justify-center self-center font-inter tabular-nums`}>
+                            <div data-session-time-column className={`${inSchedule ? "hidden min-[1024px]:flex min-[1024px]:w-[86px]" : hostedTime ? "flex w-[72px]" : "hidden"} min-[1280px]:flex min-[1280px]:w-[100px] shrink-0 flex-col justify-center self-center font-inter tabular-nums`}>
                                 <span className="whitespace-nowrap text-[17px] font-bold leading-tight text-[#2F2F2F]">{timeColumn.start}</span>
                                 {timeColumn.end && (
                                     <span className="mt-1 whitespace-nowrap text-[12px] font-normal leading-tight text-[#8A8A8A]">– {timeColumn.end}</span>
@@ -6150,16 +6151,16 @@ export default function SessionCard({
                         <Link
                             to={`/profile/${displayedHostId}`}
                             onClick={(event) => event.stopPropagation()}
-                            className={`shrink-0 self-start rounded-full transition hover:scale-[1.03] hover:opacity-90 ${inSchedule ? "col-start-1 row-start-1 max-[1023px]:[&_div]:!h-11 max-[1023px]:[&_div]:!w-11" : ""}`}
+                            className={`shrink-0 self-start rounded-full transition hover:scale-[1.03] hover:opacity-90 ${inSchedule ? "max-[1023px]:self-center max-[480px]:[&_div]:!h-12 max-[480px]:[&_div]:!w-12" : ""}`}
                             title={`View ${hostCardUser.full_name || "host"}'s profile`}
                             aria-label={`View ${hostCardUser.full_name || "host"}'s profile`}
                         >
                             <AvatarCircle user={hostCardUser} size={68} isLive={false} showLiveDot={false} />
                         </Link>
 
-                        <div className={`flex min-w-0 flex-1 flex-col gap-1 ${inSchedule ? "col-span-3 row-start-2" : ""}`}>
+                        <div className={`flex min-w-0 flex-1 flex-col gap-1 ${inSchedule ? "max-[1023px]:self-center" : ""}`}>
                             <div className="flex flex-wrap items-center gap-3">
-                                <h3 className="flex min-w-0 items-center gap-2 text-[16px] min-[420px]:text-[18px] sm:text-[20px] min-[1024px]:text-[24px] xl:text-[29px] font-bold leading-tight">
+                                <h3 className={`flex min-w-0 items-center gap-2 min-[1024px]:text-[24px] xl:text-[29px] font-bold leading-tight ${inSchedule ? "text-[15px] min-[420px]:text-[17px] sm:text-[19px]" : "text-[16px] min-[420px]:text-[18px] sm:text-[20px]"}`}>
                                     {session?.is_private && (
                                         <Lock
                                             size={22}
@@ -6188,7 +6189,7 @@ export default function SessionCard({
                             </div>
 
                             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] sm:text-[12px] text-[#606060]">
-                                {(!inSchedule || isInfinite) && <div className={isInfinite ? "hidden min-[481px]:flex items-center gap-1" : "flex items-center gap-1"}>
+                                {(!inSchedule || isInfinite) && <div className={isInfinite ? `hidden ${inSchedule ? "min-[1024px]:flex" : "min-[481px]:flex"} items-center gap-1` : "flex items-center gap-1"}>
                                     <img src="/icons/duration.svg" className="w-4 h-4 opacity-70" alt="" />
                                     <span>{isInfinite ? "Infinite" : `${session.duration_minutes} min`}</span>
                                 </div>}
@@ -6207,7 +6208,7 @@ export default function SessionCard({
                                     </div>
                                 )}
 
-                                <div className="inline-flex items-center gap-3">
+                                <div className="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
                                     <div
                                         className="inline-flex items-center gap-1 px-2 min-[481px]:px-3 py-1 rounded-full border"
                                         style={{
@@ -6237,12 +6238,17 @@ export default function SessionCard({
                                     </div>
 
                                     {!inSchedule && showLivePresence && peopleInline}
+                                    {inSchedule && timeColumn && (
+                                        <span className="whitespace-nowrap text-[11px] tabular-nums min-[1024px]:hidden">
+                                            {timeColumn.start}{timeColumn.end && ` \u2013 ${timeColumn.end}`}
+                                        </span>
+                                    )}
 
 
 
                                     <button
                                         type="button"
-                                        className="flex h-8 items-center justify-center gap-1.5 px-1 text-[12px] font-normal text-[#606060] transition hover:text-[#303030]"
+                                        className={`flex h-8 items-center justify-center gap-1.5 px-1 text-[12px] font-normal text-[#606060] transition hover:text-[#303030] ${inSchedule ? "max-[1023px]:hidden" : ""}`}
                                         title="Session details"
                                         aria-label="Session details"
                                         onClick={(e) => {
@@ -6262,10 +6268,10 @@ export default function SessionCard({
                     </div>
 
                                         <div
-                        className={`relative hidden min-[1024px]:block min-[1024px]:min-w-0 min-[1024px]:flex-1 min-[1024px]:px-0 transition-opacity duration-200 ${
+                        className={`relative hidden ${inSchedule ? "max-[1023px]:block max-[1023px]:w-full min-[540px]:max-[1023px]:col-span-2 min-[540px]:max-[1023px]:row-start-2" : ""} min-[1024px]:block min-[1024px]:min-w-0 min-[1024px]:flex-1 min-[1024px]:px-0 transition-opacity duration-200 ${
                             isHoveringCard || quickTimeline === "card" ? "min-[1024px]:opacity-100" : "min-[1024px]:opacity-0"
                         }`}
-                        aria-hidden={!isHoveringCard && quickTimeline !== "card"}
+                        aria-hidden={!inSchedule && !isHoveringCard && quickTimeline !== "card"}
                     >
                         {(() => {
                             const bar = cardStages.length > 0 ? (
@@ -6296,7 +6302,7 @@ export default function SessionCard({
                         })()}
                     </div>
 
-                    <div className={`${inSchedule ? "col-start-3 row-start-1 flex gap-1 max-[1023px]:[&_button]:h-9 max-[1023px]:[&_button]:px-2 max-[1023px]:[&_button]:text-xs max-[1023px]:[&_button]:whitespace-nowrap max-[1023px]:[&>div]:w-9" : `grid gap-3 ${showJoinButton && showBookingButton ? "grid-cols-[auto_minmax(0,1fr)_48px]" : "grid-cols-[minmax(0,1fr)_48px]"}`} w-full items-center min-[1024px]:flex min-[1024px]:w-auto min-[1024px]:shrink-0 min-[1024px]:justify-end min-[1024px]:gap-3`}>
+                    <div className={`grid w-full ${showSecondaryBooking && !inSchedule ? "grid-cols-[auto_minmax(0,1fr)_48px]" : "grid-cols-[minmax(0,1fr)_48px]"} items-center gap-3 min-[1024px]:flex min-[1024px]:w-auto min-[1024px]:shrink-0 min-[1024px]:justify-end ${inSchedule ? "min-[540px]:max-[1023px]:col-start-2 min-[540px]:max-[1023px]:row-start-1 min-[540px]:max-[1023px]:w-auto min-[540px]:max-[1023px]:[&>button]:whitespace-nowrap" : ""}`}>
                         {!inSchedule && showLivePresence && <button
                             type="button"
                             onClick={() => {
@@ -6337,7 +6343,11 @@ export default function SessionCard({
                             </GuestBlur>
                         </button>}
 
-                        {showBookingButton && !(inSchedule && isInfinite) && (isBookingConfirmed ? confirmedBookingButton : bookSessionButton)}
+                        {showBookingButton && !(inSchedule && isInfinite) && (
+                            <div className={inSchedule && showSecondaryBooking ? "contents max-[1023px]:hidden" : "contents"}>
+                                {isBookingConfirmed ? confirmedBookingButton : bookSessionButton}
+                            </div>
+                        )}
 
                         {showJoinButton && <button
                             onClick={handleJoinRoom}
