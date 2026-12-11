@@ -98,7 +98,7 @@ function configuredGroups(properties: Record<string, SenderProperty>) {
   const plan = String(properties.plan || "free");
   if (plan === "free") groups.push(String(process.env.SENDER_FREE_GROUP_ID || "").trim());
   if (plan === "trial") groups.push(String(process.env.SENDER_TRIAL_GROUP_ID || "").trim());
-  if (["pro_monthly", "pro_yearly", "lifetime", "founding_free"].includes(plan)) {
+  if (["pro_monthly", "pro_yearly", "premium_monthly", "lifetime", "founding_free"].includes(plan)) {
     groups.push(String(process.env.SENDER_PRO_GROUP_ID || "").trim());
   }
   return [...new Set(groups.filter(Boolean))];

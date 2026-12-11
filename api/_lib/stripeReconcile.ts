@@ -90,7 +90,7 @@ export async function reconcileStripeEntitlements(params: {
     const { data: rows, error } = await params.db
         .from("user_entitlements")
         .select("user_id,stripe_subscription_id")
-        .in("plan", ["pro_monthly", "pro_yearly"])
+        .in("plan", ["pro_monthly", "pro_yearly", "premium_monthly"])
         .in("status", ["active", "trialing", "expired"])
         .not("stripe_subscription_id", "is", null)
         .or(`current_period_end.is.null,current_period_end.lt.${soon}`)
@@ -104,7 +104,12 @@ export async function reconcileStripeEntitlements(params: {
         return summary;
     }
 
-    for (const row of rows ?? []) {
+    const productRows = await params.db.from("product_subscriptions").select("user_id,stripe_subscription_id")
+        .in("status",["active","trialing","expired"]).or(`current_period_end.is.null,current_period_end.lt.${soon}`)
+        .or(`status.in.(active,trialing),current_period_end.is.null,current_period_end.gt.${recent}`).limit(MAX_ROWS);
+    if(productRows.error)summary.errors.push(`product_row_query_failed: ${productRows.error.message || productRows.error.code}`);
+    const combined = new Map([...(rows ?? []),...(productRows.data ?? [])].map(row=>[row.stripe_subscription_id,row]));
+    for (const row of combined.values()) {
         summary.rows.checked += 1;
         try {
             let outcome: string;

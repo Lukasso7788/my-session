@@ -674,3 +674,42 @@ test("dry-run audit flags the confirmed case and keeps manual grants as review/i
     assert.ok(!audit.auditEntitlement({ row: { user_id: "u4", plan, status: "active", stripe_customer_id: "cus" }, now }).some((finding) => finding.severity !== "info"));
   }
 });
+
+process.env.STRIPE_PRICE_FOCUSSHIELD_MONTHLY="price_focusshield_test";
+process.env.STRIPE_PRICE_PREMIUM_MONTHLY="price_premium_test";
+function productSub(plan="focusshield_monthly",extra={}) {
+ const sub=subscription({plan,...extra});sub.items.data[0].id="si_product";
+ sub.items.data[0].price={id:plan==="premium_monthly"?"price_premium_test":"price_focusshield_test",currency:"usd",unit_amount:plan==="premium_monthly"?2000:1000,recurring:{interval:"month",interval_count:1}};return sub;
+}
+test("FocusShield never overwrites an existing Pro subscription",async()=>{
+ const stripe=createStripe(),db=createDb();db.rows("user_entitlements").push({user_id:"user-a",plan:"pro_monthly",status:"active",stripe_subscription_id:"sub_pro"});stripe._subscriptions.set("sub_focus",productSub("focusshield_monthly",{id:"sub_focus"}));await sync.syncSubscription({stripe,store:sync.createSupabaseBillingStore(db)},"sub_focus");assert.equal(db.rows("user_entitlements")[0].stripe_subscription_id,"sub_pro");assert.equal(db.rows("product_subscriptions")[0].plan,"focusshield_monthly");
+});
+test("Premium grants MySession and product access; failed renewal revokes both",async()=>{
+ const stripe=createStripe(),db=createDb(),sub=productSub("premium_monthly");stripe._subscriptions.set(sub.id,sub);const deps={stripe,store:sync.createSupabaseBillingStore(db)};await sync.syncSubscription(deps,sub.id);assert.equal(db.rows("user_entitlements")[0].plan,"premium_monthly");assert.equal(billing.hasUnlimitedAccess(db.rows("user_entitlements")[0]),true);assert.equal(db.rows("product_subscriptions")[0].status,"active");sub.status="past_due";stripe._subscriptions.set(sub.id,sub);await sync.syncSubscription(deps,sub.id);assert.equal(billing.hasUnlimitedAccess(db.rows("user_entitlements")[0]),false);assert.equal(db.rows("product_subscriptions")[0].status,"expired");
+});
+test("Premium downgrade to FocusShield removes only the linked site entitlement",async()=>{
+ const stripe=createStripe(),db=createDb();stripe._subscriptions.set("sub_1",productSub("premium_monthly"));const deps={stripe,store:sync.createSupabaseBillingStore(db)};await sync.syncSubscription(deps,"sub_1");stripe._subscriptions.set("sub_1",productSub());await sync.syncSubscription(deps,"sub_1");assert.equal(db.rows("user_entitlements")[0].plan,"free");assert.equal(db.rows("product_subscriptions")[0].status,"active");
+});
+test("product metadata cannot grant a wrong-price or unknown-price subscription",()=>{
+ const sub=productSub();sub.items.data[0].price.unit_amount=1;assert.throws(()=>sync.desiredStateFromSubscription(sub,null),/product_price_mismatch/);sub.items.data[0].price.id="price_untrusted";assert.throws(()=>sync.desiredStateFromSubscription(sub,null),/unrecognized_product_price/);
+});
+test("product synchronization preserves founding membership",async()=>{
+ const stripe=createStripe(),db=createDb();db.rows("user_entitlements").push({user_id:"user-a",plan:"founding_free",status:"active"});stripe._subscriptions.set("sub_1",productSub("premium_monthly"));await sync.syncSubscription({stripe,store:sync.createSupabaseBillingStore(db)},"sub_1");assert.equal(db.rows("user_entitlements")[0].plan,"founding_free");
+});
+const productCheckout=await importTs("api/_lib/productCheckout.ts");
+test("founding checkout is free and creates no Stripe session",async()=>{
+ const db=createDb();db.rows("user_entitlements").push({user_id:"user-a",plan:"founding_free",status:"active"});const result=await productCheckout.createProductCheckout({},db,{id:"user-a"},"focusshield_monthly","https://mysession.club");assert.equal(result.included,true);
+});
+
+test("existing Pro is upgraded through a confirmation portal, never a second checkout",async()=>{
+ const stripe=createStripe(),db=createDb();db.rows("user_entitlements").push({user_id:"user-a",plan:"pro_monthly",stripe_subscription_id:"sub_pro",stripe_customer_id:"cus_1"});stripe._subscriptions.set("sub_pro",subscription({id:"sub_pro"}));stripe.prices={retrieve:async()=>({active:true,currency:"usd",unit_amount:2000,recurring:{interval:"month",interval_count:1}})};let flow;stripe.billingPortal={sessions:{create:async params=>{flow=params;return {url:"https://billing.stripe.com/test"};}}};stripe.checkout.sessions.create=()=>{throw Error("Must not create another subscription");};const result=await productCheckout.createProductCheckout(stripe,db,{id:"user-a"},"premium_monthly","https://mysession.club");assert.equal(result.upgrade,true);assert.equal(flow.flow_data.type,"subscription_update_confirm");assert.equal(flow.flow_data.subscription_update_confirm.subscription,"sub_pro");
+});
+test("an existing Pro user choosing standalone receives the bundle choice before any new charge",async()=>{
+ const stripe=createStripe(),db=createDb();db.rows("user_entitlements").push({user_id:"user-a",plan:"pro_monthly",stripe_subscription_id:"sub_pro"});stripe._subscriptions.set("sub_pro",subscription({id:"sub_pro"}));stripe.prices={retrieve:async()=>({active:true,currency:"usd",unit_amount:1000,recurring:{interval:"month",interval_count:1}})};await assert.rejects(()=>productCheckout.createProductCheckout(stripe,db,{id:"user-a"},"focusshield_monthly","https://mysession.club"),/choose_premium_for_existing_pro/);
+});
+test("new product checkout pins owner, server price, interval and idempotency",async()=>{
+ const stripe=createStripe(),db=createDb();stripe.prices={retrieve:async()=>({active:true,currency:"usd",unit_amount:1000,recurring:{interval:"month",interval_count:1}})};let params,opts;stripe.checkout.sessions.create=async(p,o)=>{params=p;opts=o;return {url:"https://checkout.stripe.com/test"};};await productCheckout.createProductCheckout(stripe,db,{id:"user-a"},"focusshield_monthly","https://mysession.club");assert.equal(params.line_items[0].price,"price_focusshield_test");assert.equal(params.subscription_data.metadata.supabase_user_id,"user-a");assert.match(opts.idempotencyKey,/product-checkout:user-a:focusshield_monthly/);
+});
+test("upgraded subscription metadata cannot keep the old cheaper plan",()=>{
+ const sub=productSub("premium_monthly");sub.metadata.plan="pro_monthly";sub.metadata.entitlement_plan="pro_monthly";assert.equal(sync.desiredStateFromSubscription(sub,null).plan,"premium_monthly");
+});

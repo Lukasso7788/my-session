@@ -2,6 +2,7 @@ export type BillingPlanCode =
   | "free"
   | "pro_monthly"
   | "pro_yearly"
+  | "premium_monthly"
   | "lifetime"
   | "founding_free";
 
@@ -88,7 +89,7 @@ export const PRICING = {
 } as const;
 
 export function isPaidPlan(plan: BillingPlanCode | null | undefined): boolean {
-  return plan === "pro_monthly" || plan === "pro_yearly" || plan === "lifetime";
+  return plan === "pro_monthly" || plan === "pro_yearly" || plan === "premium_monthly" || plan === "lifetime";
 }
 
 type AccessFields = Pick<UserEntitlement, "plan" | "status"> &
@@ -107,7 +108,7 @@ export function isPermanentPlan(plan: BillingPlanCode | string | null | undefine
 }
 
 export function isRecurringProPlan(plan: BillingPlanCode | string | null | undefined): boolean {
-  return plan === "pro_monthly" || plan === "pro_yearly";
+  return plan === "pro_monthly" || plan === "pro_yearly" || plan === "premium_monthly";
 }
 
 /**

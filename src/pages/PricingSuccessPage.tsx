@@ -65,12 +65,12 @@ export default function PricingSuccessPage() {
                         invalidateEntitlementResponseCache();
                         invalidateEntitlementStateCache();
                         setConfirmState("success");
-                        setMessage("Your payment is confirmed and Pro is active.");
+                        setMessage("Your payment is confirmed and your plan is active.");
                         return;
                     }
 
                     setConfirmState("pending");
-                    setMessage("Your payment is still processing. Pro turns on as soon as Stripe confirms it — you can leave this page.");
+                    setMessage("Your payment is still processing. Access turns on as soon as Stripe confirms it — you can leave this page.");
                     if (attempt < PENDING_RECHECKS) {
                         await new Promise((resolve) => setTimeout(resolve, PENDING_RECHECK_MS));
                         if (cancelled) return;
@@ -132,7 +132,7 @@ export default function PricingSuccessPage() {
 
                         {confirmState === "success" ? (
                             <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-                                Your plan should now show as Pro in the header.
+                                Your plan is ready. Return to FocusShield and refresh access, or continue to MySession.
                             </div>
                         ) : null}
 

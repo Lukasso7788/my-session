@@ -1,3 +1,4 @@
+import ProductPlansSection from "../components/ProductPlansSection";
 import React, { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { supabase } from "../lib/supabase";
@@ -117,6 +118,7 @@ export default function FocusShieldPage() {
                     ].map(([title, description]) => <article key={title} className="rounded-2xl border border-gray-200 bg-white p-6"><h2 className="text-base font-semibold">{title}</h2><p className="mt-3 text-base leading-7 text-gray-600">{description}</p></article>)}
                 </section>
 
+                <ProductPlansSection />
                 <section id="install-desktop" className="mt-12 scroll-mt-6 rounded-3xl border border-gray-200 bg-white p-7 sm:p-8" aria-labelledby="install-desktop-title">
                     <p className="text-sm font-medium text-[#4678d8]">Start here</p>
                     <h2 id="install-desktop-title" className="mt-2 text-2xl font-semibold">Install the Windows app</h2>

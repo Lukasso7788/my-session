@@ -7,7 +7,7 @@ type PortalSessionParams = NonNullable<Parameters<Stripe["billingPortal"]["sessi
 export type BillingIdentity = { plan: string | null; stripe_customer_id: string | null; stripe_subscription_id: string | null };
 
 export function isRecurringBillingPlan(plan: string | null | undefined): boolean {
-  return plan === "pro_monthly" || plan === "pro_yearly";
+  return plan === "pro_monthly" || plan === "pro_yearly" || plan === "premium_monthly";
 }
 
 export function subscriptionPeriodEnd(subscription: StripeSubscription): string | null {
@@ -32,6 +32,7 @@ async function verifiedSubscription(stripe: Stripe, identity: BillingIdentity) {
 }
 
 export async function subscriptionManagementSummary(stripe: Stripe, identity: BillingIdentity | null, configurationId?: string): Promise<SubscriptionManagementSummary> {
+  if(identity?.plan === "premium_monthly")configurationId=process.env.STRIPE_PRODUCT_PORTAL_CONFIGURATION_ID || configurationId;
   const base: SubscriptionManagementSummary = {
     canManage: Boolean(identity?.stripe_customer_id), canCancel: false, status: null,
     cancellationScheduled: false, accessEndsAt: null, currentPeriodEnd: null,
@@ -58,6 +59,7 @@ export async function subscriptionManagementSummary(stripe: Stripe, identity: Bi
 }
 
 export async function createSubscriptionPortal(stripe: Stripe, identity: BillingIdentity | null, action: "manage" | "cancel", appUrl: string, configurationId?: string) {
+  if(identity?.plan === "premium_monthly")configurationId=process.env.STRIPE_PRODUCT_PORTAL_CONFIGURATION_ID || configurationId;
   if (!identity?.stripe_customer_id) throw new Error("billing_profile_not_found");
   const returnUrl = `${appUrl.replace(/\/$/, "")}/settings?billing=returned#subscription`;
   const params: PortalSessionParams = {

@@ -17,7 +17,8 @@
     "seo:verify:clusters": "node scripts/verify-seo-semantic-clusters.mjs",
     "covers:photos": "node scripts/editorial-covers/download-photos.mjs",
     "covers:render": "node scripts/editorial-covers/render.mjs",
-    "test:affiliate": "node --test tests/affiliateCommission.test.mjs"
+    "test:affiliate": "node --test tests/affiliateCommission.test.mjs",
+    "prebuild": "node scripts/billing/setup-product-catalog.mjs"
   },
   "dependencies": {
     "@daily-co/daily-js": "^0.85.0",

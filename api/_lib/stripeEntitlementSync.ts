@@ -21,7 +21,7 @@ type StripeSubscription = Awaited<ReturnType<Stripe["subscriptions"]["retrieve"]
 type StripeCheckoutSession = Awaited<ReturnType<Stripe["checkout"]["sessions"]["retrieve"]>>;
 type StripeEvent = ReturnType<Stripe["webhooks"]["constructEvent"]>;
 
-export type RecurringPlan = "pro_monthly" | "pro_yearly";
+export type RecurringPlan = "pro_monthly" | "pro_yearly" | "premium_monthly" | "focusshield_monthly";
 export type EntitlementStatus = "active" | "trialing" | "expired" | "canceled";
 
 export type EntitlementRow = {
@@ -42,6 +42,8 @@ export type EntitlementRow = {
 
 /** Narrow persistence port; production uses createSupabaseBillingStore. */
 export type BillingStore = {
+    retireProductSubscription?(subscriptionId:string,userId:string):Promise<void>;
+    writeProductSubscription?(subscription: StripeSubscription, userId: string, desired: DesiredSubscriptionState): Promise<boolean>;
     getEntitlement(userId: string): Promise<EntitlementRow | null>;
     findEntitlementsBySubscription(subscriptionId: string): Promise<EntitlementRow[]>;
     findEntitlementsByCustomer(customerId: string): Promise<EntitlementRow[]>;
@@ -80,6 +82,7 @@ export type SyncResult = {
     hasAccess: boolean;
     accessEndsAt: string | null;
     subscriptionStatus?: string | null;
+    productPlan?: RecurringPlan;
 };
 
 const TERMINAL_STATUSES = new Set(["canceled", "incomplete_expired"]);
@@ -99,6 +102,7 @@ function isoFromSeconds(seconds: unknown): string | null {
 export function normalizeRecurringPlan(plan: unknown): RecurringPlan | null {
     if (plan === "pro_monthly" || plan === "india_upi_monthly") return "pro_monthly";
     if (plan === "pro_yearly") return "pro_yearly";
+    if (plan === "premium_monthly" || plan === "focusshield_monthly") return plan;
     return null;
 }
 
@@ -116,7 +120,21 @@ export function subscriptionPeriod(subscription: StripeSubscription) {
 }
 
 function subscriptionPlan(subscription: StripeSubscription, existing: EntitlementRow | null): RecurringPlan {
-    const fromMetadata = normalizeRecurringPlan(subscription.metadata?.entitlement_plan || subscription.metadata?.plan);
+    const item = subscription.items?.data?.[0]?.price;
+    const product = item?.id && item.id === process.env.STRIPE_PRICE_FOCUSSHIELD_MONTHLY ? "focusshield_monthly"
+        : item?.id && item.id === process.env.STRIPE_PRICE_PREMIUM_MONTHLY ? "premium_monthly" : null;
+    if (product) {
+        const amount = product === "focusshield_monthly" ? 1000 : 2000;
+        if (item?.currency !== "usd" || item.unit_amount !== amount || item.recurring?.interval !== "month" || item.recurring.interval_count !== 1) throw new Error("product_price_mismatch");
+        return product;
+    }
+    const monthlyIds = [process.env.STRIPE_PRICE_PRO_MONTHLY,process.env.STRIPE_PRICE_INDIA_UPI_MONTHLY,process.env.STRIPE_PRICE_SOUTH_ASIA_MONTHLY].filter(Boolean);
+    const yearlyIds = [process.env.STRIPE_PRICE_PRO_YEARLY,process.env.STRIPE_PRICE_SOUTH_ASIA_YEARLY].filter(Boolean);
+    if (item?.id && monthlyIds.includes(item.id)) return "pro_monthly";
+    if (item?.id && yearlyIds.includes(item.id)) return "pro_yearly";
+    const raw = subscription.metadata?.entitlement_plan || subscription.metadata?.plan;
+    if (raw === "focusshield_monthly" || raw === "premium_monthly") throw new Error("unrecognized_product_price");
+    const fromMetadata = normalizeRecurringPlan(raw);
     if (fromMetadata) return fromMetadata;
     const interval = subscription.items?.data?.[0]?.price?.recurring?.interval;
     if (interval === "year") return "pro_yearly";
@@ -282,7 +300,22 @@ export async function syncSubscription(
             hasAccess,
             accessEndsAt: desired.status === "trialing" ? (desired.fields.trial_ends_at as string | null) : desired.paidThrough,
             subscriptionStatus: subscription.status,
+            productPlan: desired.plan,
         });
+
+        if (desired.plan === "focusshield_monthly" || desired.plan === "premium_monthly") {
+            if (!deps.store.writeProductSubscription) throw new Error("product_store_unavailable");
+            if (!await deps.store.writeProductSubscription(subscription, userId, desired)) continue;
+            // A standalone product never changes the user's MySession Pro row.
+            if (desired.plan === "focusshield_monthly") {
+                if(existing?.stripe_subscription_id===subscription.id && !isPermanentPlan(existing.plan)) {
+                    if(!await deps.store.writeEntitlement(userId,existing.updated_at ?? null,{plan:"free",status:"active",current_period_start:null,current_period_end:null,trial_started_at:null,trial_ends_at:null,stripe_subscription_id:null,source:"stripe_sync",updated_at:nextUpdatedAt(existing.updated_at)})) continue;
+                }
+                return result("updated");
+            }
+        }
+
+        if (desired.plan !== "premium_monthly") await deps.store.retireProductSubscription?.(subscription.id,userId);
 
         // Lifetime and Founding Member Pro are never changed by a subscription.
         if (existing && isPermanentPlan(existing.plan)) return result("skipped_permanent_plan", true);
@@ -447,6 +480,31 @@ const ENTITLEMENT_COLUMNS =
 
 export function createSupabaseBillingStore(db: SupabaseLike): BillingStore {
     return {
+        async retireProductSubscription(subscriptionId,userId) {
+            const {error}=await db.from("product_subscriptions").update({status:"expired",current_period_end:new Date().toISOString(),trial_ends_at:null,updated_at:new Date().toISOString()}).eq("stripe_subscription_id",subscriptionId).eq("user_id",userId);
+            if(error)throw error;
+        },
+        async writeProductSubscription(subscription, userId, desired) {
+            const { data: previous, error: readError } = await db.from("product_subscriptions").select("user_id,updated_at").eq("stripe_subscription_id", subscription.id).maybeSingle();
+            if (readError) throw readError;
+            if (previous && previous.user_id !== userId) throw new Error("product_owner_mismatch");
+            const fields = {
+                user_id:userId, plan:desired.plan, status:desired.status,
+                current_period_end:desired.fields.current_period_end,
+                trial_ends_at:desired.fields.trial_ends_at,
+                stripe_customer_id:stripeId(subscription.customer) || null,
+                updated_at:nextUpdatedAt(previous?.updated_at),
+            };
+            if (!previous) {
+                const { error } = await db.from("product_subscriptions").insert({ stripe_subscription_id:subscription.id, ...fields });
+                if (error?.code === "23505") return false;
+                if (error) throw error;
+                return true;
+            }
+            const { data, error } = await db.from("product_subscriptions").update(fields).eq("stripe_subscription_id",subscription.id).eq("user_id",userId).eq("updated_at",previous.updated_at).select("user_id");
+            if (error) throw error;
+            return Array.isArray(data) && data.length > 0;
+        },
         async getEntitlement(userId) {
             const { data, error } = await db.from("user_entitlements").select(ENTITLEMENT_COLUMNS).eq("user_id", userId).maybeSingle();
             if (error) throw error;
@@ -455,7 +513,9 @@ export function createSupabaseBillingStore(db: SupabaseLike): BillingStore {
         async findEntitlementsBySubscription(subscriptionId) {
             const { data, error } = await db.from("user_entitlements").select(ENTITLEMENT_COLUMNS).eq("stripe_subscription_id", subscriptionId).limit(5);
             if (error) throw error;
-            return data ?? [];
+            const product = await db.from("product_subscriptions").select("user_id,plan,status,stripe_subscription_id,stripe_customer_id").eq("stripe_subscription_id",subscriptionId).limit(5);
+            if (product.error) throw product.error;
+            return [...(data ?? []), ...(product.data ?? [])];
         },
         async findEntitlementsByCustomer(customerId) {
             const { data, error } = await db.from("user_entitlements").select(ENTITLEMENT_COLUMNS).eq("stripe_customer_id", customerId).limit(5);

@@ -33,7 +33,7 @@ const PAID_SOURCES = new Set(["checkout_confirm", "stripe_webhook", "stripe_sync
 /** The rule before this change: plan + status only, no dates. */
 export function legacyHasAccess(row: Pick<EntitlementRow, "plan" | "status">): boolean {
     return (row.status === "active" || row.status === "trialing")
-        && ["pro_monthly", "pro_yearly", "lifetime", "founding_free"].includes(String(row.plan));
+        && ["pro_monthly", "pro_yearly", "premium_monthly", "lifetime", "founding_free"].includes(String(row.plan));
 }
 
 function accessRow(row: EntitlementRow) {

@@ -1,3 +1,5 @@
+import { createProductCheckout, refreshProductSubscriptions } from "../_lib/productCheckout.js";
+import { isProductPlan } from "../../src/lib/productPlans.js";
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import Stripe from "stripe";
 import { randomUUID } from "crypto";
@@ -19,8 +21,8 @@ const DONATION_PAYMENT_LINK_URL = "https://buy.stripe.com/5kQeV6bWf9D6fFsbNq2400
 
 type CheckoutKind = "subscription" | "host_support" | "platform_donation" | "customer_portal" | "subscription_status" | "sync_entitlement";
 
-type SupportedPlan = "pro_monthly" | "pro_yearly" | "lifetime" | "india_upi_monthly";
-type EntitlementPlan = "pro_monthly" | "pro_yearly" | "lifetime";
+type SupportedPlan = "pro_monthly" | "pro_yearly" | "lifetime" | "india_upi_monthly" | "focusshield_monthly" | "premium_monthly";
+type EntitlementPlan = "pro_monthly" | "pro_yearly" | "lifetime" | "focusshield_monthly" | "premium_monthly";
 
 const SUPPORTED_PLANS: SupportedPlan[] = [
   "pro_monthly",
@@ -561,9 +563,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       // Self-healing for the signed-in user only: re-read the subscription
       // already linked to their own row from Stripe and apply it. Nothing in
       // the request body is used; the subscription ID comes from the database.
+      await refreshProductSubscriptions(stripe,supabaseAdmin,user.id);
       const identity = await getBillingIdentity(user.id);
       res.setHeader("Cache-Control", "no-store");
-      if (!identity?.stripe_subscription_id || !["pro_monthly", "pro_yearly"].includes(String(identity.plan))) {
+      if (!identity?.stripe_subscription_id || !["pro_monthly", "pro_yearly", "premium_monthly"].includes(String(identity.plan))) {
         return res.status(200).json({ synced: false });
       }
       const result = await syncSubscription(
@@ -581,6 +584,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(200).json({ subscription });
     }
 
+    if (isProductPlan(body.plan)) {
+      return res.status(200).json(await createProductCheckout(stripe,supabaseAdmin,user,body.plan,APP_URL));
+    }
     const result = await createSubscriptionCheckout({
       user,
       plan: body.plan as SupportedPlan,
@@ -593,6 +599,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     const message =
       error instanceof Error ? error.message : "Internal server error";
+
+    if (["choose_premium_for_existing_pro","manage_existing_subscriptions_before_premium","choose_focusshield_for_existing_lifetime"].includes(message)) return res.status(409).json({error:message});
 
     const status =
       message === "hostUserId_required" ||

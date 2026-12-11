@@ -33,7 +33,7 @@ export default function SubscriptionCard({ state, loading, error, summary, summa
   const complimentary = isComplimentaryPro(entitlement);
   const planLabel = getMembershipPlanName(plan, complimentary);
   const usage = state ? getFreeSessionUsage({ ...state, enabled: paywallEnabled }) : null;
-  const recurring = plan === "pro_monthly" || plan === "pro_yearly";
+  const recurring = plan === "pro_monthly" || plan === "pro_yearly" || plan === "premium_monthly";
   const linked = Boolean(entitlement?.stripe_customer_id && entitlement.stripe_subscription_id);
   // A monthly/yearly row whose paid period is over has ended even if its status still reads active.
   const lapsed = recurring && Boolean(state) && !state?.isUnlimited;

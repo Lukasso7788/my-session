@@ -612,6 +612,7 @@ export async function processStripeEvent(event: StripeEvent): Promise<Record<str
   }
 
   const result = (await syncEntitlementForEvent(syncDeps, event)) as (SyncResult & { session?: any; plan?: string | null }) | null;
+  if (result?.productPlan === "focusshield_monthly") return {kind:"focusshield",result};
   if (result && ["user_mismatch", "unlinked"].includes(result.outcome)) {
     // Not retryable: the Stripe object is not (safely) tied to one MySession user.
     console.error("Stripe webhook: subscription not linked to a single user", {

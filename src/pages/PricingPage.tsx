@@ -1,3 +1,4 @@
+import ProductPlansSection from "../components/ProductPlansSection";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Mic, Video, X } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
@@ -394,6 +395,7 @@ export default function PricingPage() {
     return (
         <div className="min-h-[calc(100vh-80px)] bg-transparent text-[#0B1220]">
             <main className="mx-auto w-full max-w-[1100px] px-4 py-10 sm:px-6">
+                <ProductPlansSection />
                 <div className="text-center">
                     <h1 className="text-[34px] font-semibold tracking-[-0.03em] sm:text-[44px]">
                         Pricing that stays simple

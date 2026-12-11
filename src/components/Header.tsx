@@ -99,7 +99,7 @@ function getPlanPopoverText(state: EntitlementState | null): string {
         return "Your complimentary Pro access is active. No recurring payments or automatic renewal.";
     }
 
-    if (state.isUnlimited && (plan === "pro_monthly" || plan === "pro_yearly")) {
+    if (state.isUnlimited && (plan === "pro_monthly" || plan === "pro_yearly" || plan === "premium_monthly")) {
         return "Manage your plan, billing and cancellation in account settings.";
     }
 
