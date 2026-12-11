@@ -713,3 +713,10 @@ test("new product checkout pins owner, server price, interval and idempotency",a
 test("upgraded subscription metadata cannot keep the old cheaper plan",()=>{
  const sub=productSub("premium_monthly");sub.metadata.plan="pro_monthly";sub.metadata.entitlement_plan="pro_monthly";assert.equal(sync.desiredStateFromSubscription(sub,null).plan,"premium_monthly");
 });
+
+test("restore discovers an owned paid product after a missing webhook without a Pro overwrite",async()=>{
+ const stripe=createStripe(),db=createDb();const sub=productSub();stripe._subscriptions.set(sub.id,sub);stripe.subscriptions.search=async()=>({data:[sub]});await productCheckout.refreshProductSubscriptions(stripe,db,"user-a");assert.equal(db.rows("product_subscriptions").length,1);assert.equal(db.rows("user_entitlements").length,0);
+});
+test("restore ignores another account's discovered metadata",async()=>{
+ const stripe=createStripe(),db=createDb();const sub=productSub("focusshield_monthly",{user:"other-user"});stripe.subscriptions.search=async()=>({data:[sub]});await productCheckout.refreshProductSubscriptions(stripe,db,"user-a");assert.equal(db.rows("product_subscriptions").length,0);
+});

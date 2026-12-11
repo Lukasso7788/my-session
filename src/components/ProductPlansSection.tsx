@@ -31,7 +31,7 @@ export default function ProductPlansSection(){
   const founding=access?.allowed && access.source==="founding";
   return <section id="plans" aria-labelledby="focusshield-plans-title" className="my-12 scroll-mt-6">
     <h2 id="focusshield-plans-title" className="text-3xl font-semibold text-[#202124]">Choose your plan</h2>
-    <p className="mt-3 text-gray-600">Two new products. Your existing MySession Pro subscription stays available.</p>
+    <p className="mt-3 text-gray-600">FocusShield on its own, or everything together with MySession Premium.</p>
     <p className="mt-3 rounded-2xl bg-[#edf2ff] p-4 text-sm text-[#294b89]">{founding ? "Founding member: your full FocusShield and AI Assistant access is included free." : "Founding members get full FocusShield and AI Assistant access free. Sign in with your MySession account to activate it."}</p>
     <div className="mt-6 grid gap-5 md:grid-cols-2">
       {(Object.entries(PRODUCT_PLANS) as [ProductPlan,typeof PRODUCT_PLANS[ProductPlan]][]).map(([code,plan])=><article key={code} className="flex flex-col rounded-3xl border border-gray-200 bg-white p-7">

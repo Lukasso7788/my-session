@@ -56,5 +56,7 @@ export async function refreshProductSubscriptions(stripe:Stripe,db:SupabaseClien
   const {data,error}=await db.from("product_subscriptions").select("stripe_subscription_id").eq("user_id",userId).limit(20);
   if(error) throw error;
   const store=createSupabaseBillingStore(db);
-  for(const row of data||[]) await syncSubscription({stripe,store},row.stripe_subscription_id,{expectedUserId:userId});
+  const found=typeof stripe.subscriptions.search==="function" ? (await stripe.subscriptions.search({query:`metadata['supabase_user_id']:'${userId}'`,limit:100})).data.filter(sub=>sub.metadata?.supabase_user_id===userId && (sub.metadata?.plan==="focusshield_monthly" || sub.metadata?.plan==="premium_monthly" || sub.items?.data?.some(item=>item.price.id===process.env.STRIPE_PRICE_FOCUSSHIELD_MONTHLY || item.price.id===process.env.STRIPE_PRICE_PREMIUM_MONTHLY))) : [];
+  const ids=new Set([...(data||[]).map(row=>row.stripe_subscription_id),...found.map(sub=>sub.id)]);
+  for(const id of ids) await syncSubscription({stripe,store},id,{expectedUserId:userId});
 }

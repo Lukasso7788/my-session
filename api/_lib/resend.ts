@@ -61,7 +61,7 @@ export async function sendResendBatch(
     throw new Error(`resend_send_failed:${name}`);
   }
 
-  const ids = (result.data?.data || []).map((item) => String(item?.id || ""));
+  const ids = (result.data?.data || []).map((item: { id?: unknown } | null) => String(item?.id || ""));
   if (ids.length !== emails.length) throw new Error(`resend_batch_incomplete:${ids.length}/${emails.length}`);
   return ids;
 }
