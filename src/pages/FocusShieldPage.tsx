@@ -94,8 +94,8 @@ export default function FocusShieldPage() {
                         <img src="/icons/focusshield-logo.png" className="h-14 w-14" alt="" />
                         <p className="mt-5 text-sm font-medium text-[#b6ceff]">AI assistant and distraction blocker</p>
                         <h2 id="desktop-download-title" className="mt-3 text-3xl font-semibold">Stay with the work.</h2>
-                        <a href="https://github.com/Lukasso7788/focus-shield-releases/releases/download/v0.4.27/FocusShield-Setup-0.4.27.exe" className="mt-7 inline-flex items-center justify-center rounded-full bg-[#5286f6] px-6 py-3.5 text-base font-semibold text-white transition hover:bg-[#4477e3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">Download AI Focus Shield for Windows</a>
-                        <p className="mt-4 text-sm leading-6 text-[#b6c4de]">Version 0.4.27 · Windows 10 / 11 · 64-bit · About 544 MB</p>
+                        <a href="https://github.com/Lukasso7788/focus-shield-releases/releases/download/v0.4.28/FocusShield-Setup-0.4.28.exe" className="mt-7 inline-flex items-center justify-center rounded-full bg-[#5286f6] px-6 py-3.5 text-base font-semibold text-white transition hover:bg-[#4477e3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">Download AI Focus Shield for Windows</a>
+                        <p className="mt-4 text-sm leading-6 text-[#b6c4de]">Version 0.4.28 · Windows 10 / 11 · 64-bit · About 544 MB</p>
                         <p className="mt-4 text-base leading-7 text-[#d1daeb]">AI Focus Shield is the assistant and the blocker in one Windows app. It notices when you drift, suggests the next step, and can talk the task through by text or voice. It also closes the apps and sites you choose, including a Hyper Focus mode that leaves only the workspace this task needs.</p>
                         <a href="#install-desktop" className="mt-3 inline-block text-sm font-medium text-white underline underline-offset-4">Windows installation instructions</a>
                     </article>
@@ -122,7 +122,7 @@ export default function FocusShieldPage() {
                     <h2 id="install-desktop-title" className="mt-2 text-2xl font-semibold">Install the Windows app</h2>
                     <ol className="mt-6 list-decimal space-y-4 pl-6 text-base leading-7 text-gray-600 marker:font-semibold marker:text-[#4678d8]">
                         <li>Click <strong className="text-gray-900">Download AI Focus Shield for Windows</strong> and wait for the EXE to finish downloading.</li>
-                        <li>Run <code className="break-all text-sm text-gray-900">FocusShield-Setup-0.4.27.exe</code> and follow the installer. If FocusShield is already open, finish your active sessions and close it before upgrading.</li>
+                        <li>Run <code className="break-all text-sm text-gray-900">FocusShield-Setup-0.4.28.exe</code> and follow the installer. If FocusShield is already open, finish your active sessions and close it before upgrading.</li>
                         <li>Open FocusShield from your desktop or Start menu. Choose the apps to block, set a duration, then start your session.</li>
                         <li>For website blocking, click Browser extension in FocusShield. The files are already included. Follow the one-time browser steps below and keep FocusShield running in the system tray.</li>
                         <li>Need to stop Locked Mode early? In the Windows app, use <strong className="text-gray-900">Cancel Locked Mode (use 1)</strong>. You start with one cancellation and earn one every 7 days; unused cancellations stack on this computer. The countdown shows how long remains until your next cancellation, together with the exact refill date and time.</li>
