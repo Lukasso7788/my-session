@@ -481,7 +481,7 @@ export default function PricingPage() {
                                             </span>
                                             <div>
                                                 <h3 className="text-lg font-semibold leading-tight">Apply for hosting</h3>
-                                                <p className="mt-1 text-sm text-black/65">Get Pro access while you actively host.</p>
+                                                <p className="mt-1 text-sm text-black/65">Host at least 15 hours per month to keep complimentary Pro access.</p>
                                             </div>
                                         </div>
                                         <p className="mt-3 rounded-xl bg-[#F4F6FA] px-3 py-2 text-sm font-semibold">{hostingPlaces === null ? "10 host places · availability unavailable" : `${hostingPlaces} of 10 host places available`}</p>
