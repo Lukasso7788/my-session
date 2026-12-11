@@ -287,3 +287,6 @@ Website base4cce646 is current production (dpl_GdHFgBcA6LoQ13w5Q8755PEuVJqU), pr
 ## 2026-12-11 — FocusShield0.4.28 desktop workspace
 
 Download URL/display version/EXE filename updated0.4.27->0.4.28. Desktop source8547cad adapts My Tasks from a narrow room sidebar to full FocusShield workspace width, merges heading actions and adopts desktop theme tokens. Existing task functionality, SVGs and Inter are preserved;112 unit tests and real Electron Tasks smoke verify behavior and full width at760/1180px. No website runtime behavior/auth/schema/extension ZIP changes. Publish and verify the immutable release before pushing this page update. Production target remains my-session (prj_DBd5YBg9YtKBhlhPoaQKXo1SX5cx), team_4Dvl33owNJ0TlIqwLeNmmWFs.
+
+
+0.4.28 final source correction:1fdd3e0 replaces hand-approximated task SVG paths with19 exact original MySession assets/component exports, including privacy/completed files, TaskTimerIcon, AnimatedTodoCheck and the original lucide-react0.344.0 components. PROVENANCE.json and113 tests verify sources and hashes. Interrupted first0.4.28 draft was never public; rebuild/release from1fdd3e0 before publishing this website link. Full-width desktop adaptation from8547cad remains.
