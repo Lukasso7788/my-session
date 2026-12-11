@@ -14,3 +14,4 @@ HostTimeIcon uses the SVG as a mask so it follows button text color on hover. Ed
 The room details group hosting actions in one labelled list per slot using the same icon-and-label rows as Schedule Options.
 The Session options popover uses one compact list of borderless rows with consistent icon sizing. Public link is a one-line footer. Long menus scroll within the viewport.
 Pin and Unpin rows in Session options reuse participant-pin.svg and participant-unpin.svg at the same size as other action icons.
+Hosting schedule shows compact wrapping action rows with 12px edit and delete artwork and visible labels Edit time, Remove, and Remove entire repeat where applicable.

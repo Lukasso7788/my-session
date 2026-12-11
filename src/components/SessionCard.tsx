@@ -7020,11 +7020,11 @@ export default function SessionCard({
                                                                     ) : null}
                                                                 </Link>
                                                                 {isCurrentUser && booking.booking_role === "host" && Number.isFinite(startMs) && Number.isFinite(endMs) && (
-                                                                    <ul aria-label="Hosting slot actions" className="mx-3 mb-2 space-y-0.5 border-t border-black/5 pt-1">
-                                                                        <li><MenuItem icon={<img src="/icons/chat-edit.svg" className="h-4 w-4" alt="" />} label="Edit hosting time" onClick={() => openHostedTimeEditor(startMs, endMs)} /></li>
-                                                                        <li><MenuItem icon={<img src="/icons/chat-delete.svg" className="h-4 w-4" alt="" />} danger label="Remove hosting time" onClick={() => void removeHostedTime(startMs)} /></li>
+                                                                    <ul aria-label="Hosting slot actions" className="mx-3 mb-2 flex flex-wrap gap-x-0.5 border-t border-black/5 pt-1 [&_button]:gap-1.5 [&_button]:px-2 [&_button]:text-xs">
+                                                                        <li><MenuItem icon={<img src="/icons/chat-edit.svg" className="h-3 w-3" alt="" />} label="Edit time" onClick={() => openHostedTimeEditor(startMs, endMs)} /></li>
+                                                                        <li><MenuItem icon={<img src="/icons/chat-delete.svg" className="h-3 w-3" alt="" />} danger label="Remove" onClick={() => void removeHostedTime(startMs)} /></li>
                                                                         {booking.seriesId && (
-                                                                            <li><MenuItem icon={<img src="/icons/chat-delete.svg" className="h-4 w-4" alt="" />} danger label="Remove entire repeat" onClick={() => void removeHostedRepeat(booking.seriesId!)} /></li>
+                                                                            <li><MenuItem icon={<img src="/icons/chat-delete.svg" className="h-3 w-3" alt="" />} danger label="Remove entire repeat" onClick={() => void removeHostedRepeat(booking.seriesId!)} /></li>
                                                                         )}
                                                                     </ul>
                                                                 )}
