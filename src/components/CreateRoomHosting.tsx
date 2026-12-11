@@ -66,12 +66,25 @@ export default function CreateRoomHosting({ preview, onSaved }: { preview: boole
           <h3 className="text-lg font-semibold">Choose where you want to host</h3>
           <p className="mt-1 text-sm text-[#606060]">Choose an existing 24/7 room and a time. New to hosting? <a href={HOST_GUIDE_PATH} target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-2">Read the host guide</a>.</p>
         </div>
-        <label className="block text-sm font-semibold">24/7 room
-          <select value={room} disabled={!rooms?.length || busy} onChange={(event) => setRoom(event.target.value)} className="mt-1.5 block min-h-11 w-full rounded-xl border border-black/15 bg-white px-3">
-            <option value="" disabled>{!rooms ? "Loading rooms…" : rooms.length ? "Choose a room" : "No rooms available"}</option>
-            {rooms?.map((option) => <option key={option.id} value={option.id}>{option.title}</option>)}
-          </select>
-        </label>
+        <fieldset disabled={busy} className="min-w-0">
+          <legend className="mb-2 text-sm font-semibold">24/7 rooms</legend>
+          {!rooms?.length && !error && <p role="status" className="text-sm text-[#606060]">{rooms ? "No rooms available" : "Loading rooms…"}</p>}
+          {!!rooms?.length && (
+            <ul className="max-h-56 space-y-2 overflow-y-auto p-0.5">
+              {rooms.map((option) => (
+                <li key={option.id}>
+                  <label className="block cursor-pointer">
+                    <input type="radio" name="hosting-room" value={option.id} checked={room === option.id} onChange={() => setRoom(option.id)} className="peer sr-only" />
+                    <span className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 hover:bg-[#F7F7F8] peer-checked:border-[#2F2F2F] peer-checked:bg-[#F4F4F5] peer-focus-visible:ring-2 peer-focus-visible:ring-[#5286F6]">
+                      <span className="min-w-0 text-sm font-semibold">{option.title}</span>
+                      <span aria-hidden="true" className="shrink-0 text-xs font-medium text-[#606060]">{room === option.id ? "Selected" : "Select"}</span>
+                    </span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          )}
+        </fieldset>
         {room && <HostTimePicker dayYmd={day} startHhmm={start} durationMinutes={duration} repeatWeek={repeat} busy={[]}
           onDayChange={setDay} onStartChange={setStart} onDurationChange={setDuration} onRepeatWeekChange={setRepeat} />}
         {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
