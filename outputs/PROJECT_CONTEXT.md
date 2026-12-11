@@ -300,3 +300,8 @@ Download URL/display version/EXE filename updated0.4.27->0.4.28. Desktop source8
 
 
 0.4.28 final source correction:1fdd3e0 replaces hand-approximated task SVG paths with19 exact original MySession assets/component exports, including privacy/completed files, TaskTimerIcon, AnimatedTodoCheck and the original lucide-react0.344.0 components. PROVENANCE.json and113 tests verify sources and hashes. Interrupted first0.4.28 draft was never public; rebuild/release from1fdd3e0 before publishing this website link. Full-width desktop adaptation from8547cad remains.
+
+
+## 2026-12-11 — FocusShield0.4.29 original SVG decoding correction
+
+Desktop source3f2d952 preserves xmlns on two AnimatedTodoCheck component exports when serializing them as standalone SVG files. Source geometry remains exactly MySession; all19 files have provenance/hash checks and valid namespaces. Fixes missing circular completion control seen in the installed0.4.28 UI.0.4.29 supersedes immutable0.4.28; full-width desktop task layout and exact original icons remain. This website commit changes only download URL, displayed version and installer filename0.4.28->0.4.29. Publish/hash-verify before pushing and deploy to existing my-session production project, preserving current main.
