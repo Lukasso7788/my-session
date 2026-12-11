@@ -6420,8 +6420,8 @@ export default function SessionCard({
                                         Session options
                                     </div>
 
-                                    <div className="flex max-h-[min(24rem,65dvh)] flex-col overflow-y-auto p-1.5">
-                                        <div className="mb-1.5 space-y-1.5 border-b border-black/5 pb-1.5">
+                                    <div className="flex max-h-[min(24rem,65dvh)] flex-col gap-1 overflow-y-auto p-1.5">
+                                        <div className="space-y-1 border-b border-black/5 pb-1.5">
                                             <MenuItem
                                                 icon={
                                                     copyInviteState === "copied"
@@ -6470,6 +6470,7 @@ export default function SessionCard({
                                             <MenuItem
                                                 icon={<IconEdit />}
                                                 label="Edit…"
+                                                outlined
                                                 onClick={() => {
                                                     setIsOptionsOpen(false);
                                                     setIsEditModalOpen(true);
@@ -6487,6 +6488,7 @@ export default function SessionCard({
                                                           ? "Unpin from top"
                                                           : "Pin to top"
                                                 }
+                                                outlined
                                                 onClick={async () => {
                                                     if (isSavingPinned) return;
                                                     setIsSavingPinned(true);
@@ -6513,6 +6515,7 @@ export default function SessionCard({
                                                           ? "Unhide session"
                                                           : "Hide session"
                                                 }
+                                                outlined
                                                 onClick={async () => {
                                                     if (isSavingVisibility) return;
                                                     setIsSavingVisibility(true);

@@ -21,3 +21,5 @@ Below 1024px, Schedule cards put the start–end interval inline with the format
 Below 1024px the avatar and metadata align on the same vertical center. Schedule titles are 1px smaller at each mobile breakpoint and the inline time uses 11px.
 From 540px to 1023px, the Schedule card uses a two-column grid with actions centered to the right of the session metadata. The timeline spans both columns below. Below 540px the action row is stacked after the timeline.
 The 540–1023px action placement uses the standard 24px horizontal padding on Join and Book.
+Session Actions restores the shared outlined style for Edit, Pin/Unpin and Hide/Unhide, matching the earlier menu configuration.
+Session Actions uses a 4px gap between buttons and within the link block. The local demo is /session-actions-preview.html when the preview fixture is present.
