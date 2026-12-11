@@ -6233,7 +6233,7 @@ export default function SessionCard({
                                         {resolvedType}
                                     </div>
 
-                                    {showLivePresence && peopleInline}
+                                    {!inSchedule && showLivePresence && peopleInline}
 
 
 
@@ -6294,7 +6294,7 @@ export default function SessionCard({
                     </div>
 
                     <div className={`grid w-full ${showJoinButton && showBookingButton ? "grid-cols-[auto_minmax(0,1fr)_48px]" : "grid-cols-[minmax(0,1fr)_48px]"} items-center gap-3 min-[1024px]:flex min-[1024px]:w-auto min-[1024px]:shrink-0 min-[1024px]:justify-end`}>
-                        {showLivePresence && <button
+                        {!inSchedule && showLivePresence && <button
                             type="button"
                             onClick={() => {
                                 if (!isGuest) setIsLiveUsersModalOpen(true);
@@ -6987,11 +6987,11 @@ export default function SessionCard({
                                                     <div className="overflow-hidden rounded-[18px] border border-[#EEEEEE]">
                                                         {day.items.map((booking, index) => {
                                                             const label = booking.full_name || booking.id || "Host";
-                                                            const isLive = liveIdSet.has(booking.id);
                                                             const isCurrentUser = booking.id === userId;
                                                             const startMs = Date.parse(String(booking.booked_start_time || ""));
                                                             const endMs = Date.parse(String(booking.booked_end_time || ""));
                                                             const isNow = Number.isFinite(startMs) && Number.isFinite(endMs) && startMs <= scheduleNowMs && scheduleNowMs < endMs;
+                                                            const isLive = (!inSchedule || isNow) && liveIdSet.has(booking.id);
                                                             const timeOpts: Intl.DateTimeFormatOptions = { hour: "numeric", minute: "2-digit" };
 
                                                             return (
