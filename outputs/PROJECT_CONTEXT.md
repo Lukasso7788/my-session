@@ -331,3 +331,5 @@ Final implementation hardening: focused TypeScript check passes with the project
 
 ## Final paywall QA, 2026-12-11
 Two additional products alongside unchanged Pro: FocusShield USD10/month includes AI; Premium USD20/month includes full MySession and FocusShield/AI; trusted founders free. Production schema and Stripe public catalog configured as recorded above. Final 120 desktop and 43 billing tests pass. Candidate a2td49rdw passed server build, anonymous checkout401, UI cards and login redirect. Found obsolete no-account footer in browser QA and corrected it before release. New final deployment must include that correction. No payment submitted. Desktop release remains pending; installed0.4.28/public0.4.29 until release evidence supersedes this entry.
+
+Desktop0.4.30 built from b5804db;120 tests passed, installer544473386 bytes SHA256 cc62a7a9e6edaddb0d1788164fe130e408641f665e4d742932da4c73f934f62e. Download page updated to immutable0.4.30 after build. Final source92ad408 billing deployment includes corrected account requirement; new download deploy required. No customer payments performed.
