@@ -578,12 +578,14 @@ function MenuItem({
     label,
     danger,
     success,
+    outlined = false,
     onClick,
 }: {
     icon: any;
     label: string;
     danger?: boolean;
     success?: boolean;
+    outlined?: boolean;
     onClick: () => void;
 }) {
     const baseTone = danger
@@ -597,6 +599,7 @@ function MenuItem({
             className={[
                 "flex min-h-9 w-full items-center gap-2 rounded-lg px-2.5 py-1 text-left text-[13px] font-semibold leading-tight transition-colors hover:bg-[#F3F4F6] sm:min-h-8",
                 baseTone,
+                outlined ? "min-h-10 border border-[#E5E7EB] bg-white" : "",
             ].join(" ")}
             onClick={onClick}
             type="button"
@@ -6408,6 +6411,38 @@ export default function SessionCard({
                                     </div>
 
                                     <div className="flex max-h-[min(24rem,65dvh)] flex-col overflow-y-auto p-1.5">
+                                        <div className="mb-1.5 space-y-1.5 border-b border-black/5 pb-1.5">
+                                            <MenuItem
+                                                icon={
+                                                    copyInviteState === "copied"
+                                                        ? <IconCheckSuccess />
+                                                        : <IconCopy />
+                                                }
+                                                label={copyInviteLabel}
+                                                outlined
+                                                success={copyInviteState === "copied"}
+                                                onClick={handleCopyInviteLink}
+                                            />
+
+                                            {hasPrettySessionSlug && hasHostSlug && (
+                                                <MenuItem
+                                                    icon={
+                                                        copyHostState === "copied"
+                                                            ? <IconCheckSuccess />
+                                                            : <IconCopy />
+                                                    }
+                                                    label={copyHostLabel}
+                                                    outlined
+                                                    success={copyHostState === "copied"}
+                                                    onClick={handleCopyHostLink}
+                                                />
+                                            )}
+
+                                            <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-3 py-2">
+                                                <div className="text-[10px] font-semibold uppercase tracking-wide text-[#606060]">Public link</div>
+                                                <div className="mt-1 select-text break-all font-mono text-xs text-[#111827]" title={publicSessionUrl}>{publicSessionUrlLabel}</div>
+                                            </div>
+                                        </div>
                                         {hostedTime && userId === hostedTime.host.id && (
                                             <>
                                                 <MenuItem icon={<img src="/icons/chat-edit.svg" className="h-4 w-4" alt="" />} label="Edit hosting time" onClick={() => openHostedTimeEditor(hostedTime.startsAt, hostedTime.endsAt)} />
@@ -6421,30 +6456,6 @@ export default function SessionCard({
                                                 void handleBookSession();
                                             }} />
                                         )}
-                                        <MenuItem
-                                            icon={
-                                                copyInviteState === "copied"
-                                                    ? <IconCheckSuccess />
-                                                    : <IconCopy />
-                                            }
-                                            label={copyInviteLabel}
-                                            success={copyInviteState === "copied"}
-                                            onClick={handleCopyInviteLink}
-                                        />
-
-                                        {hasPrettySessionSlug && hasHostSlug && (
-                                            <MenuItem
-                                                icon={
-                                                    copyHostState === "copied"
-                                                        ? <IconCheckSuccess />
-                                                        : <IconCopy />
-                                                }
-                                                label={copyHostLabel}
-                                                success={copyHostState === "copied"}
-                                                onClick={handleCopyHostLink}
-                                            />
-                                        )}
-
                                         {canEdit && (
                                             <MenuItem
                                                 icon={<IconEdit />}
@@ -6531,10 +6542,6 @@ export default function SessionCard({
                                             />
                                         )}
 
-                                        <div className="mt-1 flex min-w-0 items-center gap-2 border-t border-[#F3F4F6] px-2.5 py-1.5 text-[11px]">
-                                            <span className="shrink-0 font-medium text-[#606060]">Public link</span>
-                                            <span className="truncate font-mono text-[#111827]" title={publicSessionUrl}>{publicSessionUrlLabel}</span>
-                                        </div>
                                     </div>
                                 </div>
                             )}

@@ -15,3 +15,5 @@ The room details group hosting actions in one labelled list per slot using the s
 The Session options popover uses one compact list of borderless rows with consistent icon sizing. Public link is a one-line footer. Long menus scroll within the viewport.
 Pin and Unpin rows in Session options reuse participant-pin.svg and participant-unpin.svg at the same size as other action icons.
 Hosting schedule shows compact wrapping action rows with 12px edit and delete artwork and visible labels Edit time, Remove, and Remove entire repeat where applicable.
+The global Create Session modal offers Host a time in a 24/7 room for signed-in users. It opens the Infinite rooms tab with guidance to choose a room and use the existing Host a time picker and booking flow.
+Session options restores a dedicated top sharing section with outlined copy buttons and a selectable Public link block. The remaining actions retain compact borderless rows.
