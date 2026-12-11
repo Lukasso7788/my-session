@@ -15,5 +15,6 @@ export function isProductPlan(value: unknown): value is ProductPlan {
   return value === "focusshield_monthly" || value === "premium_monthly";
 }
 export function isFoundingMember(row: { plan?: unknown; status?: unknown; founding_granted_at?: unknown } | null | undefined) {
-  return (row?.plan === "founding_free" || Boolean(row?.founding_granted_at)) && (row.status === "active" || row.status === "trialing");
+  if (!row) return false;
+  return (row.plan === "founding_free" || Boolean(row?.founding_granted_at)) && (row.status === "active" || row.status === "trialing");
 }

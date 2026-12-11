@@ -3,6 +3,7 @@ import {supabase} from "../lib/supabase";
 import {PRODUCT_PLANS,type ProductPlan} from "../lib/productPlans";
 
 const ERRORS:Record<string,string>={
+  manage_currency_before_premium:"Your current subscription uses another currency. Manage it before switching to a USD plan; we will not create a second subscription automatically.",
   choose_premium_for_existing_pro:"You already have MySession Pro. Choose Premium to combine it with FocusShield in one subscription.",
   manage_existing_subscriptions_before_premium:"You have separate subscriptions. Manage them before switching to Premium so you are not billed twice.",
   choose_focusshield_for_existing_lifetime:"Your Lifetime plan already includes MySession. Choose standalone FocusShield for the additional app and AI Assistant.",

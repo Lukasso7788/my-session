@@ -600,7 +600,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const message =
       error instanceof Error ? error.message : "Internal server error";
 
-    if (["choose_premium_for_existing_pro","manage_existing_subscriptions_before_premium","choose_focusshield_for_existing_lifetime"].includes(message)) return res.status(409).json({error:message});
+    if (["choose_premium_for_existing_pro","manage_existing_subscriptions_before_premium","choose_focusshield_for_existing_lifetime","manage_currency_before_premium"].includes(message)) return res.status(409).json({error:message});
 
     const status =
       message === "hostUserId_required" ||
