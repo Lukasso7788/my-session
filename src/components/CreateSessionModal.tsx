@@ -2984,6 +2984,22 @@ export function CreateSessionModal({
           </button>
         </div>
 
+        {!loading && user && (
+          <div className="shrink-0 border-b border-[#E6E8EC] bg-[#F7F7F8] px-4 py-2.5 sm:px-8">
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                navigate("/sessions?hostTime=1#infinite-rooms");
+              }}
+              className="flex min-h-11 w-full items-center gap-2.5 rounded-xl bg-[#2F2F2F] px-3.5 text-left text-sm font-semibold text-white transition-colors hover:bg-[#454545] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F2F2F] sm:w-fit"
+            >
+              <img src="/icons/host-a-time.svg" alt="" className="h-4 w-4 shrink-0 object-contain brightness-0 invert" />
+              Host a time in a 24/7 room
+            </button>
+          </div>
+        )}
+
         {loading || !user ? (
           <div className="flex flex-1 items-center justify-center p-8 font-inter text-sm text-[#667085]">
             {loading ? "Checking your account..." : "You must be logged in to create a session."}

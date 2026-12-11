@@ -2691,7 +2691,16 @@ const visibleSessions = useMemo(() => {
         {schedulePreview && <p className="pt-3 text-center text-sm text-[#606060]">Local preview · sample schedule</p>}
         {sessionTypeTab === "one-on-one" ? <OneOnOnePage embedded /> : (
           <UnifiedSessionsLayout
-            infiniteRoomsIntro={<InfiniteRoomsIntroCard headingId="always-open-heading" />}
+            infiniteRoomsIntro={(
+              <>
+                {searchParams.get("hostTime") === "1" && (
+                  <p className="mb-3 rounded-xl bg-[#F4F4F5] px-4 py-3 text-sm text-[#2F2F2F]">
+                    Choose a 24/7 room and select <strong>Host a time</strong> on its card.
+                  </p>
+                )}
+                <InfiniteRoomsIntroCard headingId="always-open-heading" />
+              </>
+            )}
             alwaysOpenCards={alwaysOpen.map((room) => renderSessionCard(room))}
             scheduledGroups={Array.from(groups, ([key, items]) => ({
               key,

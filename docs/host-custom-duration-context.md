@@ -17,3 +17,4 @@ Pin and Unpin rows in Session options reuse participant-pin.svg and participant-
 Hosting schedule shows compact wrapping action rows with 12px edit and delete artwork and visible labels Edit time, Remove, and Remove entire repeat where applicable.
 The global Create Session modal offers Host a time in a 24/7 room for signed-in users. It opens the Infinite rooms tab with guidance to choose a room and use the existing Host a time picker and booking flow.
 Session options restores a dedicated top sharing section with outlined copy buttons and a selectable Public link block. The remaining actions retain compact borderless rows.
+Create Session places the 24/7 hosting shortcut in a fixed high-contrast row immediately below its header, visible on mobile and desktop. The existing admin-only 24/7 room creation switch remains separate.
