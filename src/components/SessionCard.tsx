@@ -6137,10 +6137,10 @@ export default function SessionCard({
                     ${isOptionsOpen || quickTimeline === "card" ? "z-[220]" : "z-0"}
                 `}
             >
-                <div className="flex flex-col min-[1024px]:flex-row min-[1024px]:items-center w-full gap-3 min-[1024px]:gap-3 xl:gap-4">
-                    <div className={`flex w-full min-w-0 items-stretch justify-between gap-3 min-[1024px]:w-auto min-[1024px]:max-w-[600px] min-[1024px]:shrink-0 ${timeColumn ? "min-[1280px]:max-w-[720px] min-[1280px]:gap-4" : ""}`}>
+                <div className={`w-full gap-3 min-[1024px]:flex min-[1024px]:items-center xl:gap-4 ${inSchedule ? "grid grid-cols-[auto_minmax(0,1fr)_auto] items-center" : "flex flex-col min-[1024px]:flex-row"}`}>
+                    <div className={`${inSchedule ? "contents min-[1024px]:flex" : "flex"} w-full min-w-0 items-stretch justify-between gap-3 min-[1024px]:w-auto min-[1024px]:max-w-[600px] min-[1024px]:shrink-0 ${timeColumn ? "min-[1280px]:max-w-[720px] min-[1280px]:gap-4" : ""}`}>
                         {timeColumn && (
-                            <div data-session-time-column className={`${hostedTime ? "flex w-[72px]" : inSchedule ? "hidden min-[1024px]:flex min-[1024px]:w-[86px]" : "hidden"} min-[1280px]:flex min-[1280px]:w-[100px] shrink-0 flex-col justify-center self-center font-inter tabular-nums`}>
+                            <div data-session-time-column className={`${inSchedule ? "col-start-2 row-start-1 flex min-[1024px]:w-[86px]" : "hidden"} min-[1280px]:flex min-[1280px]:w-[100px] shrink-0 flex-col justify-center self-center font-inter tabular-nums`}>
                                 <span className="whitespace-nowrap text-[17px] font-bold leading-tight text-[#2F2F2F]">{timeColumn.start}</span>
                                 {timeColumn.end && (
                                     <span className="mt-1 whitespace-nowrap text-[12px] font-normal leading-tight text-[#8A8A8A]">– {timeColumn.end}</span>
@@ -6150,14 +6150,14 @@ export default function SessionCard({
                         <Link
                             to={`/profile/${displayedHostId}`}
                             onClick={(event) => event.stopPropagation()}
-                            className="shrink-0 self-start rounded-full transition hover:scale-[1.03] hover:opacity-90"
+                            className={`shrink-0 self-start rounded-full transition hover:scale-[1.03] hover:opacity-90 ${inSchedule ? "col-start-1 row-start-1 max-[1023px]:[&_div]:!h-11 max-[1023px]:[&_div]:!w-11" : ""}`}
                             title={`View ${hostCardUser.full_name || "host"}'s profile`}
                             aria-label={`View ${hostCardUser.full_name || "host"}'s profile`}
                         >
                             <AvatarCircle user={hostCardUser} size={68} isLive={false} showLiveDot={false} />
                         </Link>
 
-                        <div className="flex min-w-0 flex-1 flex-col gap-1">
+                        <div className={`flex min-w-0 flex-1 flex-col gap-1 ${inSchedule ? "col-span-3 row-start-2" : ""}`}>
                             <div className="flex flex-wrap items-center gap-3">
                                 <h3 className="flex min-w-0 items-center gap-2 text-[16px] min-[420px]:text-[18px] sm:text-[20px] min-[1024px]:text-[24px] xl:text-[29px] font-bold leading-tight">
                                     {session?.is_private && (
@@ -6296,7 +6296,7 @@ export default function SessionCard({
                         })()}
                     </div>
 
-                    <div className={`grid w-full ${showJoinButton && showBookingButton ? "grid-cols-[auto_minmax(0,1fr)_48px]" : "grid-cols-[minmax(0,1fr)_48px]"} items-center gap-3 min-[1024px]:flex min-[1024px]:w-auto min-[1024px]:shrink-0 min-[1024px]:justify-end`}>
+                    <div className={`${inSchedule ? "col-start-3 row-start-1 flex gap-1 max-[1023px]:[&_button]:h-9 max-[1023px]:[&_button]:px-2 max-[1023px]:[&_button]:text-xs max-[1023px]:[&_button]:whitespace-nowrap max-[1023px]:[&>div]:w-9" : `grid gap-3 ${showJoinButton && showBookingButton ? "grid-cols-[auto_minmax(0,1fr)_48px]" : "grid-cols-[minmax(0,1fr)_48px]"}`} w-full items-center min-[1024px]:flex min-[1024px]:w-auto min-[1024px]:shrink-0 min-[1024px]:justify-end min-[1024px]:gap-3`}>
                         {!inSchedule && showLivePresence && <button
                             type="button"
                             onClick={() => {

@@ -14,7 +14,9 @@ const CreateSessionModalContext =
     createContext<CreateSessionModalContextType | null>(null);
 
 export function CreateSessionModalProvider({ children }: { children: ReactNode }) {
-    const [isOpen, setIsOpen] = useState(false);
+    const previewHosting = import.meta.env.DEV && typeof window !== "undefined" &&
+        new URLSearchParams(window.location.search).get("preview") === "create-hosting";
+    const [isOpen, setIsOpen] = useState(previewHosting);
     const [onCreatedCallback, setOnCreatedCallbackState] =
         useState<(() => void) | null>(null);
 
@@ -40,6 +42,7 @@ export function CreateSessionModalProvider({ children }: { children: ReactNode }
             {/* ГЛОБАЛЬНАЯ модалка — рендерится один раз */}
             <CreateSessionModal
                 isOpen={isOpen}
+                previewHosting={previewHosting}
                 onClose={close}
                 onSessionCreated={onCreatedCallback || (() => { })}
             />

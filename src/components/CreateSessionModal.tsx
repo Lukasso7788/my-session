@@ -53,10 +53,12 @@ import {
 import CreateKindSwitch, { requestInfiniteRoomCreator } from "./CreateKindSwitch";
 import UiIcon from "./UiIcon";
 import { HOST_GUIDE_PATH } from "../lib/hostGuideLinks";
+import CreateRoomHosting from "./CreateRoomHosting";
 import { SessionStudioFlowModal } from "./SessionCard";
 
 interface CreateSessionModalProps {
   isOpen: boolean;
+  previewHosting?: boolean;
   onClose: () => void;
   onSessionCreated: () => void;
 }
@@ -771,10 +773,15 @@ export function CreateSessionModal({
   isOpen,
   onClose,
   onSessionCreated,
+  previewHosting = false,
 }: CreateSessionModalProps) {
   const { user, profile, loading } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const [hostingMode, setHostingMode] = useState(previewHosting);
+  useEffect(() => {
+    if (!isOpen) setHostingMode(previewHosting);
+  }, [isOpen, previewHosting]);
 
   // Admins can switch to creating a 24/7 (Infinite) room. Server-checked via
   // is_app_admin(); the database still decides what may be created.
@@ -2984,23 +2991,27 @@ export function CreateSessionModal({
           </button>
         </div>
 
-        {!loading && user && (
+        {((!loading && user) || previewHosting) && (
           <div className="shrink-0 border-b border-[#E6E8EC] bg-[#F7F7F8] px-4 py-2.5 sm:px-8">
             <button
               type="button"
-              onClick={() => {
-                onClose();
-                navigate("/sessions?hostTime=1#infinite-rooms");
-              }}
+              onClick={() => setHostingMode((value) => !value)}
+              aria-pressed={hostingMode}
               className="flex min-h-11 w-full items-center gap-2.5 rounded-xl bg-[#2F2F2F] px-3.5 text-left text-sm font-semibold text-white transition-colors hover:bg-[#454545] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F2F2F] sm:w-fit"
             >
               <img src="/icons/host-a-time.svg" alt="" className="h-4 w-4 shrink-0 object-contain brightness-0 invert" />
-              Host a time in a 24/7 room
+              {hostingMode ? "Back to group session" : "Host a time in a 24/7 room"}
             </button>
           </div>
         )}
 
-        {loading || !user ? (
+        {hostingMode && (user || previewHosting) ? (
+          <CreateRoomHosting preview={previewHosting} onSaved={() => {
+            onSessionCreated();
+            onClose();
+            navigate("/sessions#schedule");
+          }} />
+        ) : loading || !user ? (
           <div className="flex flex-1 items-center justify-center p-8 font-inter text-sm text-[#667085]">
             {loading ? "Checking your account..." : "You must be logged in to create a session."}
           </div>
@@ -3728,7 +3739,7 @@ export function CreateSessionModal({
         )}
 
         {/* Footer */}
-        {!loading && user && (
+        {!hostingMode && !loading && user && (
           <div className="flex h-[72px] shrink-0 items-center justify-between gap-4 border-t border-[#E6E8EC] bg-white px-6 sm:px-8">
             <button type="button" onClick={onClose} className="h-11 rounded-full border border-[#D8DCE3] bg-white px-5 font-inter text-[13px] font-semibold text-[#344054] hover:bg-[#F7F7F7]">Cancel</button>
             <div className="ml-auto hidden min-w-0 truncate font-inter text-[13px] text-[#667085] md:block">
