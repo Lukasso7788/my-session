@@ -336,3 +336,8 @@ Desktop0.4.30 built from b5804db;120 tests passed, installer544473386 bytes SHA2
 
 ## 2026-12-12 — FocusShield0.4.31 download
 Updated FocusShieldPage installer URL/version/instructions from0.4.30 to0.4.31. Desktop source37c0034 moves Stop AI Assistant beside active task in the top form, pale red and original SVG Repo Solar stop icon. Preserved all newer main commits through5919f45 by fast-forward before editing. Build/remote verification before public promotion; no billing or room logic changed for this download update.
+
+## 2026-12-12 — FocusShield0.4.32
+User requested stronger red Stop. Download version/URL/instructions updated0.4.31->0.4.32. Desktop57ff5e6 solid red #df4056/white text+icon and12px corners, Electron UI smoke PASS. Prior0.4.31 release and production dpl_D5zgPs8MDZZ1pnZBXbmC8nnmK5k7 now verified READY/published. Latest main preserved66792c2. No website billing logic changed.
+
+Follow-up: user selected brighter red #f04444. Skip obsolete0.4.32 draft; actual download target0.4.33, desktop sourcef084d62. Earlier local0.4.32 website commit was never pushed/deployed.
