@@ -2827,14 +2827,6 @@ export function ChatPanel({
             const behavior: ScrollBehavior = forceInitialScroll ? "auto" : "smooth";
             scrollToBottom(behavior);
 
-            let secondFrame = 0;
-            const firstFrame = chatWindow.requestAnimationFrame(() => {
-                scrollToBottom(behavior);
-                secondFrame = chatWindow.requestAnimationFrame(() => {
-                    scrollToBottom(behavior);
-                });
-            });
-
             if (forceInitialScroll && !loading) {
                 initialBottomScrollPendingRef.current = false;
             }
@@ -2842,10 +2834,6 @@ export function ChatPanel({
             setUnseenNew(0);
             onBecameVisible?.();
 
-            return () => {
-                chatWindow.cancelAnimationFrame(firstFrame);
-                if (secondFrame) chatWindow.cancelAnimationFrame(secondFrame);
-            };
         }
     }, [
         activeViewKey,
@@ -3569,6 +3557,50 @@ export function ChatPanel({
             )
             : null;
 
+    // Keep message elements and their callback refs stable while editing the draft.
+    const messageRows = useMemo(() => visibleMessages.map((m) => {
+        const mine = m.user_id === userId;
+        const canEdit = mine && !m.id.startsWith("optimistic-");
+        // Moderators remove others' public messages; direct messages stay private.
+        const canModerate = canModerateMessages && !mine && m.scope !== "direct" && !m.id.startsWith("optimistic-");
+        return (
+            <div
+                key={m.id}
+                ref={(el) => {
+                    if (el) messageElementRefs.current[m.id] = el;
+                    else delete messageElementRefs.current[m.id];
+                }}
+                data-message-id={m.id}
+            >
+                <MessageCard
+                    msg={m}
+                    mine={mine}
+                    onReply={onReplyMessage}
+                    reactionsCounts={reactions[m.id]}
+                    myReactions={myReactions[m.id]}
+                    onToggleReaction={onToggleMessageReaction}
+                    onOpenReactionDetails={onOpenMessageReactionDetails}
+                    onHoverReaction={onHoverMessageReaction}
+                    isLight={isLight}
+                    canEdit={canEdit}
+                    canModerate={canModerate}
+                    onUpdateMessage={onUpdateChatMessage}
+                    onDeleteMessage={onDeleteChatMessage}
+                    onJumpToMessage={jumpToMessage}
+                    highlighted={highlightedMessageId === m.id}
+                    readers={mine ? readersByMessage[m.id] || EMPTY_READERS : EMPTY_READERS}
+                    renderDocument={chatDocument}
+                    renderWindow={chatWindow}
+                />
+            </div>
+        );
+    }), [
+        visibleMessages, userId, canModerateMessages, onReplyMessage, reactions,
+        myReactions, onToggleMessageReaction, onOpenMessageReactionDetails,
+        onHoverMessageReaction, isLight, onUpdateChatMessage, onDeleteChatMessage,
+        jumpToMessage, highlightedMessageId, readersByMessage, chatDocument, chatWindow,
+    ]);
+
     return (
         <div className="h-full flex flex-col bg-transparent min-h-0 relative">
             {reactionDetails.open && (
@@ -3806,6 +3838,7 @@ export function ChatPanel({
                 className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain px-3 py-3 space-y-2 custom-scrollbar relative"
                 onScroll={() => {
                     const at = isAtBottom();
+                    if (at === atBottomRef.current) return;
                     atBottomRef.current = at;
                     if (at) {
                         if (unseenNew > 0) setUnseenNew(0);
@@ -3856,43 +3889,7 @@ export function ChatPanel({
                 {messages.length >= CHAT_WINDOW_LIMIT && (
                     <p className="text-center text-[11px] text-black/40">Showing the latest {CHAT_WINDOW_LIMIT} loaded messages</p>
                 )}
-                {visibleMessages.map((m) => {
-                    const mine = m.user_id === userId;
-                    const canEdit = mine && !m.id.startsWith("optimistic-");
-                    // Moderators remove others' public messages; direct messages stay private.
-                    const canModerate = canModerateMessages && !mine && m.scope !== "direct" && !m.id.startsWith("optimistic-");
-                    return (
-                        <div
-                            key={m.id}
-                            ref={(el) => {
-                                if (el) messageElementRefs.current[m.id] = el;
-                                else delete messageElementRefs.current[m.id];
-                            }}
-                            data-message-id={m.id}
-                        >
-                            <MessageCard
-                                msg={m}
-                                mine={mine}
-                                onReply={onReplyMessage}
-                                reactionsCounts={reactions[m.id]}
-                                myReactions={myReactions[m.id]}
-                                onToggleReaction={onToggleMessageReaction}
-                                onOpenReactionDetails={onOpenMessageReactionDetails}
-                                onHoverReaction={onHoverMessageReaction}
-                                isLight={isLight}
-                                canEdit={canEdit}
-                                canModerate={canModerate}
-                                onUpdateMessage={onUpdateChatMessage}
-                                onDeleteMessage={onDeleteChatMessage}
-                                onJumpToMessage={jumpToMessage}
-                                highlighted={highlightedMessageId === m.id}
-                                readers={mine ? readersByMessage[m.id] || EMPTY_READERS : EMPTY_READERS}
-                                renderDocument={chatDocument}
-                                renderWindow={chatWindow}
-                            />
-                        </div>
-                    );
-                })}
+                {messageRows}
 
                 <div ref={bottomRef} />
             </div>
