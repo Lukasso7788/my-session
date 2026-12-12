@@ -377,3 +377,147 @@ body {
     box-shadow: 0 0 0 3px rgba(82, 134, 246, 0.3);
   }
 }
+
+/* Homepage directory badges. One config array drives the markup; this only
+   paints the ticker. Height stays at 40px, including the top border. */
+.ms-dir-badges {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  height: 40px;
+  border-top: 1px solid #eaeaea;
+  background: #fff;
+  color: #2f2f2f;
+  font-family: "Inter", sans-serif;
+}
+
+.ms-dir-badges__bar {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 100%;
+  gap: 12px;
+  padding: 0 12px;
+}
+
+.ms-dir-badges__label {
+  flex: 0 0 auto;
+  margin: 0;
+  color: #747474;
+  font-family: "Inter", sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ms-dir-badges__viewport {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.ms-dir-badges__track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  animation: ms-dir-badges-scroll var(--ms-dir-duration, 48s) linear infinite;
+  will-change: transform;
+}
+
+.ms-dir-badges:hover .ms-dir-badges__track,
+.ms-dir-badges:focus-within .ms-dir-badges__track {
+  animation-play-state: paused;
+}
+
+.ms-dir-badges--static .ms-dir-badges__bar {
+  justify-content: center;
+}
+
+.ms-dir-badges--static .ms-dir-badges__viewport {
+  flex: 0 1 auto;
+}
+
+.ms-dir-badges--static .ms-dir-badges__track {
+  animation: none;
+  transform: none;
+  will-change: auto;
+}
+
+.ms-dir-badges--static .ms-dir-badges__row {
+  padding-right: 0;
+}
+
+.ms-dir-badges__row {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  height: 40px;
+  gap: 28px;
+  padding-right: 28px;
+}
+
+.ms-dir-badges__link {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  height: 36px;
+  line-height: 0;
+}
+
+.ms-dir-badges__link:focus-visible {
+  outline: 2px solid #2f2f2f;
+  outline-offset: 1px;
+  border-radius: 4px;
+}
+
+.ms-dir-badges__link img {
+  display: block;
+  height: 36px;
+  width: auto;
+  max-height: 36px;
+}
+
+@keyframes ms-dir-badges-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@media (min-width: 768px) {
+  .ms-dir-badges__bar {
+    gap: 16px;
+    padding: 0 24px;
+  }
+
+  .ms-dir-badges__label {
+    font-size: 11px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .ms-dir-badges__bar {
+    padding: 0 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ms-dir-badges__track {
+    animation: none;
+    transform: none;
+  }
+
+  .ms-dir-badges__viewport {
+    overflow-x: auto;
+  }
+
+  .ms-dir-badges__row[aria-hidden="true"],
+  .ms-dir-badges__copy {
+    display: none;
+  }
+}
