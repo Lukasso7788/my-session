@@ -5255,13 +5255,14 @@ export default function SessionCard({
 
         const status = safeLower(session?.status);
         const shouldLoadLiveAvatars =
+            (isGroupSession && showLivePresence) ||
             liveNowCount > 0 ||
             status === "active" ||
             status === "live" ||
             status === "started" ||
             status === "in_progress";
 
-        if (!shouldLoadLiveAvatars) {
+        if ((isGroupSession && !showLivePresence) || !shouldLoadLiveAvatars) {
             setLiveUsers([]);
             return;
         }
@@ -5309,6 +5310,8 @@ export default function SessionCard({
         session?.id,
         session?.status,
         isInfinite,
+        isGroupSession,
+        showLivePresence,
         liveNowCount,
         liveCountFromSession,
     ]);
@@ -5899,7 +5902,7 @@ export default function SessionCard({
                 ) : (
                     <>
                         {liveStackUsers.length > 0 && (
-                            <div className="hidden md:flex items-center">
+                            <div className="flex items-center">
                                 {liveStackUsers.map((u, idx) => (
                                     <div
                                         key={u.id}
