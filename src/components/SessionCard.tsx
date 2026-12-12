@@ -4999,10 +4999,14 @@ export default function SessionCard({
     const scheduledInfinite = isInfinite && inSchedule;
     const hostedStartsAt = scheduledInfinite ? hostedTime?.startsAt : undefined;
     const hostedEndsAt = scheduledInfinite ? hostedTime?.endsAt : undefined;
+    const groupDurationMinutes = Number(session?.duration_minutes);
+    const scheduledGroupEndsAt = inSchedule && isGroupSession && groupDurationMinutes > 0
+        ? sessionStartsAt + groupDurationMinutes * 60_000
+        : undefined;
     const [presenceTime, setPresenceTime] = useState(Date.now);
 
     useEffect(() => {
-        const boundaries = [presenceOpensAt, sessionStartsAt, hostedStartsAt, hostedEndsAt]
+        const boundaries = [presenceOpensAt, sessionStartsAt, hostedStartsAt, hostedEndsAt, scheduledGroupEndsAt]
             .filter((value): value is number => typeof value === "number" && Number.isFinite(value))
             .sort((a, b) => a - b);
         if (!boundaries.length) return;
@@ -5022,11 +5026,12 @@ export default function SessionCard({
             window.removeEventListener("focus", refresh);
             document.removeEventListener("visibilitychange", refresh);
         };
-    }, [presenceOpensAt, sessionStartsAt, hostedStartsAt, hostedEndsAt]);
+    }, [presenceOpensAt, sessionStartsAt, hostedStartsAt, hostedEndsAt, scheduledGroupEndsAt]);
 
     const showLivePresence = scheduledInfinite
         ? hostedStartsAt !== undefined && hostedEndsAt !== undefined && presenceTime >= hostedStartsAt && presenceTime < hostedEndsAt
-        : !isGroupSession || (Number.isFinite(sessionStartsAt) && presenceTime >= sessionStartsAt);
+        : !isGroupSession || (Number.isFinite(sessionStartsAt) && presenceTime >= sessionStartsAt &&
+            (scheduledGroupEndsAt === undefined || presenceTime < scheduledGroupEndsAt));
     useEffect(() => {
         if (!isBookersModalOpen) return;
         const onKeyDown = (event: KeyboardEvent) => {
