@@ -7299,8 +7299,7 @@ export default function SessionCard({
             <PaywallModal
                 open={paywallOpen}
                 onClose={() => setPaywallOpen(false)}
-                title="Upgrade to join sessions"
-                description="Your free access has ended. Subscribe or apply to host."
+                state={entitlementState}
             />
         </>
     );

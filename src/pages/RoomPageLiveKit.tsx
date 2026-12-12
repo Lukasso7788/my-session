@@ -21696,17 +21696,16 @@ export function RoomPageLiveKit({
             </h1>
 
             <p className="mt-3 text-[15px] leading-7 text-black/65">
-              You’ve used your 15 free sessions. Upgrade to Pro to keep joining
-              sessions without limits.
+              Your free access has ended. Subscribe or apply to host for free.
             </p>
 
             <div className="mt-6">
               <button
                 type="button"
-                onClick={() => navigate("/pricing")}
+                onClick={() => setPaywallModalOpen(true)}
                 className="inline-flex rounded-2xl bg-black px-5 py-3 text-sm font-medium text-white transition hover:opacity-90"
               >
-                Upgrade plan
+                See access options
               </button>
             </div>
           </div>
@@ -21715,8 +21714,7 @@ export function RoomPageLiveKit({
         <PaywallModal
           open={paywallModalOpen}
           onClose={() => setPaywallModalOpen(false)}
-          title="Upgrade to join this session"
-          description="Your free access has ended. Subscribe or apply to host."
+          state={entitlementState}
         />
       </>
     );

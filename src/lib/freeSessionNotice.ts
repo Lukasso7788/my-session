@@ -2,9 +2,9 @@ import { hasUnlimitedAccess, PRICING, type UserEntitlement } from "./billing";
 import type { HostingAccessState } from "./hostingAccessPolicy";
 
 export function getTrialWarning(state: HostingAccessState | null | undefined, now = Date.now()) {
-  if (!state || state.status === "approved") return null;
+  if (!state?.trialExtended || state.status === "approved") return null;
   const remaining = Date.parse(state.trialEndsAt) - now;
-  return remaining > 0 && remaining <= 3 * 86_400_000 ? Math.ceil(remaining / 86_400_000) : null;
+  return remaining > 0 ? Math.ceil(remaining / 86_400_000) : null;
 }
 
 export type FreeSessionUsage = {

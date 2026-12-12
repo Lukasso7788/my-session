@@ -780,8 +780,7 @@ export default function Header() {
             <PaywallModal
                 open={paywallOpen}
                 onClose={() => setPaywallOpen(false)}
-                title="Upgrade to create sessions"
-                description="Your free access has ended. Subscribe or apply to host."
+                state={entitlementState}
             />
         </>
     );

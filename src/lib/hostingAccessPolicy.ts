@@ -2,6 +2,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 export type HostingAccessState = {
   trialEndsAt: string;
+  trialExtended?: boolean;
   status: "pending" | "approved" | "rejected" | "inactive" | null;
   pendingEndsAt: string | null;
 };
