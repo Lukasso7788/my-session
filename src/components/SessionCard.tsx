@@ -6240,7 +6240,7 @@ export default function SessionCard({
                                         {resolvedType}
                                     </div>
 
-                                    {!inSchedule && showLivePresence && peopleInline}
+                                    {showLivePresence && peopleInline}
                                     {inSchedule && timeColumn && (
                                         <span className="whitespace-nowrap text-[11px] tabular-nums min-[1024px]:hidden">
                                             {timeColumn.start}{timeColumn.end && ` \u2013 ${timeColumn.end}`}
@@ -6306,7 +6306,7 @@ export default function SessionCard({
                     </div>
 
                     <div className={`grid w-full ${showSecondaryBooking && !inSchedule ? "grid-cols-[auto_minmax(0,1fr)_48px]" : "grid-cols-[minmax(0,1fr)_48px]"} items-center gap-3 min-[1024px]:flex min-[1024px]:w-auto min-[1024px]:shrink-0 min-[1024px]:justify-end ${inSchedule ? "min-[540px]:max-[1023px]:col-start-2 min-[540px]:max-[1023px]:row-start-1 min-[540px]:max-[1023px]:w-auto min-[540px]:max-[1023px]:[&>button]:whitespace-nowrap" : ""}`}>
-                        {!inSchedule && showLivePresence && <button
+                        {showLivePresence && <button
                             type="button"
                             onClick={() => {
                                 if (!isGuest) setIsLiveUsersModalOpen(true);
