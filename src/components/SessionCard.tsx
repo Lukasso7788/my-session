@@ -4994,7 +4994,8 @@ export default function SessionCard({
 
     const isInfinite = sessionIsInfinite;
     const isGroupSession = resolveSessionType(session) === "group";
-    const presenceOpensAt = isGroupSession ? Date.parse(String(session?.start_time || "")) - 10 * 60_000 : Number.NaN;
+    const sessionStartsAt = isGroupSession ? Date.parse(String(session?.start_time || "")) : Number.NaN;
+    const presenceOpensAt = sessionStartsAt - 10 * 60_000;
     const [presenceTime, setPresenceTime] = useState(Date.now);
 
     useEffect(() => {
@@ -5004,8 +5005,8 @@ export default function SessionCard({
             if (timer) clearTimeout(timer);
             const now = Date.now();
             setPresenceTime(now);
-            const remaining = presenceOpensAt - now;
-            if (remaining > 0) timer = setTimeout(refresh, Math.min(remaining, 2_147_483_647));
+            const nextBoundary = [presenceOpensAt, sessionStartsAt].find((boundary) => boundary > now);
+            if (nextBoundary !== undefined) timer = setTimeout(refresh, Math.min(nextBoundary - now, 2_147_483_647));
         };
         refresh();
         window.addEventListener("focus", refresh);
@@ -5015,9 +5016,9 @@ export default function SessionCard({
             window.removeEventListener("focus", refresh);
             document.removeEventListener("visibilitychange", refresh);
         };
-    }, [presenceOpensAt]);
+    }, [presenceOpensAt, sessionStartsAt]);
 
-    const showLivePresence = !isGroupSession || (Number.isFinite(presenceOpensAt) && presenceTime >= presenceOpensAt);
+    const showLivePresence = !isGroupSession || (Number.isFinite(sessionStartsAt) && presenceTime >= sessionStartsAt);
     useEffect(() => {
         if (!isBookersModalOpen) return;
         const onKeyDown = (event: KeyboardEvent) => {
