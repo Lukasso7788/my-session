@@ -4996,16 +4996,22 @@ export default function SessionCard({
     const isGroupSession = resolveSessionType(session) === "group";
     const sessionStartsAt = isGroupSession ? Date.parse(String(session?.start_time || "")) : Number.NaN;
     const presenceOpensAt = sessionStartsAt - 10 * 60_000;
+    const scheduledInfinite = isInfinite && inSchedule;
+    const hostedStartsAt = scheduledInfinite ? hostedTime?.startsAt : undefined;
+    const hostedEndsAt = scheduledInfinite ? hostedTime?.endsAt : undefined;
     const [presenceTime, setPresenceTime] = useState(Date.now);
 
     useEffect(() => {
-        if (!Number.isFinite(presenceOpensAt)) return;
+        const boundaries = [presenceOpensAt, sessionStartsAt, hostedStartsAt, hostedEndsAt]
+            .filter((value): value is number => typeof value === "number" && Number.isFinite(value))
+            .sort((a, b) => a - b);
+        if (!boundaries.length) return;
         let timer: ReturnType<typeof setTimeout> | undefined;
         const refresh = () => {
             if (timer) clearTimeout(timer);
             const now = Date.now();
             setPresenceTime(now);
-            const nextBoundary = [presenceOpensAt, sessionStartsAt].find((boundary) => boundary > now);
+            const nextBoundary = boundaries.find((boundary) => boundary > now);
             if (nextBoundary !== undefined) timer = setTimeout(refresh, Math.min(nextBoundary - now, 2_147_483_647));
         };
         refresh();
@@ -5016,9 +5022,11 @@ export default function SessionCard({
             window.removeEventListener("focus", refresh);
             document.removeEventListener("visibilitychange", refresh);
         };
-    }, [presenceOpensAt, sessionStartsAt]);
+    }, [presenceOpensAt, sessionStartsAt, hostedStartsAt, hostedEndsAt]);
 
-    const showLivePresence = !isGroupSession || (Number.isFinite(sessionStartsAt) && presenceTime >= sessionStartsAt);
+    const showLivePresence = scheduledInfinite
+        ? hostedStartsAt !== undefined && hostedEndsAt !== undefined && presenceTime >= hostedStartsAt && presenceTime < hostedEndsAt
+        : !isGroupSession || (Number.isFinite(sessionStartsAt) && presenceTime >= sessionStartsAt);
     useEffect(() => {
         if (!isBookersModalOpen) return;
         const onKeyDown = (event: KeyboardEvent) => {
@@ -5256,14 +5264,14 @@ export default function SessionCard({
 
         const status = safeLower(session?.status);
         const shouldLoadLiveAvatars =
-            (isGroupSession && showLivePresence) ||
+            ((isGroupSession || scheduledInfinite) && showLivePresence) ||
             liveNowCount > 0 ||
             status === "active" ||
             status === "live" ||
             status === "started" ||
             status === "in_progress";
 
-        if ((isGroupSession && !showLivePresence) || !shouldLoadLiveAvatars) {
+        if (((isGroupSession || scheduledInfinite) && !showLivePresence) || !shouldLoadLiveAvatars) {
             setLiveUsers([]);
             return;
         }
@@ -5312,6 +5320,7 @@ export default function SessionCard({
         session?.status,
         isInfinite,
         isGroupSession,
+        scheduledInfinite,
         showLivePresence,
         liveNowCount,
         liveCountFromSession,
