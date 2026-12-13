@@ -8,7 +8,7 @@ function registerFocusShieldBridge(ipcMain, web) {
             return { ok: false, error: "sign_in_required" };
         }
         const action = input?.action;
-        if (!["status", "start", "stop", "block", "save-list", "open"].includes(action)) {
+        if (!["status", "start", "stop", "block", "save-list", "running-apps", "installed-apps", "open"].includes(action)) {
             return { ok: false, error: "invalid_action" };
         }
         const body = { action, task: String(input?.task || "").slice(0, 240), listId: String(input?.listId || "").slice(0, 128),
@@ -34,7 +34,7 @@ function registerFocusShieldBridge(ipcMain, web) {
                 redirect: "error",
                 signal: AbortSignal.timeout(30000),
             });
-            if (response.status === 404) return { ok: false, error: "companion_unavailable" };
+            if (response.status === 404) return { ok: false, error: "companion_update_required" };
             return await response.json();
         } catch {
             return { ok: false, error: "companion_unavailable" };

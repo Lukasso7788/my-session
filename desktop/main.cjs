@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, dialog, ipcMain, session, shell, Tray, powerSaveBlocker } = require("electron");
+const { app, BrowserWindow, Menu, dialog, ipcMain, nativeTheme, session, shell, Tray, powerSaveBlocker } = require("electron");
 const path = require("node:path");
 
 const { registerFocusShieldBridge } = require("./focusshield-room.cjs");
@@ -40,6 +40,7 @@ async function openSessions(window) {
 }
 
 function createWindow() {
+  if (process.platform === "win32" && !nativeTheme.shouldUseHighContrastColors) nativeTheme.themeSource = "dark";
   const window = new BrowserWindow({
     width: 1280,
     height: 850,

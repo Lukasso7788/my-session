@@ -1,0 +1,353 @@
+{
+  "apps": [
+    {
+      "title": "Messaging",
+      "apps": [
+        "telegram.exe",
+        "whatsapp.exe",
+        "discord.exe"
+      ]
+    },
+    {
+      "title": "Games",
+      "apps": [
+        "steam.exe",
+        "epicgameslauncher.exe",
+        "battle.net.exe",
+        "riotclientservices.exe"
+      ]
+    },
+    {
+      "title": "Video players",
+      "apps": [
+        "vlc.exe",
+        "mpv.exe",
+        "potplayer.exe",
+        "potplayermini64.exe"
+      ]
+    },
+    {
+      "title": "Social apps",
+      "apps": [
+        "tiktok.exe",
+        "instagram.exe"
+      ]
+    }
+  ],
+  "sites": [
+    {
+      "label": "Amazon",
+      "domains": [
+        "amazon.com"
+      ]
+    },
+    {
+      "label": "Apple News",
+      "domains": [
+        "news.apple.com"
+      ]
+    },
+    {
+      "label": "Discord",
+      "domains": [
+        "discord.com"
+      ]
+    },
+    {
+      "label": "eBay",
+      "domains": [
+        "ebay.com"
+      ]
+    },
+    {
+      "label": "Facebook",
+      "domains": [
+        "facebook.com"
+      ]
+    },
+    {
+      "label": "Gmail",
+      "domains": [
+        "mail.google.com",
+        "gmail.com"
+      ]
+    },
+    {
+      "label": "Instagram",
+      "domains": [
+        "instagram.com"
+      ]
+    },
+    {
+      "label": "LinkedIn",
+      "domains": [
+        "linkedin.com"
+      ]
+    },
+    {
+      "label": "Netflix",
+      "domains": [
+        "netflix.com"
+      ]
+    },
+    {
+      "label": "NY Times",
+      "domains": [
+        "nytimes.com"
+      ]
+    },
+    {
+      "label": "Pinterest",
+      "domains": [
+        "pinterest.com"
+      ]
+    },
+    {
+      "label": "Reddit",
+      "domains": [
+        "reddit.com"
+      ]
+    },
+    {
+      "label": "Slack",
+      "domains": [
+        "slack.com"
+      ]
+    },
+    {
+      "label": "Snapchat",
+      "domains": [
+        "snapchat.com"
+      ]
+    },
+    {
+      "label": "Spotify",
+      "domains": [
+        "spotify.com"
+      ]
+    },
+    {
+      "label": "Telegram",
+      "domains": [
+        "web.telegram.org",
+        "t.me"
+      ]
+    },
+    {
+      "label": "TikTok",
+      "domains": [
+        "tiktok.com"
+      ]
+    },
+    {
+      "label": "Tumblr",
+      "domains": [
+        "tumblr.com"
+      ]
+    },
+    {
+      "label": "X / Twitter",
+      "domains": [
+        "x.com",
+        "twitter.com"
+      ]
+    },
+    {
+      "label": "WhatsApp",
+      "domains": [
+        "web.whatsapp.com"
+      ]
+    },
+    {
+      "label": "YouTube",
+      "domains": [
+        "youtube.com",
+        "youtu.be"
+      ]
+    },
+    {
+      "label": "Social",
+      "domains": [
+        "facebook.com",
+        "instagram.com",
+        "x.com",
+        "twitter.com",
+        "reddit.com",
+        "tiktok.com",
+        "snapchat.com",
+        "tumblr.com",
+        "pinterest.com"
+      ]
+    },
+    {
+      "label": "Meta",
+      "domains": [
+        "facebook.com",
+        "instagram.com",
+        "threads.net",
+        "messenger.com"
+      ]
+    },
+    {
+      "label": "Messaging",
+      "domains": [
+        "discord.com",
+        "slack.com",
+        "web.telegram.org",
+        "t.me",
+        "web.whatsapp.com",
+        "messenger.com"
+      ]
+    },
+    {
+      "label": "AI chat",
+      "domains": [
+        "chatgpt.com",
+        "chat.openai.com",
+        "gemini.google.com",
+        "claude.ai",
+        "perplexity.ai",
+        "copilot.microsoft.com",
+        "grok.com",
+        "chat.deepseek.com",
+        "character.ai",
+        "poe.com"
+      ]
+    },
+    {
+      "label": "Search Engines",
+      "domains": [
+        "google.com",
+        "bing.com",
+        "duckduckgo.com",
+        "yahoo.com"
+      ]
+    },
+    {
+      "label": "News",
+      "domains": [
+        "cnn.com",
+        "bbc.com",
+        "nytimes.com",
+        "theguardian.com",
+        "washingtonpost.com",
+        "reuters.com",
+        "apnews.com",
+        "news.ycombinator.com",
+        "news.apple.com"
+      ]
+    },
+    {
+      "label": "Politics",
+      "domains": [
+        "politico.com",
+        "thehill.com",
+        "foxnews.com",
+        "msnbc.com"
+      ]
+    },
+    {
+      "label": "Shopping",
+      "domains": [
+        "amazon.com",
+        "ebay.com",
+        "aliexpress.com",
+        "etsy.com",
+        "walmart.com",
+        "target.com"
+      ]
+    },
+    {
+      "label": "TV / Video",
+      "domains": [
+        "youtube.com",
+        "youtu.be",
+        "netflix.com",
+        "twitch.tv",
+        "hulu.com",
+        "disneyplus.com",
+        "primevideo.com"
+      ]
+    },
+    {
+      "label": "Sports",
+      "domains": [
+        "espn.com",
+        "nba.com",
+        "nfl.com",
+        "mlb.com",
+        "nhl.com",
+        "skysports.com"
+      ]
+    },
+    {
+      "label": "Blogs",
+      "domains": [
+        "medium.com",
+        "substack.com",
+        "tumblr.com",
+        "blogger.com"
+      ]
+    },
+    {
+      "label": "Food Delivery",
+      "domains": [
+        "ubereats.com",
+        "doordash.com",
+        "grubhub.com",
+        "deliveroo.com"
+      ]
+    },
+    {
+      "label": "Games",
+      "domains": [
+        "steampowered.com",
+        "epicgames.com",
+        "roblox.com",
+        "minecraft.net",
+        "twitch.tv"
+      ]
+    },
+    {
+      "label": "Time Wasters",
+      "domains": [
+        "youtube.com",
+        "reddit.com",
+        "x.com",
+        "twitter.com",
+        "tiktok.com",
+        "instagram.com",
+        "facebook.com",
+        "9gag.com",
+        "buzzfeed.com"
+      ]
+    },
+    {
+      "label": "Dating",
+      "domains": [
+        "tinder.com",
+        "bumble.com",
+        "hinge.co",
+        "match.com"
+      ]
+    },
+    {
+      "label": "Gambling",
+      "domains": [
+        "stake.com",
+        "bet365.com",
+        "draftkings.com",
+        "fanduel.com"
+      ]
+    },
+    {
+      "label": "Adult",
+      "domains": [
+        "pornhub.com",
+        "xvideos.com",
+        "xnxx.com",
+        "redtube.com"
+      ]
+    }
+  ]
+}

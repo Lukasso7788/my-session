@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { ChevronDown } from "lucide-react";
+import catalog from "../lib/focusShieldCatalog.json";
 import { Link } from "react-router-dom";
 
 import { supabase } from "../lib/supabase";
 
 type BlockList = { id: string; name: string; domains: string[]; urls: string[]; apps: string[] };
 
-type RoomAction = { action: "status" | "start" | "stop" | "block" | "save-list" | "open"; task?: string; listId?: string; items?: string[]; minutes?: number; custom?: string[]; name?: string; locked?: boolean; schedule?: { days: number[]; start: string; end: string; timeZone: string } };
+type RoomAction = { action: "status" | "start" | "stop" | "block" | "save-list" | "running-apps" | "installed-apps" | "open"; task?: string; listId?: string; items?: string[]; minutes?: number; custom?: string[]; name?: string; locked?: boolean; schedule?: { days: number[]; start: string; end: string; timeZone: string } };
 type RoomResult = {
     ok: boolean;
     error?: string;
@@ -14,6 +15,7 @@ type RoomResult = {
     assistantAllowed?: boolean;
     assistantRunning?: boolean;
     lists?: BlockList[];
+    apps?: string[];
     minutes?: number;
 };
 type RoomBridge = { command: (input: RoomAction, token: string) => Promise<RoomResult> };
@@ -41,6 +43,8 @@ export default function RoomFocusShield({ tasks, theme = "light" }: {
     const [status, setStatus] = useState<RoomResult | null>(null);
     const [selected, setSelected] = useState("");
     const [name, setName] = useState("");
+    const [discoveredApps, setDiscoveredApps] = useState<string[] | null>(null);
+    const [siteSearch, setSiteSearch] = useState("");
     const [apps, setApps] = useState("");
     const [sites, setSites] = useState("");
     const [repeatDays, setRepeatDays] = useState<number[]>([]);
@@ -71,6 +75,7 @@ export default function RoomFocusShield({ tasks, theme = "light" }: {
                 setMessage(errors[result.error || ""] || "FocusShield could not start. Check its settings and try again.");
                 return;
             }
+            if (input.action === "running-apps" || input.action === "installed-apps") setDiscoveredApps(result.apps ?? []);
             if (input.action === "status") setStatus(result);
             if (input.action === "start" || input.action === "stop") {
                 setStatus((previous) => ({ ...previous, ok: true, assistantRunning: input.action === "start" }));
@@ -107,6 +112,17 @@ export default function RoomFocusShield({ tasks, theme = "light" }: {
         ...sites.split(/\n/).map(item => item.trim()).filter(Boolean)
             .map(item => (/^https?:\/\//i.test(item) ? "url:" : "domain:") + item),
     ];
+    const selectedValues = new Set(custom);
+    function toggleTargets(kind: "app" | "domain", values: string[]) {
+        const set = kind === "app" ? setApps : setSites;
+        const separator = kind === "app" ? /[,\n]/ : /\n/;
+        set(current => {
+            const next = new Set(current.split(separator).map(value => value.trim()).filter(Boolean));
+            const remove = values.every(value => next.has(value));
+            values.forEach(value => remove ? next.delete(value) : next.add(value));
+            return [...next].join(kind === "app" ? ", " : "\n");
+        });
+    }
     const blockDraft = { listId: blockList?.id, items: checked, custom, name, minutes, locked };
     const hasTargets = checked.length > 0 || custom.length > 0;
     const canStart = allowed && Boolean(assistant || hasTargets);
@@ -144,6 +160,41 @@ export default function RoomFocusShield({ tasks, theme = "light" }: {
                                 return (
                                     <fieldset key={section} className="rounded-xl border border-current/15 p-2">
                                         <legend className="px-2 text-xs font-semibold">{section}</legend>
+                                        {index === 0 ? (
+                                            <div className="space-y-2 p-2">
+                                                <div className="flex flex-wrap gap-1.5">
+                                                    {catalog.apps.map(preset => (
+                                                        <button type="button" key={preset.title}
+                                                            aria-pressed={preset.apps.every(app => selectedValues.has("app:" + app))}
+                                                            className="rounded-full border border-current/20 px-2 py-1 text-xs aria-pressed:bg-[#305ABB] aria-pressed:text-white"
+                                                            onClick={() => toggleTargets("app", preset.apps)}>{preset.title}</button>
+                                                    ))}
+                                                </div>
+                                                <div className="flex flex-wrap gap-2 text-xs">
+                                                    <button type="button" disabled={busy} className="underline" onClick={() => void send({action:"running-apps"})}>Running apps</button>
+                                                    <button type="button" disabled={busy} className="underline" onClick={() => void send({action:"installed-apps"})}>Installed apps</button>
+                                                </div>
+                                                {discoveredApps && <div className="max-h-28 overflow-y-auto">
+                                                    {discoveredApps.length ? discoveredApps.map(app => <label key={app} className="flex items-center gap-2 py-1 text-xs">
+                                                        <input type="checkbox" checked={selectedValues.has("app:" + app)} onChange={() => toggleTargets("app", [app])} />{app}
+                                                    </label>) : <p className="text-xs">No apps found.</p>}
+                                                </div>}
+                                            </div>
+                                        ) : (
+                                            <div className="space-y-2 p-2">
+                                                <input type="search" aria-label="Search websites or categories" value={siteSearch}
+                                                    onChange={event => setSiteSearch(event.target.value)} placeholder="Search websites or categories"
+                                                    className="w-full rounded-lg border border-current/15 bg-transparent px-2 py-1.5 text-xs" />
+                                                <div className="flex max-h-28 flex-wrap gap-1.5 overflow-y-auto">
+                                                    {catalog.sites.filter(item => [item.label, ...item.domains].some(value => value.toLowerCase().includes(siteSearch.trim().toLowerCase()))).map(item => (
+                                                        <button type="button" key={item.label}
+                                                            aria-pressed={item.domains.every(domain => selectedValues.has("domain:" + domain))}
+                                                            className="rounded-full border border-current/20 px-2 py-1 text-xs aria-pressed:bg-[#305ABB] aria-pressed:text-white"
+                                                            onClick={() => toggleTargets("domain", item.domains)}>{item.label}</button>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        )}
                                         {entries.map(({ key, label, kind }) => (
                                             <label key={key} className="flex min-h-9 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm hover:bg-black/5 dark:hover:bg-white/10">
                                                 <input type="checkbox" checked={checked.includes(key)} className="accent-[#5286F6]"
@@ -155,7 +206,7 @@ export default function RoomFocusShield({ tasks, theme = "light" }: {
                                                 <span className="text-xs">{kind}</span>
                                             </label>
                                         ))}
-                                        {!entries.length && <p className="px-2 text-xs">{blockList ? "No entries in this list." : "Choose a saved list to see its entries."}</p>}
+                                        {!entries.length && <p className="px-2 text-xs">{blockList ? "No entries in this list." : "Saved list entries appear here."}</p>}
                                     </fieldset>
                                 );
                             })}
