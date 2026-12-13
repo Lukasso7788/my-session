@@ -1,6 +1,6 @@
 export default function RoomAIPanel({ onClose }: { onClose: () => void }) {
     return (
-        <section aria-label="AI Panel" className="flex h-full min-h-0 flex-col">
+        <section aria-label="AI Panel" className="flex h-full min-h-0 flex-col text-[#20242B] dark:text-[#F4F5F6]">
             <header className="flex items-center justify-between border-b border-current/10 px-4 py-3">
                 <h2 className="inline-flex items-center gap-2 text-sm font-semibold">
                     <span aria-hidden="true" className="text-base leading-none">&#10022;</span>
@@ -17,7 +17,7 @@ export default function RoomAIPanel({ onClose }: { onClose: () => void }) {
                         <span aria-hidden="true" className="h-7 w-7 bg-current [mask:url(/icons/room-ai-assistant.svg)_center/contain_no-repeat]" />
                     </div>
                     <h3 className="text-lg font-semibold">Coming soon</h3>
-                    <p className="mt-1.5 text-sm leading-relaxed opacity-70">A dedicated space for AI tools in the room.</p>
+                    <p className="mt-1.5 text-sm leading-relaxed text-[#4B515C] dark:text-[#D6DEEB]">A dedicated space for AI tools in the room.</p>
                 </div>
             </div>
         </section>
