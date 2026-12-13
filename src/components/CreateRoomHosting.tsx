@@ -4,7 +4,7 @@ import { HOST_GUIDE_PATH } from "../lib/hostGuideLinks";
 import { HOST_DEFAULT_DURATION_MINUTES, hostWindowFromDraft, toYmd } from "../lib/hostTimePicker";
 import HostTimePicker from "./HostTimePicker";
 
-type Room = { id: string; title: string; avatarUrl?: string };
+type Room = { id: string; title: string };
 
 export default function CreateRoomHosting({ preview, previewRooms, initialStartLocal, onSaved }: { preview: boolean; previewRooms?: Room[]; initialStartLocal?: string; onSaved: () => void }) {
   const [rooms, setRooms] = useState<Room[] | null>(preview ? previewRooms ?? null : null);
@@ -78,13 +78,13 @@ export default function CreateRoomHosting({ preview, previewRooms, initialStartL
                     <input type="radio" name="hosting-room" value={option.id} checked={room === option.id} onChange={() => setRoom(option.id)} className="peer sr-only" />
                     <span className="flex min-h-[72px] items-center gap-3 rounded-2xl border border-[#DBD8D8] bg-white px-3 py-2.5 hover:bg-[#F8F8F8] peer-checked:border-[#2F2F2F] peer-checked:bg-[#F5F5F5] peer-focus-visible:ring-2 peer-focus-visible:ring-[#5286F6]">
                       <span aria-hidden="true" className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[#E6E6E6] bg-white overflow-hidden text-xs font-bold">
-                        {option.avatarUrl ? <img src={option.avatarUrl} alt="" className="h-full w-full object-cover" /> : "MS"}
+                        <img src="/images/mysession-host-avatar.jpg" alt="" className="h-full w-full object-cover" />
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block text-sm font-semibold sm:text-base">{option.title}</span>
                         <span className="mt-1 block text-xs text-[#606060]">Always open</span>
                       </span>
-                      <span aria-hidden="true" className={"shrink-0 rounded-full border border-[#2F2F2F] px-3 py-1.5 text-xs font-semibold " + (room === option.id ? "bg-[#2F2F2F] text-white" : "bg-white group-hover:bg-[#F2F2F2]")}>
+                      <span aria-hidden="true" className={"shrink-0 rounded-full border border-[#2F2F2F] px-3 py-1.5 text-xs font-semibold transition-colors " + (room === option.id ? "bg-[#2F2F2F] text-white" : "bg-white group-hover:bg-[#2F2F2F] group-hover:text-white group-has-[:focus-visible]:bg-[#2F2F2F] group-has-[:focus-visible]:text-white")}>
                         {room === option.id ? "Selected" : "Select"}
                       </span>
                     </span>

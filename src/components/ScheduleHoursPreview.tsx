@@ -4,8 +4,8 @@ import "./scheduleHostingDialog.css";
 import SessionCard from "./SessionCard";
 
 const previewRooms = [
-  { id: "preview-deep-work", title: "50/10 Deep Work – 24/7", avatarUrl: "/images/landing/hero-card-avatar-alex.png" },
-  { id: "preview-pomodoro", title: "25/5 Pomodoro – 24/7", avatarUrl: "/images/landing/hero-card-avatar-sofia.png" },
+  { id: "preview-deep-work", title: "50/10 Deep Work – 24/7" },
+  { id: "preview-pomodoro", title: "25/5 Pomodoro – 24/7" },
 ];
 
 const sessions = [
