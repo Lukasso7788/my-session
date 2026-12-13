@@ -7144,7 +7144,7 @@ export default function SessionCard({
                                             onClick={handleCancelBooking}
                                             className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full border border-[#E5E7EB] text-[14px] font-semibold text-[#606060] transition hover:border-[#F65252] hover:bg-[#F65252]/5 hover:text-[#D83F3F]"
                                         >
-                                            <IconCancel />
+                                            <span aria-hidden="true" className="h-[18px] w-[18px] shrink-0 bg-current [mask:url(/icons/cross-cancel.svg)_center/contain_no-repeat]" />
                                             Cancel booking
                                         </button>
                                     )
