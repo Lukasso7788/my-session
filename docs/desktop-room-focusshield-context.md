@@ -24,3 +24,7 @@ RoomPageLiveKit adds the AI panel placeholder; LiveKitBottomBarLegacy exposes it
 
 ### Room blocking editor
 The room can combine checked saved-list entries with custom domains, URLs and executables, save a new list, and start an optionally locked session with a custom duration of 1–1440 minutes. MySession passes bounded inputs through Electron IPC. FocusShield companion main f3c6679 verifies the account and entitlement, then reuses its native policy sanitizer, saved-list sync and blocker. Recurring schedules, app discovery, category browsing and locked cancellation remain in the companion. The desktop-only Assistant links to the download and explains the AI package installation.
+The desktop-only AI Assistant button in My Tasks uses public/icons/room-ai-assistant.svg, traced from the supplied artwork with Vectorize. The alpha mask inherits the foreground color.
+RoomAIPanel is shared by RoomPageLiveKit and the local fixture. Open room-focusshield-preview.html?panel=ai to show the placeholder directly. It uses the new Vectorize mask and the existing Desktop side-panel slot.
+The My Tasks AI advice hint uses its original Lucide Sparkles icon.
+Both room panels show their icons in the header. Locked mode is an accessible switch, and the FocusShield panel no longer includes the Open all FocusShield settings CTA.

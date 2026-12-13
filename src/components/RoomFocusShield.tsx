@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Sparkles } from "lucide-react";
+
 import { supabase } from "../lib/supabase";
 
 type BlockList = { id: string; name: string; domains: string[]; urls: string[]; apps: string[] };
 
-type RoomAction = { action: "status" | "start" | "stop" | "block" | "save-list" | "open"; task?: string; listId?: string; items?: string[]; minutes?: number; custom?: string[]; name?: string; locked?: boolean };
+type RoomAction = { action: "status" | "start" | "stop" | "block" | "save-list" | "open"; task?: string; listId?: string; items?: string[]; minutes?: number; custom?: string[]; name?: string; locked?: boolean; schedule?: { days: number[]; start: string; end: string; timeZone: string } };
 type RoomResult = {
     ok: boolean;
     error?: string;
@@ -40,6 +40,9 @@ export default function RoomFocusShield({ tasks }: {
     const [name, setName] = useState("");
     const [apps, setApps] = useState("");
     const [sites, setSites] = useState("");
+    const [repeatDays, setRepeatDays] = useState<number[]>([]);
+    const [repeatStart, setRepeatStart] = useState("09:00");
+    const [repeatEnd, setRepeatEnd] = useState("18:00");
     const [locked, setLocked] = useState(false);
     const [minutes, setMinutes] = useState(25);
     const [checked, setChecked] = useState<string[]>([]);
@@ -164,7 +167,13 @@ export default function RoomFocusShield({ tasks }: {
                                     placeholder="Session or list name" maxLength={48} className="min-w-0 flex-1 rounded-lg border border-current/15 bg-transparent px-2 text-xs" />
                                 <button type="button" disabled={busy || !name.trim() || !hasTargets}
                                     className="rounded-lg border border-current/15 px-2 py-2 text-xs disabled:opacity-50"
-                                    onClick={() => void send({ ...blockDraft, action: "save-list" })}>Save new list</button>
+                                    onClick={() => void send({
+                                        ...blockDraft, action: "save-list",
+                                        schedule: repeatDays.length ? {
+                                            days: repeatDays, start: repeatStart, end: repeatEnd,
+                                            timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+                                        } : undefined,
+                                    })}>Save new list</button>
                             </div>
                             <fieldset className="flex flex-wrap gap-1.5">
                                 <legend className="mb-2 text-xs font-semibold">Duration</legend>
@@ -177,8 +186,27 @@ export default function RoomFocusShield({ tasks }: {
                                     value={minutes || ""} onChange={event => setMinutes(Number(event.target.value))}
                                     className="w-16 rounded-lg border border-current/15 bg-transparent px-1 py-1" /> min</label>
                             </fieldset>
-                            <label className="flex items-center gap-2 text-xs">
-                                <input type="checkbox" checked={locked} onChange={event => setLocked(event.target.checked)} /> Locked mode
+                            <details className="rounded-lg border border-current/15 px-3 py-2 text-xs">
+                                <summary className="cursor-pointer font-semibold">Repeat on a schedule</summary>
+                                <div className="mt-2 flex flex-wrap gap-1">
+                                    {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day, index) => (
+                                        <button type="button" key={day} aria-pressed={repeatDays.includes(index)}
+                                            className="rounded-md border border-current/15 px-1.5 py-1 aria-pressed:bg-[#5286F6] aria-pressed:text-white"
+                                            onClick={() => setRepeatDays(days => days.includes(index) ? days.filter(value => value !== index) : [...days, index])}>{day}</button>
+                                    ))}
+                                </div>
+                                <div className="mt-2 flex gap-2">
+                                    <input aria-label="Repeat start" type="time" value={repeatStart} onChange={event => setRepeatStart(event.target.value)} />
+                                    <input aria-label="Repeat end" type="time" value={repeatEnd} onChange={event => setRepeatEnd(event.target.value)} />
+                                </div>
+                                <p className="mt-1 opacity-70">Applies when you save a new list.</p>
+                            </details>
+                            <label className="flex cursor-pointer items-center justify-between rounded-lg border border-current/15 px-3 py-2 text-xs font-semibold">
+                                Locked mode
+                                <span className="relative inline-flex">
+                                    <input type="checkbox" role="switch" checked={locked} onChange={event => setLocked(event.target.checked)} className="peer sr-only" />
+                                    <span aria-hidden="true" className="h-5 w-9 rounded-full bg-gray-400 transition-colors peer-checked:bg-[#5286F6] peer-focus-visible:ring-2 peer-focus-visible:ring-[#5286F6] before:absolute before:left-0.5 before:top-0.5 before:h-4 before:w-4 before:rounded-full before:bg-white before:transition-transform peer-checked:before:translate-x-4" />
+                                </span>
                             </label>
                         </div>
                     )}
@@ -192,9 +220,6 @@ export default function RoomFocusShield({ tasks }: {
                             }}>
                             {active ? "Stop AI Assistant" : assistant ? "Start AI Assistant · 25 min" : "Start FocusShield"}
                         </button>
-                    )}
-                    {allowed && !assistant && (
-                        <button type="button" disabled={busy} className="text-xs font-semibold underline" onClick={() => void send({ action: "open" })}>Open all FocusShield settings</button>
                     )}
                     {busy && <p role="status" className="text-xs">Connecting to FocusShield…</p>}
                     {message && <p role="status" className="text-xs">{message}</p>}
@@ -211,7 +236,7 @@ export default function RoomFocusShield({ tasks }: {
                     setOpen(!open);
                     if (!open && !busy) void send({ action: "status" });
                 }}>
-                <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span aria-hidden="true" className="h-4 w-4 shrink-0 bg-current [mask:url(/icons/room-ai-assistant.svg)_center/contain_no-repeat]" />
                 <span>{title}</span>
             </button>
             {open && (

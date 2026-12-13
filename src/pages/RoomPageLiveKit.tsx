@@ -138,6 +138,7 @@ import {
   preserveStartedTimelineBlocks,
   withScheduleRoomPolicies,
 } from "../lib/roomTimelineModel";
+import RoomAIPanel from "../components/RoomAIPanel";
 import RoomFocusShield from "../components/RoomFocusShield";
 import { LiveKitBottomBar } from "./livekit/LiveKitBottomBar";
 import {
@@ -20530,17 +20531,14 @@ export function RoomPageLiveKit({
       data-panel-theme={sidePanelTheme}
       style={{ colorScheme: sidePanelTheme }}
     >
-      {rightPanelOpen && rightTab === "ai" && (
-        <div className="flex items-start justify-between gap-4 p-4">
-          <div><h2 className="font-semibold">AI Panel</h2><p className="mt-1 text-sm opacity-75">Coming soon</p></div>
-          <button type="button" className="h-8 w-8 rounded-lg bg-black/10 dark:bg-white/10"
-            aria-label="Close AI Panel" onClick={() => openRightTab(null)}>&times;</button>
-        </div>
-      )}
+      {rightPanelOpen && rightTab === "ai" && <RoomAIPanel onClose={() => openRightTab(null)} />}
       {rightPanelOpen && rightTab === "focusshield" && (
         <>
           <div className={`${roomPanelHeaderClass} flex items-center justify-between border-b ${sidePanelIsLight ? "border-[#D8D0D0] bg-[#F3F1F1]" : "border-[#343434] bg-[#232323]"}`}>
-            <span className="font-inter font-semibold">FocusShield</span>
+            <span className="inline-flex items-center gap-2 font-inter font-semibold">
+              <span aria-hidden="true" className="h-4 w-4 bg-current [mask:url(/icons/focusshield-control.png)_center/contain_no-repeat]" />
+              FocusShield
+            </span>
             <button type="button" aria-label="Close FocusShield panel"
               className="grid h-8 w-8 place-items-center rounded-[10px] bg-black/10 hover:bg-black/15 dark:bg-white/10 dark:hover:bg-white/20"
               onClick={() => openRightTab(null)}>&times;</button>
