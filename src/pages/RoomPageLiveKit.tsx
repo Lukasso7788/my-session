@@ -20529,6 +20529,7 @@ export function RoomPageLiveKit({
       className={`ms-room-side-panel rounded-2xl shadow-lg overflow-hidden min-h-0 h-full flex flex-col ${panelBg} ${sidePanelIsLight ? "" : "dark"}`}
       data-theme={sidePanelTheme}
       data-panel-theme={sidePanelTheme}
+      data-active-panel={rightTab ?? undefined}
       style={{ colorScheme: sidePanelTheme }}
     >
       {rightPanelOpen && rightTab === "ai" && <RoomAIPanel theme={sidePanelTheme} onClose={() => openRightTab(null)} />}

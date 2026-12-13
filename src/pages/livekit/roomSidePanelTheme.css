@@ -187,3 +187,19 @@
 .ms-pip-tasks-panel[data-panel-theme="dark"] [class~="text-white/35"] {
   color: #b5bcc6;
 }
+
+/* These room panels can be light while the surrounding room is dark. */
+.ms-room-side-panel[data-panel-theme="light"]:is([data-active-panel="ai"], [data-active-panel="focusshield"]) {
+  color: #20242b;
+  color-scheme: light;
+}
+
+.ms-room-side-panel[data-panel-theme="light"]:is([data-active-panel="ai"], [data-active-panel="focusshield"])
+  :is(h2, h3, p, label, legend, summary, select, option, input, textarea, [aria-label^="Close "]) {
+  color: #20242b !important;
+}
+
+.ms-room-side-panel[data-panel-theme="light"][data-active-panel="focusshield"] :is(input, textarea)::placeholder {
+  color: #525965;
+  opacity: 1;
+}
