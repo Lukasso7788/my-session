@@ -2696,16 +2696,28 @@ const visibleSessions = useMemo(() => {
   const promptDay = isAllDatesValue(dateFilter)
     ? toLocalYMDFromISO(new Date(now).toISOString())
     : dateFilter;
-  const gaps = user && promptDay ? findScheduleGaps(promptDay, scheduled, now) : [];
+  if (user && promptDay && !groups.has(promptDay) && findScheduleGaps(promptDay, scheduled, now).length) {
+    groups.set(promptDay, []);
+  }
+
   const timeLabel = (ms: number) => new Date(ms).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
-  const schedulePrompt = gaps.length > 0 && (
-    <ScheduleOpenTimes
-      ranges={gaps.map(({ start, end }) => timeLabel(start) + " – " + timeLabel(end))}
-      onCreate={() => { if (!showBanModal()) modal.openAt(gaps[0].local); }}
-      canHost={() => !showBanModal()}
-      onSaved={() => void fetchSessions()}
-    />
-  );
+  const scheduledGroups = Array.from(groups).sort(([a], [b]) => a.localeCompare(b)).map(([key, items]) => {
+    const gaps = user && key !== "__undated__" ? findScheduleGaps(key, scheduled, now) : [];
+    return {
+      key,
+      ...getDateGroupMeta(key),
+      cards: items.map(({ card }) => card),
+      openTimes: gaps.length > 0 ? (
+        <ScheduleOpenTimes
+          ranges={gaps.map(({ start, end }) => timeLabel(start) + " – " + timeLabel(end))}
+          initialStart={gaps[0].local}
+          onCreate={() => { if (!showBanModal()) modal.openAt(gaps[0].local); }}
+          canHost={() => !showBanModal()}
+          onSaved={() => void fetchSessions()}
+        />
+      ) : undefined,
+    };
+  });
 
   return (
     <div className="min-h-screen bg-white text-brandBlack font-inter">
@@ -2730,11 +2742,7 @@ const visibleSessions = useMemo(() => {
               </>
             )}
             alwaysOpenCards={alwaysOpen.map((room) => renderSessionCard(room))}
-            scheduledGroups={Array.from(groups, ([key, items]) => ({
-              key,
-              ...getDateGroupMeta(key),
-              cards: items.map(({ card }) => card),
-            }))}
+            scheduledGroups={scheduledGroups}
             dateFilter={isAllDatesValue(dateFilter) ? null : dateFilter}
             onDateChange={setDateFilter}
             liveCounts={switcherLiveCounts}
@@ -2743,9 +2751,14 @@ const visibleSessions = useMemo(() => {
             isLoading={isLoading && !schedulePreview}
             error={schedulePreview ? null : sessionsLoadError}
             onRetry={() => void fetchSessions()}
-            schedulePrompt={schedulePreview ? undefined : schedulePrompt}
-            schedulePreviewContent={schedulePreview ? <ScheduleOpenTimes /> : undefined}
-            emptyAction={user && gaps.length === 0 ? <button type="button" onClick={openCreate} className="text-sm underline underline-offset-4">Create the first session</button> : null}
+            schedulePreviewContent={schedulePreview ? (
+              <div className="space-y-8">
+                <ScheduleOpenTimes sampleDay={0} ranges={["12:00–15:00", "16:00–18:00"]} />
+                <ScheduleOpenTimes sampleDay={1} ranges={["08:00–10:00", "12:00–15:00", "16:00–22:00"]} />
+                <ScheduleOpenTimes sampleDay={2} ranges={[]} />
+              </div>
+            ) : undefined}
+            emptyAction={user ? <button type="button" onClick={openCreate} className="text-sm underline underline-offset-4">Create the first session</button> : null}
             toolbar={user?.id ? (
               // Where the floating Tasks pill starts until it is dragged elsewhere.
               <div className="flex justify-end">

@@ -6,10 +6,10 @@ import HostTimePicker from "./HostTimePicker";
 
 type Room = { id: string; title: string; avatarUrl?: string };
 
-export default function CreateRoomHosting({ preview, previewRooms, onSaved }: { preview: boolean; previewRooms?: Room[]; onSaved: () => void }) {
+export default function CreateRoomHosting({ preview, previewRooms, initialStartLocal, onSaved }: { preview: boolean; previewRooms?: Room[]; initialStartLocal?: string; onSaved: () => void }) {
   const [rooms, setRooms] = useState<Room[] | null>(preview ? previewRooms ?? null : null);
   const [room, setRoom] = useState("");
-  const [initialStart] = useState(() => new Date(Math.ceil((Date.now() + 60_000) / 900_000) * 900_000));
+  const [initialStart] = useState(() => initialStartLocal ? new Date(initialStartLocal) : new Date(Math.ceil((Date.now() + 60_000) / 900_000) * 900_000));
   const [day, setDay] = useState(() => toYmd(initialStart));
   const [start, setStart] = useState(() => `${String(initialStart.getHours()).padStart(2, "0")}:${String(initialStart.getMinutes()).padStart(2, "0")}`);
   const [duration, setDuration] = useState(HOST_DEFAULT_DURATION_MINUTES);

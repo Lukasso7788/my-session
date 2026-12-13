@@ -20,6 +20,7 @@ type Props = {
     label: string;
     pretty: string;
     cards: ReactNode[];
+    openTimes?: ReactNode;
   }[];
   dateFilter: string | null;
   liveCounts: Partial<Record<"group" | "infinite", number>>;
@@ -27,7 +28,6 @@ type Props = {
   blurLiveCounts?: boolean;
   onSectionChange: (section: "group" | "infinite") => void;
   toolbar?: ReactNode;
-  schedulePrompt?: ReactNode;
   schedulePreviewContent?: ReactNode;
   emptyAction: ReactNode;
   onDateChange: (value: string | null) => void;
@@ -58,7 +58,6 @@ export default function UnifiedSessionsLayout({
   blurLiveCounts = false,
   onSectionChange,
   toolbar,
-  schedulePrompt,
   schedulePreviewContent,
   emptyAction,
   onDateChange,
@@ -217,7 +216,8 @@ export default function UnifiedSessionsLayout({
                             {group.cards.length} {group.cards.length === 1 ? "session" : "sessions"}
                           </div>
                         </div>
-                        <SessionCardStack cards={group.cards} />
+                        {group.cards.length > 0 && <SessionCardStack cards={group.cards} />}
+                        {group.openTimes}
                       </section>
                     ))}
                   </div>
@@ -231,7 +231,6 @@ export default function UnifiedSessionsLayout({
                     </div>
                   </div>
                 ))}
-                {schedulePrompt}
               </section>
               )}
             </div>
