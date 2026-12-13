@@ -7142,8 +7142,9 @@ export default function SessionCard({
                                         <button
                                             type="button"
                                             onClick={handleCancelBooking}
-                                            className="h-12 flex-1 rounded-full border border-[#E5E7EB] text-[14px] font-semibold text-[#606060] transition hover:border-[#F65252] hover:bg-[#F65252]/5 hover:text-[#D83F3F]"
+                                            className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full border border-[#E5E7EB] text-[14px] font-semibold text-[#606060] transition hover:border-[#F65252] hover:bg-[#F65252]/5 hover:text-[#D83F3F]"
                                         >
+                                            <IconCancel />
                                             Cancel booking
                                         </button>
                                     )
@@ -7153,7 +7154,7 @@ export default function SessionCard({
                                         onClick={() => void handleBookSession()}
                                         className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full border border-[#2F2F2F] text-[14px] font-semibold text-[#2F2F2F] transition hover:border-[#65D46C] hover:bg-[#65D46C]/10 hover:text-[#2F8F35]"
                                     >
-                                        {isInfinite && <HostTimeIcon />}
+                                        {isInfinite ? <HostTimeIcon /> : <span aria-hidden="true" className="h-4 w-4 shrink-0 bg-current [mask:url(/icons/book-session.svg)_center/contain_no-repeat]" />}
                                         {isInfinite ? "Host a time" : "Book session"}
                                     </button>
                                 )}
