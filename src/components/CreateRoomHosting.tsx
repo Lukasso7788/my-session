@@ -4,10 +4,10 @@ import { HOST_GUIDE_PATH } from "../lib/hostGuideLinks";
 import { HOST_DEFAULT_DURATION_MINUTES, hostWindowFromDraft, toYmd } from "../lib/hostTimePicker";
 import HostTimePicker from "./HostTimePicker";
 
-type Room = { id: string; title: string };
+type Room = { id: string; title: string; avatarUrl?: string };
 
-export default function CreateRoomHosting({ preview, onSaved }: { preview: boolean; onSaved: () => void }) {
-  const [rooms, setRooms] = useState<Room[] | null>(null);
+export default function CreateRoomHosting({ preview, previewRooms, onSaved }: { preview: boolean; previewRooms?: Room[]; onSaved: () => void }) {
+  const [rooms, setRooms] = useState<Room[] | null>(preview ? previewRooms ?? null : null);
   const [room, setRoom] = useState("");
   const [initialStart] = useState(() => new Date(Math.ceil((Date.now() + 60_000) / 900_000) * 900_000));
   const [day, setDay] = useState(() => toYmd(initialStart));
@@ -19,6 +19,7 @@ export default function CreateRoomHosting({ preview, onSaved }: { preview: boole
   const time = hostWindowFromDraft(day, start, duration);
 
   useEffect(() => {
+    if (preview && previewRooms) return;
     let current = true;
     void supabase.from("sessions").select("id,title").eq("session_format_type", "infinite")
       .or("is_hidden.is.null,is_hidden.eq.false").or("is_private.is.null,is_private.eq.false")
@@ -29,7 +30,7 @@ export default function CreateRoomHosting({ preview, onSaved }: { preview: boole
         if (preview && data?.[0]) setRoom(data[0].id);
       });
     return () => { current = false; };
-  }, [preview]);
+  }, [preview, previewRooms]);
 
   async function save() {
     if (preview || busy || !room || !time || time.endMs <= Date.now()) return;
@@ -73,11 +74,19 @@ export default function CreateRoomHosting({ preview, onSaved }: { preview: boole
             <ul className="max-h-56 space-y-2 overflow-y-auto p-0.5">
               {rooms.map((option) => (
                 <li key={option.id}>
-                  <label className="block cursor-pointer">
+                  <label className="group block cursor-pointer">
                     <input type="radio" name="hosting-room" value={option.id} checked={room === option.id} onChange={() => setRoom(option.id)} className="peer sr-only" />
-                    <span className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 hover:bg-[#F7F7F8] peer-checked:border-[#2F2F2F] peer-checked:bg-[#F4F4F5] peer-focus-visible:ring-2 peer-focus-visible:ring-[#5286F6]">
-                      <span className="min-w-0 text-sm font-semibold">{option.title}</span>
-                      <span aria-hidden="true" className="shrink-0 text-xs font-medium text-[#606060]">{room === option.id ? "Selected" : "Select"}</span>
+                    <span className="flex min-h-[72px] items-center gap-3 rounded-2xl border border-[#DBD8D8] bg-white px-3 py-2.5 hover:bg-[#F8F8F8] peer-checked:border-[#2F2F2F] peer-checked:bg-[#F5F5F5] peer-focus-visible:ring-2 peer-focus-visible:ring-[#5286F6]">
+                      <span aria-hidden="true" className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[#E6E6E6] bg-white overflow-hidden text-xs font-bold">
+                        {option.avatarUrl ? <img src={option.avatarUrl} alt="" className="h-full w-full object-cover" /> : "MS"}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-semibold sm:text-base">{option.title}</span>
+                        <span className="mt-1 block text-xs text-[#606060]">Always open</span>
+                      </span>
+                      <span aria-hidden="true" className={"shrink-0 rounded-full border border-[#2F2F2F] px-3 py-1.5 text-xs font-semibold " + (room === option.id ? "bg-[#2F2F2F] text-white" : "bg-white group-hover:bg-[#F2F2F2]")}>
+                        {room === option.id ? "Selected" : "Select"}
+                      </span>
                     </span>
                   </label>
                 </li>

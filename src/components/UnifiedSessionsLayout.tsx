@@ -27,6 +27,8 @@ type Props = {
   blurLiveCounts?: boolean;
   onSectionChange: (section: "group" | "infinite") => void;
   toolbar?: ReactNode;
+  schedulePrompt?: ReactNode;
+  schedulePreviewContent?: ReactNode;
   emptyAction: ReactNode;
   onDateChange: (value: string | null) => void;
   isLoading: boolean;
@@ -56,6 +58,8 @@ export default function UnifiedSessionsLayout({
   blurLiveCounts = false,
   onSectionChange,
   toolbar,
+  schedulePrompt,
+  schedulePreviewContent,
   emptyAction,
   onDateChange,
   isLoading,
@@ -196,7 +200,7 @@ export default function UnifiedSessionsLayout({
                   <SessionsDateFilter value={dateFilter} onChange={onDateChange} weeksAhead={3} />
                 </div>
 
-                {scheduledGroups.length > 0 ? (
+                {schedulePreviewContent ?? (scheduledGroups.length > 0 ? (
                   <div className="space-y-8 md:space-y-10">
                     {scheduledGroups.map((group) => (
                       <section key={group.key} aria-label={`${group.label}, ${group.pretty}`}>
@@ -226,7 +230,8 @@ export default function UnifiedSessionsLayout({
                       {emptyAction}
                     </div>
                   </div>
-                )}
+                ))}
+                {schedulePrompt}
               </section>
               )}
             </div>
@@ -238,3 +243,5 @@ export default function UnifiedSessionsLayout({
     </div>
   );
 }
+
+

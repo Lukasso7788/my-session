@@ -1,0 +1,24 @@
+.schedule-hosting-dialog,
+.schedule-hosting-dialog::backdrop {
+  opacity: 0;
+  transition: opacity 180ms ease, display 180ms allow-discrete, overlay 180ms allow-discrete;
+}
+
+.schedule-hosting-dialog[open],
+.schedule-hosting-dialog[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  .schedule-hosting-dialog[open],
+  .schedule-hosting-dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .schedule-hosting-dialog,
+  .schedule-hosting-dialog::backdrop {
+    transition: none;
+  }
+}

@@ -1,3 +1,4 @@
+import { ScheduleOpenTimes } from "../components/ScheduleHoursPreview";
 const DEBUG = false;
 
 import { lazy, Suspense, useState, useEffect, useMemo, useCallback, useRef } from "react";
@@ -18,6 +19,7 @@ import {
 import { loadEntitlementState, type EntitlementState } from "../lib/entitlements";
 import { PRICING } from "../lib/billing";
 import { PAYWALL_ENABLED } from "../lib/flags";
+import { findScheduleGaps } from "../lib/scheduleGap";
 import { useCreateSessionModal } from "../context/CreateSessionModalContext";
 import CreateKindSwitch, { OPEN_INFINITE_ROOM_CREATOR_EVENT, takePendingInfiniteRoomCreator } from "../components/CreateKindSwitch";
 import { useAuth } from "../context/AuthContext";
@@ -2337,6 +2339,13 @@ const visibleSessions = useMemo(() => {
     return () => window.removeEventListener(OPEN_INFINITE_ROOM_CREATOR_EVENT, open);
   }, [user?.id, showBanModal]);
 
+  const [, refreshScheduleClock] = useState(0);
+  useEffect(() => {
+    if (!user || sessionTypeTab !== "group") return;
+    const timer = window.setInterval(() => refreshScheduleClock(Date.now()), 60_000);
+    return () => window.clearInterval(timer);
+  }, [user, sessionTypeTab]);
+
   const openCreate = () => {
     if (showBanModal()) return;
 
@@ -2631,7 +2640,11 @@ const visibleSessions = useMemo(() => {
     .sort((a, b) => Number(b.is_pinned === true) - Number(a.is_pinned === true));
   const scheduled = listingSessions
     .filter((session) => resolveSessionType(session) === "group")
-    .map((session) => ({ start: session.start_time || "", card: renderSessionCard(session, true) }));
+    .map((session) => ({
+      start: session.start_time || "",
+      end: Date.parse(session.start_time || "") + (Number(session.duration_minutes) || 100) * 60_000,
+      card: renderSessionCard(session, true),
+    }));
   const now = Date.now();
   for (const room of alwaysOpen) {
     const seen = new Set<string>();
@@ -2656,6 +2669,7 @@ const visibleSessions = useMemo(() => {
       seen.add(key);
       scheduled.push({
         start: new Date(start).toISOString(),
+        end,
         card: renderSessionCard(room, true, {
           startsAt: start,
           endsAt: end,
@@ -2678,6 +2692,20 @@ const visibleSessions = useMemo(() => {
     items.push(entry);
     groups.set(key, items);
   }
+
+  const promptDay = isAllDatesValue(dateFilter)
+    ? toLocalYMDFromISO(new Date(now).toISOString())
+    : dateFilter;
+  const gaps = user && promptDay ? findScheduleGaps(promptDay, scheduled, now) : [];
+  const timeLabel = (ms: number) => new Date(ms).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  const schedulePrompt = gaps.length > 0 && (
+    <ScheduleOpenTimes
+      ranges={gaps.map(({ start, end }) => timeLabel(start) + " – " + timeLabel(end))}
+      onCreate={() => { if (!showBanModal()) modal.openAt(gaps[0].local); }}
+      canHost={() => !showBanModal()}
+      onSaved={() => void fetchSessions()}
+    />
+  );
 
   return (
     <div className="min-h-screen bg-white text-brandBlack font-inter">
@@ -2712,10 +2740,12 @@ const visibleSessions = useMemo(() => {
             liveCounts={switcherLiveCounts}
             blurLiveCounts={!user?.id}
             onSectionChange={setSessionTypeTab}
-            isLoading={isLoading}
-            error={sessionsLoadError}
+            isLoading={isLoading && !schedulePreview}
+            error={schedulePreview ? null : sessionsLoadError}
             onRetry={() => void fetchSessions()}
-            emptyAction={user ? <button type="button" onClick={openCreate} className="text-sm underline underline-offset-4">Create the first session</button> : null}
+            schedulePrompt={schedulePreview ? undefined : schedulePrompt}
+            schedulePreviewContent={schedulePreview ? <ScheduleOpenTimes /> : undefined}
+            emptyAction={user && gaps.length === 0 ? <button type="button" onClick={openCreate} className="text-sm underline underline-offset-4">Create the first session</button> : null}
             toolbar={user?.id ? (
               // Where the floating Tasks pill starts until it is dragged elsewhere.
               <div className="flex justify-end">

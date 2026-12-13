@@ -5,6 +5,7 @@ import { CreateSessionModal } from "../components/CreateSessionModal";
 type CreateSessionModalContextType = {
     isOpen: boolean;
     open: () => void;
+    openAt: (start: string) => void;
     close: () => void;
     onCreatedCallback: (() => void) | null;
     setOnCreatedCallback: (cb: () => void) => void;
@@ -20,7 +21,12 @@ export function CreateSessionModalProvider({ children }: { children: ReactNode }
     const [onCreatedCallback, setOnCreatedCallbackState] =
         useState<(() => void) | null>(null);
 
-    const open = () => setIsOpen(true);
+    const [initialStart, setInitialStart] = useState("");
+    const openAt = (start: string) => {
+        setInitialStart(start);
+        setIsOpen(true);
+    };
+    const open = () => openAt("");
     const close = () => setIsOpen(false);
 
     const setOnCreatedCallback = (cb: () => void) => {
@@ -32,6 +38,7 @@ export function CreateSessionModalProvider({ children }: { children: ReactNode }
             value={{
                 isOpen,
                 open,
+                openAt,
                 close,
                 onCreatedCallback,
                 setOnCreatedCallback,
@@ -42,6 +49,7 @@ export function CreateSessionModalProvider({ children }: { children: ReactNode }
             {/* ГЛОБАЛЬНАЯ модалка — рендерится один раз */}
             <CreateSessionModal
                 isOpen={isOpen}
+                initialStart={initialStart}
                 previewHosting={previewHosting}
                 onClose={close}
                 onSessionCreated={onCreatedCallback || (() => { })}

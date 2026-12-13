@@ -58,6 +58,7 @@ import { SessionStudioFlowModal } from "./SessionCard";
 
 interface CreateSessionModalProps {
   isOpen: boolean;
+  initialStart?: string;
   previewHosting?: boolean;
   onClose: () => void;
   onSessionCreated: () => void;
@@ -773,6 +774,7 @@ export function CreateSessionModal({
   isOpen,
   onClose,
   onSessionCreated,
+  initialStart = "",
   previewHosting = false,
 }: CreateSessionModalProps) {
   const { user, profile, loading } = useAuth();
@@ -890,7 +892,7 @@ export function CreateSessionModal({
     if (!isOpen) return;
     setTitle("");
     setDescription("");
-    setScheduledAt("");
+    setScheduledAt(initialStart);
     setSelectedTemplate("");
     setTemplates([]);
     setUserTemplates([]);
