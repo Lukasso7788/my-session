@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ChevronDown } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { supabase } from "../lib/supabase";
@@ -124,11 +125,14 @@ export default function RoomFocusShield({ tasks }: {
                         </div>
                     )}
                     {allowed && !active && choices.length > 0 && (
-                        <select aria-label={assistant ? "Task to focus on" : "Saved block list"} value={selected} onChange={(event) => { setSelected(event.target.value); setChecked([]); }}
-                            className="w-full rounded-lg border border-black/15 bg-white px-2 py-1.5 text-xs dark:border-white/15 dark:bg-[#292929] dark:text-white">
-                            <option value="">{assistant ? "Choose a task" : "Choose a saved block list"}</option>
-                            {choices.map((choice) => <option key={choice.id} value={choice.id}>{"text" in choice ? choice.text : choice.name}</option>)}
-                        </select>
+                        <div className="relative">
+                            <select aria-label={assistant ? "Task to focus on" : "Saved block list"} value={selected} onChange={(event) => { setSelected(event.target.value); setChecked([]); }}
+                                className="w-full appearance-none truncate rounded-lg border border-black/15 bg-white py-1.5 pl-3 pr-9 text-xs dark:border-white/15 dark:bg-[#292929] dark:text-white">
+                                <option value="">{assistant ? "Choose a task" : "Choose a saved block list"}</option>
+                                {choices.map((choice) => <option key={choice.id} value={choice.id}>{"text" in choice ? choice.text : choice.name}</option>)}
+                            </select>
+                            <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 opacity-65" />
+                        </div>
                     )}
                     {allowed && !assistant && (
                         <div className="space-y-3">
