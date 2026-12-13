@@ -4712,8 +4712,10 @@ export function TasksPanel({
               <button
                 type="button"
                 onClick={onToggleAccountabilityWall}
+                aria-label="Accountability Wall"
+                aria-pressed={accountabilityWallOpen}
                 className={[
-                  "h-9 shrink-0 rounded-2xl border px-3 text-[12px] font-bold transition inline-flex items-center gap-2 font-inter",
+                  "grid h-9 w-9 shrink-0 place-items-center rounded-2xl border transition focus-visible:ring-2 focus-visible:ring-[#5286F6]",
                   "border-[#CFC6C6] bg-[#F7F5F5] text-black/65 hover:bg-[#ECEAEA]",
                 ].join(" ")}
                 title={
@@ -4728,7 +4730,6 @@ export function TasksPanel({
                   className="w-4 h-4"
                   alt=""
                 />
-                <span>{accountabilityWallOpen ? "Tasks" : "Wall"}</span>
               </button>
             ) : null}
           </div>
@@ -5156,7 +5157,7 @@ export function TasksPanel({
             type="button"
             onClick={toggleHideTeamTasks}
             className={[
-              "h-9 shrink-0 rounded-2xl border px-3 text-[12px] font-bold transition inline-flex items-center gap-2 font-inter",
+              "grid h-9 w-9 shrink-0 place-items-center rounded-2xl border transition focus-visible:ring-2 focus-visible:ring-[#5286F6]",
               hideTeamTasks
                 ? "border-[#5286F6] bg-[#5286F6]/10 text-[#2F8F3B] hover:bg-[#5286F6]/15"
                 : "border-[#CFC6C6] bg-[#F7F5F5] text-black/65 hover:bg-[#ECEAEA]",

@@ -288,14 +288,13 @@ export default function RoomFocusShield({ tasks, theme = "light" }: {
 
     return (
         <div className="relative min-w-0 shrink-0">
-            <button type="button" className="inline-flex min-h-9 items-center gap-2 rounded-full border border-current/15 px-3 text-xs font-semibold"
+            <button type="button" className="grid h-9 w-9 place-items-center rounded-2xl border border-current/15 hover:bg-current/5 focus-visible:ring-2 focus-visible:ring-[#5286F6]"
                 aria-label={title} aria-expanded={open} title={title}
                 onClick={() => {
                     setOpen(!open);
                     if (!open && !busy) void send({ action: "status" });
                 }}>
                 <span aria-hidden="true" className="h-4 w-4 shrink-0 bg-current [mask:url(/icons/room-ai-assistant.svg)_center/contain_no-repeat]" />
-                <span>{title}</span>
             </button>
             {open && (
                 <div className="absolute right-0 top-full z-30 mt-1 w-[min(15rem,70vw)] rounded-xl p-3 ring-1 ring-black/10" style={{backgroundColor: light ? "#FFFFFF" : "#232323"}}>
