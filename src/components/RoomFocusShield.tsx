@@ -16,6 +16,7 @@ type RoomResult = {
     assistantRunning?: boolean;
     lists?: BlockList[];
     apps?: string[];
+    frequentApps?: { executable: string; name: string }[];
     minutes?: number;
 };
 type RoomBridge = { command: (input: RoomAction, token: string) => Promise<RoomResult> };
@@ -35,7 +36,29 @@ const errors: Record<string, string> = {
     sign_in_required: "Sign in to MySession first.",
 };
 
-export default function RoomFocusShield({ tasks, theme = "light" }: {
+export default function RoomFocusShield(props: { tasks?: { id: string; text: string; completed: boolean }[]; theme?: "light" | "dark" }) {
+    const [tab, setTab] = useState<"shield" | "assistant">("shield");
+    if (props.tasks) return <RoomFocusShieldControls {...props} />;
+    if (!getRoomFocusShieldBridge()) return null;
+    return (
+        <div className="flex min-h-0 flex-1 flex-col">
+            <nav aria-label="FocusShield tools" className="flex shrink-0 gap-2 border-b border-current/15 px-4 py-2">
+                <button type="button" aria-pressed={tab === "shield"} onClick={() => setTab("shield")} className="rounded-lg px-3 py-1.5 text-xs font-semibold aria-pressed:bg-[#305ABB] aria-pressed:text-white">FocusShield</button>
+                <button type="button" aria-pressed={tab === "assistant"} onClick={() => setTab("assistant")} className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold aria-pressed:bg-[#305ABB] aria-pressed:text-white">
+                    <span aria-hidden="true" className="h-3.5 w-3.5 bg-current [mask:url(/icons/room-ai-assistant.svg)_center/contain_no-repeat]" />
+                    AI Assistant
+                </button>
+            </nav>
+            <div className="min-h-0 flex-1 overflow-y-auto">
+                <div hidden={tab !== "shield"}><RoomFocusShieldControls theme={props.theme} /></div>
+                {tab === "assistant" && <RoomFocusShieldControls theme={props.theme} embeddedAssistant />}
+            </div>
+        </div>
+    );
+}
+
+function RoomFocusShieldControls({ tasks, theme = "light", embeddedAssistant = false }: {
+    embeddedAssistant?: boolean;
     theme?: "light" | "dark";
     tasks?: { id: string; text: string; completed: boolean }[];
 }) {
@@ -56,7 +79,8 @@ export default function RoomFocusShield({ tasks, theme = "light" }: {
     const [busy, setBusy] = useState(false);
     const [message, setMessage] = useState("");
     const bridge = getRoomFocusShieldBridge();
-    const assistant = tasks !== undefined;
+    const [assistantTask, setAssistantTask] = useState("");
+    const assistant = embeddedAssistant || tasks !== undefined;
     const title = assistant ? "AI Assistant" : "FocusShield";
     const choices = tasks?.filter((task) => !task.completed && task.text.trim()) ?? status?.lists ?? [];
 
@@ -93,8 +117,8 @@ export default function RoomFocusShield({ tasks, theme = "light" }: {
     }
 
     useEffect(() => {
-        if (!assistant && bridge) void send({ action: "status" });
-    }, [assistant, bridge]);
+        if ((!assistant || embeddedAssistant) && bridge) void send({ action: "status" });
+    }, [assistant, embeddedAssistant, bridge]);
 
     if (!bridge) return null;
 
@@ -105,6 +129,7 @@ export default function RoomFocusShield({ tasks, theme = "light" }: {
         ...(blockList?.urls ?? []).map((label) => ({ key: `url:${label}`, label, kind: "Page" })),
         ...(blockList?.apps ?? []).map((label) => ({ key: `app:${label}`, label, kind: "App" })),
     ];
+    const assistantTaskText = embeddedAssistant ? assistantTask.trim() : selectedChoice && "text" in selectedChoice ? selectedChoice.text : "";
     const active = assistant && status?.assistantRunning;
     const allowed = assistant ? status?.assistantAllowed : status?.focusShieldAllowed ?? (status?.assistantAllowed || Boolean(status?.lists?.length));
     const custom = [
@@ -143,7 +168,14 @@ export default function RoomFocusShield({ tasks, theme = "light" }: {
                             <Link to="/focus-shield#plans" className="inline-block rounded-full bg-[#2F2F2F] px-3 py-2 text-xs font-semibold text-white">View plans and free trial</Link>
                         </div>
                     )}
-                    {allowed && !active && choices.length > 0 && (
+                    {allowed && embeddedAssistant && !active && (
+                        <label className="block space-y-1 text-xs font-semibold">
+                            What are you working on?
+                            <input value={assistantTask} onChange={event => setAssistantTask(event.target.value)} maxLength={240}
+                                className="block w-full rounded-lg border border-current/20 bg-transparent px-3 py-2 font-normal" />
+                        </label>
+                    )}
+                    {allowed && !active && !embeddedAssistant && choices.length > 0 && (
                         <div className="relative">
                             <select aria-label={assistant ? "Task to focus on" : "Saved block list"} value={selected} onChange={(event) => { setSelected(event.target.value); setChecked([]); }}
                                 className="w-full appearance-none truncate rounded-lg border border-black/15 py-1.5 pl-3 pr-9 text-xs" style={{backgroundColor: light ? "#FFFFFF" : "#292929", color: light ? "#20242B" : "#F4F5F6"}}>
@@ -174,6 +206,15 @@ export default function RoomFocusShield({ tasks, theme = "light" }: {
                                                     <button type="button" disabled={busy} className="underline" onClick={() => void send({action:"running-apps"})}>Running apps</button>
                                                     <button type="button" disabled={busy} className="underline" onClick={() => void send({action:"installed-apps"})}>Installed apps</button>
                                                 </div>
+                                                <div className="space-y-1.5">
+                                                    <p className="text-xs font-semibold">Most used apps</p>
+                                                    {status?.frequentApps?.length ? <div className="flex flex-wrap gap-1.5">
+                                                        {status.frequentApps.map(app => <button type="button" key={app.executable}
+                                                            title={app.executable} aria-pressed={selectedValues.has("app:" + app.executable)}
+                                                            className="rounded-full border border-current/20 px-2 py-1 text-xs aria-pressed:bg-[#305ABB] aria-pressed:text-white"
+                                                            onClick={() => toggleTargets("app", [app.executable])}>{app.name}</button>)}
+                                                    </div> : <p className="text-xs">No app suggestions available yet.</p>}
+                                                </div>
                                                 {discoveredApps && <div className="max-h-28 overflow-y-auto">
                                                     {discoveredApps.length ? discoveredApps.map(app => <label key={app} className="flex items-center gap-2 py-1 text-xs">
                                                         <input type="checkbox" checked={selectedValues.has("app:" + app)} onChange={() => toggleTargets("app", [app])} />{app}
@@ -185,14 +226,22 @@ export default function RoomFocusShield({ tasks, theme = "light" }: {
                                                 <input type="search" aria-label="Search websites or categories" value={siteSearch}
                                                     onChange={event => setSiteSearch(event.target.value)} placeholder="Search websites or categories"
                                                     className="w-full rounded-lg border border-current/15 bg-transparent px-2 py-1.5 text-xs" />
-                                                <div className="flex max-h-28 flex-wrap gap-1.5 overflow-y-auto">
-                                                    {catalog.sites.filter(item => [item.label, ...item.domains].some(value => value.toLowerCase().includes(siteSearch.trim().toLowerCase()))).map(item => (
-                                                        <button type="button" key={item.label}
-                                                            aria-pressed={item.domains.every(domain => selectedValues.has("domain:" + domain))}
-                                                            className="rounded-full border border-current/20 px-2 py-1 text-xs aria-pressed:bg-[#305ABB] aria-pressed:text-white"
-                                                            onClick={() => toggleTargets("domain", item.domains)}>{item.label}</button>
-                                                    ))}
-                                                </div>
+                                                {(["Categories", "Single sites"] as const).map((label, index) => {
+                                                    const entries = catalog.sites.filter(item => item.kind === (index === 0 ? "category" : "site") &&
+                                                        [item.label, ...item.domains].some(value => value.toLowerCase().includes(siteSearch.trim().toLowerCase())));
+                                                    return label === "Categories" ? (
+                                                        <div key={label} className="flex flex-wrap gap-1.5">
+                                                            {entries.map(item => <WebsiteChoice key={item.label} item={item} selected={selectedValues} onToggle={toggleTargets} />)}
+                                                        </div>
+                                                    ) : (
+                                                        <details key={label} open={siteSearch.trim() ? true : undefined}>
+                                                            <summary className="cursor-pointer text-xs font-semibold">{label}</summary>
+                                                            <div className="mt-2 flex max-h-32 flex-wrap gap-1.5 overflow-y-auto">
+                                                                {entries.map(item => <WebsiteChoice key={item.label} item={item} selected={selectedValues} onToggle={toggleTargets} />)}
+                                                            </div>
+                                                        </details>
+                                                    );
+                                                })}
                                             </div>
                                         )}
                                         {entries.map(({ key, label, kind }) => (
@@ -269,11 +318,11 @@ export default function RoomFocusShield({ tasks, theme = "light" }: {
                         </div>
                     )}
                     {(active || canStart) && (
-                        <button type="button" disabled={busy || (!active && (assistant ? !selectedChoice : minutes < 1 || minutes > 1440 || !Number.isInteger(minutes)))}
+                        <button type="button" disabled={busy || (!active && (assistant ? !assistantTaskText : minutes < 1 || minutes > 1440 || !Number.isInteger(minutes)))}
                             className="w-full rounded-full bg-[#2F2F2F] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"
                             onClick={() => {
                                 if (active) void send({ action: "stop" });
-                                else if (selectedChoice && "text" in selectedChoice) void send({ action: "start", task: selectedChoice.text });
+                                else if (assistant && assistantTaskText) void send({ action: "start", task: assistantTaskText });
                                 else if (!assistant) void send({ ...blockDraft, action: "block" });
                             }}>
                             {active ? "Stop AI Assistant" : assistant ? "Start AI Assistant · 25 min" : "Start FocusShield"}
@@ -284,7 +333,7 @@ export default function RoomFocusShield({ tasks, theme = "light" }: {
         </div>
     );
 
-    if (!assistant) return <div className="min-h-0 flex-1 overflow-y-auto p-4">{panelContent}</div>;
+    if (!assistant || embeddedAssistant) return <div className="min-h-0 flex-1 overflow-y-auto p-4">{panelContent}</div>;
 
     return (
         <div className="relative min-w-0 shrink-0">
@@ -302,5 +351,18 @@ export default function RoomFocusShield({ tasks, theme = "light" }: {
                 </div>
             )}
         </div>
+    );
+}
+
+
+function WebsiteChoice({ item, selected, onToggle }: {
+    item: { label: string; domains: string[] };
+    selected: Set<string>;
+    onToggle: (kind: "domain", domains: string[]) => void;
+}) {
+    return (
+        <button type="button" aria-pressed={item.domains.every(domain => selected.has("domain:" + domain))}
+            className="rounded-full border border-current/20 px-2 py-1 text-xs aria-pressed:bg-[#305ABB] aria-pressed:text-white"
+            onClick={() => onToggle("domain", item.domains)}>{item.label}</button>
     );
 }

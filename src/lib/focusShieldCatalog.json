@@ -39,131 +39,152 @@
       "label": "Amazon",
       "domains": [
         "amazon.com"
-      ]
+      ],
+      "kind": "site"
     },
     {
       "label": "Apple News",
       "domains": [
         "news.apple.com"
-      ]
+      ],
+      "kind": "site"
     },
     {
       "label": "Discord",
       "domains": [
         "discord.com"
-      ]
+      ],
+      "kind": "site"
     },
     {
       "label": "eBay",
       "domains": [
         "ebay.com"
-      ]
+      ],
+      "kind": "site"
     },
     {
       "label": "Facebook",
       "domains": [
         "facebook.com"
-      ]
+      ],
+      "kind": "site"
     },
     {
       "label": "Gmail",
       "domains": [
         "mail.google.com",
         "gmail.com"
-      ]
+      ],
+      "kind": "site"
     },
     {
       "label": "Instagram",
       "domains": [
         "instagram.com"
-      ]
+      ],
+      "kind": "site"
     },
     {
       "label": "LinkedIn",
       "domains": [
         "linkedin.com"
-      ]
+      ],
+      "kind": "site"
     },
     {
       "label": "Netflix",
       "domains": [
         "netflix.com"
-      ]
+      ],
+      "kind": "site"
     },
     {
       "label": "NY Times",
       "domains": [
         "nytimes.com"
-      ]
+      ],
+      "kind": "site"
     },
     {
       "label": "Pinterest",
       "domains": [
         "pinterest.com"
-      ]
+      ],
+      "kind": "site"
     },
     {
       "label": "Reddit",
       "domains": [
         "reddit.com"
-      ]
+      ],
+      "kind": "site"
     },
     {
       "label": "Slack",
       "domains": [
         "slack.com"
-      ]
+      ],
+      "kind": "site"
     },
     {
       "label": "Snapchat",
       "domains": [
         "snapchat.com"
-      ]
+      ],
+      "kind": "site"
     },
     {
       "label": "Spotify",
       "domains": [
         "spotify.com"
-      ]
+      ],
+      "kind": "site"
     },
     {
       "label": "Telegram",
       "domains": [
         "web.telegram.org",
         "t.me"
-      ]
+      ],
+      "kind": "site"
     },
     {
       "label": "TikTok",
       "domains": [
         "tiktok.com"
-      ]
+      ],
+      "kind": "site"
     },
     {
       "label": "Tumblr",
       "domains": [
         "tumblr.com"
-      ]
+      ],
+      "kind": "site"
     },
     {
       "label": "X / Twitter",
       "domains": [
         "x.com",
         "twitter.com"
-      ]
+      ],
+      "kind": "site"
     },
     {
       "label": "WhatsApp",
       "domains": [
         "web.whatsapp.com"
-      ]
+      ],
+      "kind": "site"
     },
     {
       "label": "YouTube",
       "domains": [
         "youtube.com",
         "youtu.be"
-      ]
+      ],
+      "kind": "site"
     },
     {
       "label": "Social",
@@ -177,7 +198,8 @@
         "snapchat.com",
         "tumblr.com",
         "pinterest.com"
-      ]
+      ],
+      "kind": "category"
     },
     {
       "label": "Meta",
@@ -186,7 +208,8 @@
         "instagram.com",
         "threads.net",
         "messenger.com"
-      ]
+      ],
+      "kind": "category"
     },
     {
       "label": "Messaging",
@@ -197,7 +220,8 @@
         "t.me",
         "web.whatsapp.com",
         "messenger.com"
-      ]
+      ],
+      "kind": "category"
     },
     {
       "label": "AI chat",
@@ -212,7 +236,8 @@
         "chat.deepseek.com",
         "character.ai",
         "poe.com"
-      ]
+      ],
+      "kind": "category"
     },
     {
       "label": "Search Engines",
@@ -221,7 +246,8 @@
         "bing.com",
         "duckduckgo.com",
         "yahoo.com"
-      ]
+      ],
+      "kind": "category"
     },
     {
       "label": "News",
@@ -235,7 +261,8 @@
         "apnews.com",
         "news.ycombinator.com",
         "news.apple.com"
-      ]
+      ],
+      "kind": "category"
     },
     {
       "label": "Politics",
@@ -244,7 +271,8 @@
         "thehill.com",
         "foxnews.com",
         "msnbc.com"
-      ]
+      ],
+      "kind": "category"
     },
     {
       "label": "Shopping",
@@ -255,7 +283,8 @@
         "etsy.com",
         "walmart.com",
         "target.com"
-      ]
+      ],
+      "kind": "category"
     },
     {
       "label": "TV / Video",
@@ -267,7 +296,8 @@
         "hulu.com",
         "disneyplus.com",
         "primevideo.com"
-      ]
+      ],
+      "kind": "category"
     },
     {
       "label": "Sports",
@@ -278,7 +308,8 @@
         "mlb.com",
         "nhl.com",
         "skysports.com"
-      ]
+      ],
+      "kind": "category"
     },
     {
       "label": "Blogs",
@@ -287,7 +318,8 @@
         "substack.com",
         "tumblr.com",
         "blogger.com"
-      ]
+      ],
+      "kind": "category"
     },
     {
       "label": "Food Delivery",
@@ -296,7 +328,8 @@
         "doordash.com",
         "grubhub.com",
         "deliveroo.com"
-      ]
+      ],
+      "kind": "category"
     },
     {
       "label": "Games",
@@ -306,7 +339,8 @@
         "roblox.com",
         "minecraft.net",
         "twitch.tv"
-      ]
+      ],
+      "kind": "category"
     },
     {
       "label": "Time Wasters",
@@ -320,7 +354,8 @@
         "facebook.com",
         "9gag.com",
         "buzzfeed.com"
-      ]
+      ],
+      "kind": "category"
     },
     {
       "label": "Dating",
@@ -329,7 +364,8 @@
         "bumble.com",
         "hinge.co",
         "match.com"
-      ]
+      ],
+      "kind": "category"
     },
     {
       "label": "Gambling",
@@ -338,7 +374,8 @@
         "bet365.com",
         "draftkings.com",
         "fanduel.com"
-      ]
+      ],
+      "kind": "category"
     },
     {
       "label": "Adult",
@@ -347,7 +384,8 @@
         "xvideos.com",
         "xnxx.com",
         "redtube.com"
-      ]
+      ],
+      "kind": "category"
     }
   ]
 }
