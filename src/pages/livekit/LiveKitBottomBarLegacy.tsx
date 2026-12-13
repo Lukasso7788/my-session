@@ -1,6 +1,7 @@
+import { getRoomFocusShieldBridge } from "../../components/RoomFocusShield";
 import "./room-media-menu.css";
 import React, { useEffect, useRef, useState } from "react";
-import { AudioLines, ChevronUp, ImagePlus } from "lucide-react";
+import { AudioLines, ChevronLeft, ChevronRight, ChevronUp, ImagePlus } from "lucide-react";
 import {
     Icon,
     reactionEmoji,
@@ -112,7 +113,7 @@ export function LiveKitBottomBar(props: {
     screenShareOn: boolean;
     voiceUiMode?: "off" | "always" | "hotkey";
     unreadChat?: number;
-    activePanel?: "participants" | "chat" | "tasks" | "music" | null;
+    activePanel?: "participants" | "chat" | "tasks" | "music" | "focusshield" | "ai" | null;
 
     showPiP?: boolean;
     pipActive?: boolean;
@@ -127,6 +128,8 @@ export function LiveKitBottomBar(props: {
 
     soundscapeActive?: boolean;
     soundscapeMuted?: boolean;
+    onOpenAIPanel?: () => void;
+    onOpenFocusShield?: () => void;
     onOpenSoundscapes?: () => void;
     onToggleSoundscapeMute?: () => void;
 
@@ -194,6 +197,8 @@ export function LiveKitBottomBar(props: {
 
         soundscapeActive = false,
         soundscapeMuted = false,
+        onOpenFocusShield,
+        onOpenAIPanel,
         onOpenSoundscapes,
         onToggleSoundscapeMute,
 
@@ -389,12 +394,41 @@ export function LiveKitBottomBar(props: {
     const pipIconTheme: RoomTheme = pipActive ? "dark" : theme;
 
     const centerControlClass = "h-10 w-10 rounded-2xl flex items-center justify-center transition md:h-11 md:w-11";
+    const desktopFocusShield = Boolean(onOpenFocusShield && getRoomFocusShieldBridge());
+    const secondaryControlsRef = useRef<HTMLDivElement>(null);
+    const [controlScroll, setControlScroll] = useState({ left: false, right: false });
+    useEffect(() => {
+        const row = secondaryControlsRef.current;
+        if (!desktopFocusShield || !row) return;
+        const update = () => {
+            const left = row.scrollLeft > 1;
+            const right = row.scrollLeft + row.clientWidth < row.scrollWidth - 1;
+            setControlScroll((previous) => previous.left === left && previous.right === right ? previous : { left, right });
+        };
+        const observer = new ResizeObserver(update);
+        observer.observe(row);
+        for (const child of row.children) observer.observe(child);
+        row.addEventListener("scroll", update, { passive: true });
+        update();
+        return () => {
+            observer.disconnect();
+            row.removeEventListener("scroll", update);
+        };
+    }, [desktopFocusShield, Boolean(onOpenSoundscapes)]);
+
+    const scrollControls = (direction: number) => {
+        const row = secondaryControlsRef.current;
+        if (!row) return;
+        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        row.scrollBy({ left: direction * Math.max(48, row.clientWidth * 0.65), behavior: reduceMotion ? "instant" : "smooth" });
+    };
+
     const sideControlClass = "h-10 min-w-10 rounded-2xl flex items-center justify-center gap-2 px-2 transition md:h-11 lg:px-3";
     const sideControlLabelClass = "hidden lg:block text-[11px] font-normal leading-none whitespace-nowrap";
     const activeSideControlClass = isLight
         ? "bg-[#2F2F2F] text-white hover:bg-[#111111]"
         : "bg-white text-[#2F2F2F] hover:bg-white/90";
-    const sideButtonClass = (panel: "participants" | "chat" | "tasks" | "music") =>
+    const sideButtonClass = (panel: NonNullable<typeof activePanel>) =>
         `${sideControlClass} ${activePanel === panel ? activeSideControlClass : ctlBtnBase}`;
     const sideIconTheme = (panel: "participants" | "chat" | "tasks" | "music"): RoomTheme =>
         activePanel === panel ? (isLight ? "dark" : "light") : theme;
@@ -1092,13 +1126,38 @@ export function LiveKitBottomBar(props: {
                         </div>
                     </div>
 
-                    <div className="flex items-center justify-end gap-2">
-                        <div className="hidden md:flex items-center gap-2">
+                    <div className="relative flex min-w-0 items-center justify-end gap-1">
+                        {desktopFocusShield && (
+                            <button type="button" aria-label="Scroll room controls left" disabled={!controlScroll.left}
+                                className={`hidden h-8 w-6 shrink-0 place-items-center rounded-lg md:grid ${ctlBtnBase} ${!controlScroll.left && !controlScroll.right ? "invisible" : "disabled:opacity-30"}`}
+                                onClick={() => scrollControls(-1)}><ChevronLeft size={16} aria-hidden="true" /></button>
+                        )}
+                        <div ref={secondaryControlsRef} className={`hidden min-w-0 items-center gap-2 [&>*]:shrink-0 md:flex ${desktopFocusShield ? "max-w-[min(35vw,24rem)] overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" : ""}`}>
                             {participantsBtn}
                             {renderChatButton()}
                             {renderTasksButton()}
                             {soundscapesBtn}
+                            {desktopFocusShield && (
+                                <button type="button" aria-label="FocusShield" title="FocusShield"
+                                    aria-pressed={activePanel === "focusshield"} onClick={onOpenFocusShield}
+                                    className={`${sideControlClass} ${activePanel === "focusshield" ? "bg-white text-[#2F2F2F] hover:bg-white/90" : "bg-[#242424] text-white hover:bg-[#2E2E2E]"}`}>
+                                    <span aria-hidden="true" className={`h-5 w-5 shrink-0 [mask:url(/icons/focusshield-control.png)_center/contain_no-repeat] ${activePanel === "focusshield" ? "bg-[#2F2F2F]" : "bg-white"}`} />
+                                    <span className={sideControlLabelClass}>FocusShield</span>
+                                </button>
+                            )}
+                            {desktopFocusShield && onOpenAIPanel && (
+                                <button type="button" aria-label="AI Panel" title="AI Panel · Coming soon"
+                                    aria-pressed={activePanel === "ai"} onClick={onOpenAIPanel} className={sideButtonClass("ai")}>
+                                    <span aria-hidden="true" className="text-lg leading-none">✦</span>
+                                    <span className={sideControlLabelClass}>AI Panel</span>
+                                </button>
+                            )}
                         </div>
+                        {desktopFocusShield && (
+                            <button type="button" aria-label="Scroll room controls right" disabled={!controlScroll.right}
+                                className={`hidden h-8 w-6 shrink-0 place-items-center rounded-lg md:grid ${ctlBtnBase} ${!controlScroll.left && !controlScroll.right ? "invisible" : "disabled:opacity-30"}`}
+                                onClick={() => scrollControls(1)}><ChevronRight size={16} aria-hidden="true" /></button>
+                        )}
                     </div>
                 </div>
             </div>

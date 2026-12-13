@@ -1,6 +1,7 @@
-const { app, BrowserWindow, Menu, dialog, session, shell, Tray, powerSaveBlocker } = require("electron");
+const { app, BrowserWindow, Menu, dialog, ipcMain, session, shell, Tray, powerSaveBlocker } = require("electron");
 const path = require("node:path");
 
+const { registerFocusShieldBridge } = require("./focusshield-room.cjs");
 const { setupUpdates } = require("./updater.cjs");
 const { attachContextMenu } = require("./context-menu.cjs");
 const { chooseScreen } = require("./screen-picker.cjs");
@@ -50,6 +51,7 @@ function createWindow() {
     icon: path.join(__dirname, "icon.png"),
     webPreferences: {
       partition: "persist:mysession",
+      preload: path.join(__dirname, "focusshield-preload.cjs"),
       nodeIntegration: false,
       contextIsolation: true,
       sandbox: true,
@@ -57,6 +59,7 @@ function createWindow() {
   });
 
   const web = window.webContents;
+  registerFocusShieldBridge(ipcMain, web);
   attachContextMenu(window);
   const updates = setupUpdates(window, () => { quitting = true; });
   const siteSession = session.fromPartition("persist:mysession");

@@ -1,3 +1,4 @@
+import RoomFocusShield from "./RoomFocusShield";
 // src/components/TasksPanel.tsx
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useCallback } from "react";
@@ -4704,6 +4705,8 @@ export function TasksPanel({
               </div>
               )}
             </div>
+
+            {sessionId && !completedTasksOpen && <RoomFocusShield tasks={panelTasks} />}
 
             {onToggleAccountabilityWall ? (
               <button

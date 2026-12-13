@@ -1,0 +1,224 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { Sparkles } from "lucide-react";
+import { supabase } from "../lib/supabase";
+
+type BlockList = { id: string; name: string; domains: string[]; urls: string[]; apps: string[] };
+
+type RoomAction = { action: "status" | "start" | "stop" | "block" | "save-list" | "open"; task?: string; listId?: string; items?: string[]; minutes?: number; custom?: string[]; name?: string; locked?: boolean };
+type RoomResult = {
+    ok: boolean;
+    error?: string;
+    focusShieldAllowed?: boolean;
+    assistantAllowed?: boolean;
+    assistantRunning?: boolean;
+    lists?: BlockList[];
+    minutes?: number;
+};
+type RoomBridge = { command: (input: RoomAction, token: string) => Promise<RoomResult> };
+
+export function getRoomFocusShieldBridge(): RoomBridge | undefined {
+    if (typeof window === "undefined") return undefined;
+    return (window as Window & { mySessionFocusShield?: RoomBridge }).mySessionFocusShield;
+}
+
+const errors: Record<string, string> = {
+    companion_unavailable: "Open the latest FocusShield desktop app and try again.",
+    connect_focusshield: "Connect FocusShield to your MySession account first.",
+    account_mismatch: "Use the same MySession account in both desktop apps.",
+    subscription_required: "This feature requires FocusShield access.",
+    assistant_already_running: "An AI Assistant session is already running in FocusShield.",
+    sign_in_required: "Sign in to MySession first.",
+};
+
+export default function RoomFocusShield({ tasks }: {
+    tasks?: { id: string; text: string; completed: boolean }[];
+}) {
+    const [open, setOpen] = useState(false);
+    const [status, setStatus] = useState<RoomResult | null>(null);
+    const [selected, setSelected] = useState("");
+    const [name, setName] = useState("");
+    const [apps, setApps] = useState("");
+    const [sites, setSites] = useState("");
+    const [locked, setLocked] = useState(false);
+    const [minutes, setMinutes] = useState(25);
+    const [checked, setChecked] = useState<string[]>([]);
+    const [busy, setBusy] = useState(false);
+    const [message, setMessage] = useState("");
+    const bridge = getRoomFocusShieldBridge();
+    const assistant = tasks !== undefined;
+    const title = assistant ? "AI Assistant" : "FocusShield";
+    const choices = tasks?.filter((task) => !task.completed && task.text.trim()) ?? status?.lists ?? [];
+
+    async function send(input: RoomAction) {
+        setBusy(true);
+        setMessage("");
+        try {
+            const { data } = await supabase.auth.getSession();
+            const token = data.session?.access_token;
+            if (!token) {
+                setMessage(errors.sign_in_required);
+                return;
+            }
+            const result = await bridge!.command(input, token);
+            if (!result.ok) {
+                setMessage(errors[result.error || ""] || "FocusShield could not start. Check its settings and try again.");
+                return;
+            }
+            if (input.action === "status") setStatus(result);
+            if (input.action === "start" || input.action === "stop") {
+                setStatus((previous) => ({ ...previous, ok: true, assistantRunning: input.action === "start" }));
+            }
+            if (input.action === "save-list") {
+                setStatus(previous => ({ ...previous, ok: true, lists: result.lists }));
+                setMessage("Block list saved.");
+            }
+            if (input.action === "block") setMessage("Block list started for " + (result.minutes ?? 25) + " minutes.");
+        } catch {
+            setMessage(errors.companion_unavailable);
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    useEffect(() => {
+        if (!assistant && bridge) void send({ action: "status" });
+    }, [assistant, bridge]);
+
+    if (!bridge) return null;
+
+    const selectedChoice = choices.find((choice) => choice.id === selected);
+    const blockList = status?.lists?.find((list) => list.id === selected);
+    const distractions = [
+        ...(blockList?.domains ?? []).map((label) => ({ key: `domain:${label}`, label, kind: "Website" })),
+        ...(blockList?.urls ?? []).map((label) => ({ key: `url:${label}`, label, kind: "Page" })),
+        ...(blockList?.apps ?? []).map((label) => ({ key: `app:${label}`, label, kind: "App" })),
+    ];
+    const active = assistant && status?.assistantRunning;
+    const allowed = assistant ? status?.assistantAllowed : status?.focusShieldAllowed ?? (status?.assistantAllowed || Boolean(status?.lists?.length));
+    const custom = [
+        ...apps.split(/[,\n]/).map(item => item.trim()).filter(Boolean).map(item => "app:" + item),
+        ...sites.split(/\n/).map(item => item.trim()).filter(Boolean)
+            .map(item => (/^https?:\/\//i.test(item) ? "url:" : "domain:") + item),
+    ];
+    const blockDraft = { listId: blockList?.id, items: checked, custom, name, minutes, locked };
+    const hasTargets = checked.length > 0 || custom.length > 0;
+    const canStart = allowed && Boolean(assistant || hasTargets);
+
+    const panelContent = (
+        <div className="space-y-3">
+                    {assistant && (
+                        <p className="text-xs opacity-75">AI Assistant runs locally. <Link to="/download-app" className="underline">Download MySession Desktop</Link>, then install the AI package in FocusShield.{" "}
+                            <button type="button" disabled={busy} className="underline" onClick={() => void send({ action: "open" })}>Open FocusShield</button>
+                        </p>
+                    )}
+                    {allowed && assistant && <p className="text-xs font-semibold">Monitor distractions for a task</p>}
+                    {status?.ok && !allowed && !active && (
+                        <div className="space-y-2 rounded-xl border border-current/15 p-3">
+                            <p className="text-sm font-semibold">Unlock {title} with FocusShield</p>
+                            <p className="text-xs opacity-75">Activate a FocusShield subscription or start an eligible free trial.</p>
+                            <Link to="/focus-shield#plans" className="inline-block rounded-full bg-[#2F2F2F] px-3 py-2 text-xs font-semibold text-white">View plans and free trial</Link>
+                        </div>
+                    )}
+                    {allowed && !active && choices.length > 0 && (
+                        <select aria-label={assistant ? "Task to focus on" : "Saved block list"} value={selected} onChange={(event) => { setSelected(event.target.value); setChecked([]); }}
+                            className="w-full rounded-lg border border-black/15 bg-white px-2 py-1.5 text-xs dark:border-white/15 dark:bg-[#292929] dark:text-white">
+                            <option value="">{assistant ? "Choose a task" : "Choose a saved block list"}</option>
+                            {choices.map((choice) => <option key={choice.id} value={choice.id}>{"text" in choice ? choice.text : choice.name}</option>)}
+                        </select>
+                    )}
+                    {allowed && !assistant && (
+                        <div className="space-y-3">
+                            {["Block desktop apps", "Block websites"].map((section, index) => {
+                                const entries = distractions.filter(({ kind }) => index === 0 ? kind === "App" : kind !== "App");
+                                return (
+                                    <fieldset key={section} className="rounded-xl border border-current/15 p-2">
+                                        <legend className="px-2 text-xs font-semibold">{section}</legend>
+                                        {entries.map(({ key, label, kind }) => (
+                                            <label key={key} className="flex min-h-9 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm hover:bg-black/5 dark:hover:bg-white/10">
+                                                <input type="checkbox" checked={checked.includes(key)} className="accent-[#5286F6]"
+                                                    onChange={(event) => {
+                                                        const enabled = event.currentTarget.checked;
+                                                        setChecked((current) => enabled ? [...current, key] : current.filter((item) => item !== key));
+                                                    }} />
+                                                <span className="min-w-0 flex-1 truncate" title={label}>{label}</span>
+                                                <span className="text-xs opacity-60">{kind}</span>
+                                            </label>
+                                        ))}
+                                        {!entries.length && <p className="px-2 text-xs opacity-65">{blockList ? "No entries in this list." : "Choose a saved list to see its entries."}</p>}
+                                    </fieldset>
+                                );
+                            })}
+                            <label className="block space-y-1 text-xs font-semibold">
+                                Custom executables
+                                <input value={apps} onChange={event => setApps(event.target.value)} placeholder="example.exe, another-app.exe"
+                                    className="w-full rounded-lg border border-current/15 bg-transparent px-2 py-2 font-normal" />
+                            </label>
+                            <label className="block space-y-1 text-xs font-semibold">
+                                Custom domains or URLs
+                                <textarea value={sites} onChange={event => setSites(event.target.value)} placeholder="One domain or URL per line"
+                                    className="w-full rounded-lg border border-current/15 bg-transparent px-2 py-2 font-normal" />
+                            </label>
+                            <div className="flex gap-2">
+                                <input aria-label="Session or list name" value={name} onChange={event => setName(event.target.value)}
+                                    placeholder="Session or list name" maxLength={48} className="min-w-0 flex-1 rounded-lg border border-current/15 bg-transparent px-2 text-xs" />
+                                <button type="button" disabled={busy || !name.trim() || !hasTargets}
+                                    className="rounded-lg border border-current/15 px-2 py-2 text-xs disabled:opacity-50"
+                                    onClick={() => void send({ ...blockDraft, action: "save-list" })}>Save new list</button>
+                            </div>
+                            <fieldset className="flex flex-wrap gap-1.5">
+                                <legend className="mb-2 text-xs font-semibold">Duration</legend>
+                                {[25, 50, 120, 240, 480].map((preset) => (
+                                    <button type="button" key={preset} aria-pressed={minutes === preset}
+                                        className="rounded-lg border border-current/15 px-2.5 py-2 text-xs aria-pressed:bg-[#5286F6] aria-pressed:text-white"
+                                        onClick={() => setMinutes(preset)}>{preset < 60 ? preset + "m" : preset / 60 + "h"}</button>
+                                ))}
+                                <label className="inline-flex items-center gap-1 text-xs"><input aria-label="Duration in minutes" type="number" min={1} max={1440}
+                                    value={minutes || ""} onChange={event => setMinutes(Number(event.target.value))}
+                                    className="w-16 rounded-lg border border-current/15 bg-transparent px-1 py-1" /> min</label>
+                            </fieldset>
+                            <label className="flex items-center gap-2 text-xs">
+                                <input type="checkbox" checked={locked} onChange={event => setLocked(event.target.checked)} /> Locked mode
+                            </label>
+                        </div>
+                    )}
+                    {(active || canStart) && (
+                        <button type="button" disabled={busy || (!active && (assistant ? !selectedChoice : minutes < 1 || minutes > 1440 || !Number.isInteger(minutes)))}
+                            className="w-full rounded-full bg-[#2F2F2F] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"
+                            onClick={() => {
+                                if (active) void send({ action: "stop" });
+                                else if (selectedChoice && "text" in selectedChoice) void send({ action: "start", task: selectedChoice.text });
+                                else if (!assistant) void send({ ...blockDraft, action: "block" });
+                            }}>
+                            {active ? "Stop AI Assistant" : assistant ? "Start AI Assistant · 25 min" : "Start FocusShield"}
+                        </button>
+                    )}
+                    {allowed && !assistant && (
+                        <button type="button" disabled={busy} className="text-xs font-semibold underline" onClick={() => void send({ action: "open" })}>Open all FocusShield settings</button>
+                    )}
+                    {busy && <p role="status" className="text-xs">Connecting to FocusShield…</p>}
+                    {message && <p role="status" className="text-xs">{message}</p>}
+        </div>
+    );
+
+    if (!assistant) return <div className="min-h-0 flex-1 overflow-y-auto p-4">{panelContent}</div>;
+
+    return (
+        <div className="relative min-w-0 shrink-0">
+            <button type="button" className="inline-flex min-h-9 items-center gap-2 rounded-full border border-current/15 px-3 text-xs font-semibold"
+                aria-label={title} aria-expanded={open} title={title}
+                onClick={() => {
+                    setOpen(!open);
+                    if (!open && !busy) void send({ action: "status" });
+                }}>
+                <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{title}</span>
+            </button>
+            {open && (
+                <div className="absolute right-0 top-full z-30 mt-1 w-[min(15rem,70vw)] rounded-xl bg-white p-3 text-[#2F2F2F] ring-1 ring-black/10">
+                    {panelContent}
+                </div>
+            )}
+        </div>
+    );
+}

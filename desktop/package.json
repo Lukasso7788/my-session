@@ -28,6 +28,8 @@
     "artifactName": "MySession-Setup-${version}.${ext}",
     "files": [
       "main.cjs",
+      "focusshield-preload.cjs",
+      "focusshield-room.cjs",
       "logout.cjs",
       "auth-window-navigation.cjs",
       "browser-auth.cjs",
