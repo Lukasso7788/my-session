@@ -4706,7 +4706,7 @@ export function TasksPanel({
               )}
             </div>
 
-            {sessionId && !completedTasksOpen && <RoomFocusShield tasks={panelTasks} />}
+            {sessionId && !completedTasksOpen && <RoomFocusShield tasks={panelTasks} theme={theme} />}
 
             {onToggleAccountabilityWall ? (
               <button

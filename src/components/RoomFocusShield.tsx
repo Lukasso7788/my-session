@@ -24,7 +24,8 @@ export function getRoomFocusShieldBridge(): RoomBridge | undefined {
 }
 
 const errors: Record<string, string> = {
-    companion_unavailable: "Open the latest FocusShield desktop app and try again.",
+    companion_unavailable: "MySession could not connect to FocusShield. Open FocusShield and try again.",
+    companion_update_required: "This version of FocusShield does not support room controls. Update FocusShield to 0.4.33 or later.",
     connect_focusshield: "Connect FocusShield to your MySession account first.",
     account_mismatch: "Use the same MySession account in both desktop apps.",
     subscription_required: "This feature requires FocusShield access.",
@@ -32,7 +33,8 @@ const errors: Record<string, string> = {
     sign_in_required: "Sign in to MySession first.",
 };
 
-export default function RoomFocusShield({ tasks }: {
+export default function RoomFocusShield({ tasks, theme = "light" }: {
+    theme?: "light" | "dark";
     tasks?: { id: string; text: string; completed: boolean }[];
 }) {
     const [open, setOpen] = useState(false);
@@ -109,10 +111,11 @@ export default function RoomFocusShield({ tasks }: {
     const hasTargets = checked.length > 0 || custom.length > 0;
     const canStart = allowed && Boolean(assistant || hasTargets);
 
+    const light = theme === "light";
     const panelContent = (
-        <div className="space-y-3 text-[#20242B] dark:text-[#F4F5F6]">
+        <div className="space-y-3" style={{ color: light ? "#20242B" : "#F4F5F6" }}>
                     {assistant && (
-                        <p className="text-xs text-[#4B515C] dark:text-[#D6DEEB]">AI Assistant runs locally. <Link to="/download-app" className="underline">Download MySession Desktop</Link>, then install the AI package in FocusShield.{" "}
+                        <p className="text-xs">AI Assistant runs locally. <Link to="/download-app" className="underline">Download MySession Desktop</Link>, then install the AI package in FocusShield.{" "}
                             <button type="button" disabled={busy} className="underline" onClick={() => void send({ action: "open" })}>Open FocusShield</button>
                         </p>
                     )}
@@ -120,18 +123,18 @@ export default function RoomFocusShield({ tasks }: {
                     {status?.ok && !allowed && !active && (
                         <div className="space-y-2 rounded-xl border border-current/15 p-3">
                             <p className="text-sm font-semibold">Unlock {title} with FocusShield</p>
-                            <p className="text-xs text-[#4B515C] dark:text-[#D6DEEB]">Activate a FocusShield subscription or start an eligible free trial.</p>
+                            <p className="text-xs">Activate a FocusShield subscription or start an eligible free trial.</p>
                             <Link to="/focus-shield#plans" className="inline-block rounded-full bg-[#2F2F2F] px-3 py-2 text-xs font-semibold text-white">View plans and free trial</Link>
                         </div>
                     )}
                     {allowed && !active && choices.length > 0 && (
                         <div className="relative">
                             <select aria-label={assistant ? "Task to focus on" : "Saved block list"} value={selected} onChange={(event) => { setSelected(event.target.value); setChecked([]); }}
-                                className="w-full appearance-none truncate rounded-lg border border-black/15 bg-white py-1.5 pl-3 pr-9 text-xs dark:border-white/15 dark:bg-[#292929] dark:text-white">
+                                className="w-full appearance-none truncate rounded-lg border border-black/15 py-1.5 pl-3 pr-9 text-xs" style={{backgroundColor: light ? "#FFFFFF" : "#292929", color: light ? "#20242B" : "#F4F5F6"}}>
                                 <option value="">{assistant ? "Choose a task" : "Choose a saved block list"}</option>
                                 {choices.map((choice) => <option key={choice.id} value={choice.id}>{"text" in choice ? choice.text : choice.name}</option>)}
                             </select>
-                            <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#4B515C] dark:text-[#D6DEEB]" />
+                            <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2" />
                         </div>
                     )}
                     {allowed && !assistant && (
@@ -149,10 +152,10 @@ export default function RoomFocusShield({ tasks }: {
                                                         setChecked((current) => enabled ? [...current, key] : current.filter((item) => item !== key));
                                                     }} />
                                                 <span className="min-w-0 flex-1 truncate" title={label}>{label}</span>
-                                                <span className="text-xs text-[#4B515C] dark:text-[#D6DEEB]">{kind}</span>
+                                                <span className="text-xs">{kind}</span>
                                             </label>
                                         ))}
-                                        {!entries.length && <p className="px-2 text-xs text-[#4B515C] dark:text-[#D6DEEB]">{blockList ? "No entries in this list." : "Choose a saved list to see its entries."}</p>}
+                                        {!entries.length && <p className="px-2 text-xs">{blockList ? "No entries in this list." : "Choose a saved list to see its entries."}</p>}
                                     </fieldset>
                                 );
                             })}
@@ -203,7 +206,7 @@ export default function RoomFocusShield({ tasks }: {
                                     <input aria-label="Repeat start" type="time" value={repeatStart} onChange={event => setRepeatStart(event.target.value)} />
                                     <input aria-label="Repeat end" type="time" value={repeatEnd} onChange={event => setRepeatEnd(event.target.value)} />
                                 </div>
-                                <p className="mt-1 text-[#4B515C] dark:text-[#D6DEEB]">Applies when you save a new list.</p>
+                                <p className="mt-1">Applies when you save a new list.</p>
                             </details>
                             <label className="flex cursor-pointer items-center justify-between rounded-lg border border-current/15 px-3 py-2 text-xs font-semibold">
                                 Locked mode
@@ -244,7 +247,7 @@ export default function RoomFocusShield({ tasks }: {
                 <span>{title}</span>
             </button>
             {open && (
-                <div className="absolute right-0 top-full z-30 mt-1 w-[min(15rem,70vw)] rounded-xl bg-white p-3 text-[#20242B] ring-1 ring-black/10 dark:bg-[#232323] dark:text-[#F4F5F6] dark:ring-white/15">
+                <div className="absolute right-0 top-full z-30 mt-1 w-[min(15rem,70vw)] rounded-xl p-3 ring-1 ring-black/10" style={{backgroundColor: light ? "#FFFFFF" : "#232323"}}>
                     {panelContent}
                 </div>
             )}

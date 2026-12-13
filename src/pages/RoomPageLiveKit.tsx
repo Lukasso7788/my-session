@@ -20531,19 +20531,19 @@ export function RoomPageLiveKit({
       data-panel-theme={sidePanelTheme}
       style={{ colorScheme: sidePanelTheme }}
     >
-      {rightPanelOpen && rightTab === "ai" && <RoomAIPanel onClose={() => openRightTab(null)} />}
+      {rightPanelOpen && rightTab === "ai" && <RoomAIPanel theme={sidePanelTheme} onClose={() => openRightTab(null)} />}
       {rightPanelOpen && rightTab === "focusshield" && (
         <>
           <div className={`${roomPanelHeaderClass} flex items-center justify-between border-b ${sidePanelIsLight ? "border-[#D8D0D0] bg-[#F3F1F1]" : "border-[#343434] bg-[#232323]"}`}>
-            <span className="inline-flex items-center gap-2 font-inter font-semibold">
+            <span style={{color: sidePanelIsLight ? "#20242B" : "#F4F5F6"}} className="inline-flex items-center gap-2 font-inter font-semibold">
               <span aria-hidden="true" className="h-4 w-4 bg-current [mask:url(/icons/focusshield-control.png)_center/contain_no-repeat]" />
               FocusShield
             </span>
-            <button type="button" aria-label="Close FocusShield panel"
+            <button type="button" aria-label="Close FocusShield panel" style={{color: sidePanelIsLight ? "#20242B" : "#F4F5F6"}}
               className="grid h-8 w-8 place-items-center rounded-[10px] bg-black/10 hover:bg-black/15 dark:bg-white/10 dark:hover:bg-white/20"
               onClick={() => openRightTab(null)}>&times;</button>
           </div>
-          <RoomFocusShield />
+          <RoomFocusShield theme={sidePanelTheme} />
         </>
       )}
       {rightTab === "participants" && (
