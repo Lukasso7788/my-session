@@ -36,8 +36,8 @@
     "pageType": "use-case",
     "cluster": "body-doubling",
     "title": "Body Doubling App for Live Focus | MySession",
-    "metaDescription": "Try a browser-based body doubling app with live rooms.",
-    "h1": "A body doubling app for real work",
+    "metaDescription": "See how MySession’s body doubling app works, from choosing a live room to tracking your tasks and following a shared focus timer.",
+    "h1": "MySession body doubling app",
     "heroDescription": "MySession is a browser-based place to work alongside real people. Choose a live room, name your task, and use the shared focus block to begin.",
     "primaryKeyword": "body doubling app",
     "secondaryKeywords": ["online body doubling app", "virtual body doubling app", "body doubling platform"],
@@ -46,17 +46,17 @@
     "imageAlt": "Hands type beside two open laptops at a desk and the words A room to begin",
     "sections": [
       {
-        "heading": "What you do in the app",
+        "heading": "Find a live room or plan a session",
         "body": [
           "Choose an available room when you want to start now, or select a scheduled group session when a fixed start time helps you show up. Everyone brings their own work: writing, admin, studying, design, or anything else that benefits from a protected interval.",
           "Inside the room, add a concrete intention and keep your personal tasks visible. The shared timeline shows when the group is focusing, breaking, or checking in. You do not need to coordinate a shared project with the other people there."
         ]
       },
       {
-        "heading": "Live company, not a prerecorded video",
+        "heading": "Keep your next action visible in the Tasks panel",
         "body": [
-          "MySession's body doubling is a live group experience. Other participants are doing their own work at the same time, and the room gives everyone the same start and finish. That is different from playing a study video in the background or using a solo timer.",
-          "The check-in is a chance to say what moved forward, not a test of how much you produced. If the first task took longer than expected, record the next action and choose another block when you are ready."
+          "Open Tasks in the room and add the next action you want to take. You can keep tasks private or share them with the room. Highlight one task so it stays visible while you work.",
+          "At the next break, mark what you finished and update the task if your plan changed. The shared timeline shows when to focus and when to pause."
         ],
         "bullets": ["Live group presence", "Personal intentions and task list", "Shared session stages and timer", "Scheduled sessions and always-open rooms"]
       },
@@ -68,24 +68,24 @@
         ]
       },
       {
-        "heading": "Start with one small action",
+        "heading": "Join from your device",
         "body": [
-          "You do not need a perfect plan. Open the session list, pick a room, write down the next visible step, and work beside people who are also making progress on their own tasks. If you want the method explained first, read the body doubling guide; if you are ready, join a room."
+          "On a computer, open MySession in your browser or use MySession Desktop. On Android, use the MySession app to enter rooms. Check the room rules before joining so you know whether to turn on your camera or share your screen."
         ]
       }
     ],
     "faqItems": [
-      {"question": "Do I have to download an app?", "answer": "No. MySession runs in your browser, so you can open a live room without installing a native mobile app."},
+      {"question": "Do I have to download an app?", "answer": "You can join from a supported desktop browser without a download. On Android, joining rooms requires the MySession Android app."},
       {"question": "Is this only for people with ADHD?", "answer": "No. People use body doubling for many kinds of independent work. It is a focus technique, not medical treatment."},
       {"question": "Will other people see my work?", "answer": "You control what task details you share. Check each room's camera or screen-sharing rules before joining."}
     ],
-    "relatedPageSlugs": ["body-doubling", "virtual-coworking", "focus-session-25-minutes"],
+    "relatedPageSlugs": ["body-doubling", "body-doubling-online", "virtual-coworking", "focus-session-25-minutes"],
     "ctaVariant": "try",
     "indexable": true,
     "sitemapPriority": 0.8,
     "changeFrequency": "monthly",
     "createdAt": "2026-10-10",
-    "updatedAt": "2026-10-10"
+    "updatedAt": "2026-12-14"
   },
   {
     "slug": "body-doubling",
@@ -109,7 +109,7 @@
       {"question":"Do participants need to work on the same task?","answer":"No. Everyone can work independently while sharing a focused time block."},
       {"question":"Where can I learn how body doubling works?","answer":"Read the detailed What Is Body Doubling guide linked on this page."}
     ],
-    "relatedPageSlugs": ["body-doubling-app","body-doubling-for-adhd","virtual-coworking"],
+    "relatedPageSlugs": ["body-doubling-app","body-doubling-online","body-doubling-for-adhd","virtual-coworking"],
     "ctaVariant": "join",
     "indexable": true,
     "sitemapPriority": 0.9,
@@ -122,10 +122,10 @@
     "route": "/body-doubling-online",
     "pageType": "use-case",
     "cluster": "body-doubling",
-    "title": "Body Doubling Online: Free, Virtual Sessions | MySession",
-    "metaDescription": "Try body doubling online for free. Join a virtual focus room, name one task, and work beside real people: group, one-on-one and 24/7 rooms in your browser.",
+    "title": "Body Doubling Online: How to Get Started | MySession",
+    "metaDescription": "Learn how to try body doubling online, choose between a live group and a one-on-one partner, and set up your first focus session.",
     "h1": "Body doubling online",
-    "heroDescription": "Join a live virtual room, say what you are working on, and start next to people doing the same with their own tasks. Free to start, right in your browser.",
+    "heroDescription": "Join a live virtual room, say what you are working on, and start next to people doing the same with their own tasks. Start with one short block and see whether working alongside someone helps you get going.",
     "primaryKeyword": "body doubling online",
     "secondaryKeywords": [
       "free body doubling",
@@ -154,7 +154,7 @@
       {
         "heading": "Free body doubling: what you can use today",
         "body": [
-          "You can start body doubling on MySession for free, with no credit card. Payments are optional right now. As attendance grows, the free plan may get weekly session or hour limits; the pricing page always shows the current rules before anything changes for you.",
+          "New MySession accounts get a 21-day free trial with no credit card required. See the pricing page for options after the trial.",
           "Starting free lets you test the format before deciding anything: join a few sessions, see which length and time of day suit you, and keep the routine only if it actually helps you get work done."
         ]
       },
@@ -203,7 +203,7 @@
     "faqItems": [
       {
         "question": "Is online body doubling on MySession free?",
-        "answer": "Yes, you can start for free with no credit card. Payments are optional right now; if free limits are introduced as attendance grows, the pricing page will show them."
+        "answer": "Yes. New accounts can try MySession for 21 days without a credit card."
       },
       {
         "question": "Do I need to turn on my camera?",
@@ -233,7 +233,7 @@
     "sitemapPriority": 0.9,
     "changeFrequency": "monthly",
     "createdAt": "2026-10-14",
-    "updatedAt": "2026-10-14"
+    "updatedAt": "2026-12-14"
   },
   {
     "slug":"body-doubling-for-adhd","route":"/body-doubling-for-adhd","pageType":"use-case","cluster":"body-doubling","title":"Body Doubling for ADHD | MySession","metaDescription":"A practical, non-clinical guide to ADHD body doubling: reduce start friction, create gentle accountability, and choose a focus session that fits.","h1":"Body doubling for ADHD","heroDescription":"A shared focus room can provide an external starting cue and gentle accountability when a task feels hard to begin alone.","primaryKeyword":"body doubling for ADHD","secondaryKeywords":["ADHD body double","ADHD focus sessions","online accountability"],"searchIntent":"informational-commercial","sections":[{"heading":"What it can help with","body":["Body doubling can be useful when intention is present but activation is difficult. The other participant is not monitoring you; their presence supplies a stable context for doing the task."],"bullets":["Starting an avoided task","Returning after distraction","Defining a realistic work block","Closing the session with a clear next step"]},{"heading":"A low-pressure way to try it","body":["Pick a task small enough to describe in one sentence. Join a 25- or 50-minute room, state that intention, and avoid expanding the plan during the block.","This is a productivity technique rather than a diagnosis or treatment. Professional care remains important when symptoms affect health or daily functioning."]},{"heading":"Structure without micromanagement","body":["MySession combines intentions, visible tasks, stage cues, chat and optional room sound. These tools create structure while leaving each participant in control of their own work."]}],"faqItems":[{"question":"Is ADHD body doubling therapy?","answer":"No. It is a practical accountability technique and not a substitute for medical or psychological care."},{"question":"What session length should I start with?","answer":"A 25-minute session is a useful low-friction first test. Choose longer blocks when the task already has momentum."}],"relatedPageSlugs":["body-doubling","body-doubling-for-procrastination","focus-session-25-minutes"],"ctaVariant":"try","indexable":true,"sitemapPriority":0.9,"changeFrequency":"monthly","createdAt":"2026-07-29","updatedAt":"2026-07-29"},

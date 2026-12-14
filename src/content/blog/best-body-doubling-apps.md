@@ -60,7 +60,7 @@ Drop-in rooms are the closest thing to walking into a library. **MySession's alw
 
 Ask three questions. Do you need someone expecting you at a set time? Choose a booked format. Do you want someone to lead the session? Choose a hosted or guided group. Do you mostly need to start the moment you feel ready? Choose a drop-in room. Then check two practical details: whether the camera rule fits your space, which our guide to [camera on or off](/blog/body-doubling-camera-on-or-off) covers, and whether the free option is enough for a fair test.
 
-If you want to try a room today, MySession's [body doubling app](/body-doubling-app) runs in your browser and the Free plan covers your first 15 sessions.
+If you want to try a room today, MySession's [body doubling app](/body-doubling-app) runs in your browser and new accounts get a 21-day free trial.
 
 ## Frequently asked questions
 
