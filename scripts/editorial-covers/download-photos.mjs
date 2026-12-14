@@ -13,7 +13,7 @@ await mkdir(output, { recursive: true });
 
 for (const source of sources) {
   if (source.kind === "screenshot") continue;
-  const filename = path.join(output, `${source.slug}.jpg`);
+  const filename = path.join(output, `${source.photoSlug || source.slug}.jpg`);
   const existing = await stat(filename).catch(() => null);
   if (existing?.size > 20_000 && source.slug !== refreshSlug) {
     console.log(`[covers:photos] ${source.slug}: already present`);

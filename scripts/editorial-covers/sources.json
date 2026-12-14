@@ -370,5 +370,57 @@
     "subline": "",
     "number": "",
     "theme": "paper"
+  },
+  {
+    "slug": "how-to-make-yourself-study",
+    "photoId": 9572688,
+    "photographer": "Tima Miroshnichenko",
+    "sourcePage": "https://www.pexels.com/photo/college-students-studying-in-a-library-9572688/",
+    "photoDescription": "Students study with books and laptops at a library table",
+    "category": "STUDY",
+    "headline": "Start with five minutes.",
+    "subline": "A focus ladder for getting into study mode.",
+    "number": "30",
+    "theme": "sky",
+    "photoSlug": "body-doubling-study-session-routine"
+  },
+  {
+    "slug": "help-students-with-procrastination",
+    "photoId": 8546552,
+    "photographer": "Kaboompics",
+    "sourcePage": "https://www.pexels.com/photo/two-women-discussing-and-writing-on-notebook-8546552/",
+    "photoDescription": "Two women discuss a plan while writing in a notebook",
+    "category": "STUDY",
+    "headline": "Make the first step smaller.",
+    "subline": "A practical guide for teachers and advisers.",
+    "number": "31",
+    "theme": "paper",
+    "photoSlug": "accountability-partner-vs-body-double"
+  },
+  {
+    "slug": "writing-procrastination",
+    "photoId": 4442109,
+    "photographer": "Antoni Shkraba",
+    "sourcePage": "https://www.pexels.com/photo/a-woman-writing-on-a-notebook-4442109/",
+    "photoDescription": "A woman writes in a notebook beside her laptop and coffee",
+    "category": "PRODUCTIVITY",
+    "headline": "Get the draft moving.",
+    "subline": "A small start for the page you keep avoiding.",
+    "number": "32",
+    "theme": "paper",
+    "photoSlug": "how-to-start-a-focus-session-when-stuck"
+  },
+  {
+    "slug": "productivity-working-from-home",
+    "photoId": 36713180,
+    "photographer": "Vitaly Gariev",
+    "sourcePage": "https://www.pexels.com/photo/young-woman-working-remotely-on-laptop-with-headphones-36713180/",
+    "photoDescription": "A woman works remotely at a laptop with headphones",
+    "category": "REMOTE WORK",
+    "headline": "Protect your first block.",
+    "subline": "A practical reset for working from home.",
+    "number": "33",
+    "theme": "indigo",
+    "photoSlug": "remote-work-accountability-without-meetings"
   }
 ]

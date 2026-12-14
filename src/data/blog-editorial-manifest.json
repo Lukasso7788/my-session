@@ -1,5 +1,77 @@
 [
   {
+    "slug": "productivity-working-from-home",
+    "title": "Why You Feel Unproductive Working From Home and What to Change",
+    "excerpt": "Protect your first focus block when working from home.",
+    "category": "Remote work",
+    "tags": [
+      "productivity working from home",
+      "focus sessions",
+      "body doubling"
+    ],
+    "seoTitle": "Productivity Working From Home | MySession",
+    "metaDescription": "Protect your first focus block when working from home.",
+    "focusKeyword": "Productivity Working From Home",
+    "coverImagePath": "/blog/editorial/productivity-working-from-home-cover.jpg",
+    "coverImageAlt": "Protect your first block. A woman works remotely at a laptop with headphones",
+    "markdownFile": "productivity-working-from-home.md",
+    "publishedAt": "2026-12-14T09:00:00.000Z"
+  },
+  {
+    "slug": "writing-procrastination",
+    "title": "How to Deal With Procrastination When Writing",
+    "excerpt": "Get a stalled draft moving with a five-minute start.",
+    "category": "Productivity",
+    "tags": [
+      "writing procrastination",
+      "focus sessions",
+      "body doubling"
+    ],
+    "seoTitle": "Writing Procrastination | MySession",
+    "metaDescription": "Get a stalled draft moving with a five-minute start.",
+    "focusKeyword": "Writing Procrastination",
+    "coverImagePath": "/blog/editorial/writing-procrastination-cover.jpg",
+    "coverImageAlt": "Get the draft moving. A woman writes in a notebook beside her laptop and coffee",
+    "markdownFile": "writing-procrastination.md",
+    "publishedAt": "2026-12-14T09:00:00.000Z"
+  },
+  {
+    "slug": "help-students-with-procrastination",
+    "title": "How to Help Students With Time Management and Procrastination",
+    "excerpt": "Help students start and plan smaller checkpoints.",
+    "category": "Studying",
+    "tags": [
+      "help students with procrastination",
+      "focus sessions",
+      "body doubling"
+    ],
+    "seoTitle": "Help Students With Procrastination | MySession",
+    "metaDescription": "Help students start and plan smaller checkpoints.",
+    "focusKeyword": "Help Students With Procrastination",
+    "coverImagePath": "/blog/editorial/help-students-with-procrastination-cover.jpg",
+    "coverImageAlt": "Make the first step smaller. Two women discuss a plan while writing in a notebook",
+    "markdownFile": "help-students-with-procrastination.md",
+    "publishedAt": "2026-12-14T09:00:00.000Z"
+  },
+  {
+    "slug": "how-to-make-yourself-study",
+    "title": "How to Make Yourself Sit Down and Study",
+    "excerpt": "Start studying with a five-minute focus ladder.",
+    "category": "Studying",
+    "tags": [
+      "make yourself study",
+      "focus sessions",
+      "body doubling"
+    ],
+    "seoTitle": "Make Yourself Study | MySession",
+    "metaDescription": "Start studying with a five-minute focus ladder.",
+    "focusKeyword": "Make Yourself Study",
+    "coverImagePath": "/blog/editorial/how-to-make-yourself-study-cover.jpg",
+    "coverImageAlt": "Start with five minutes. Students study with books and laptops at a library table",
+    "markdownFile": "how-to-make-yourself-study.md",
+    "publishedAt": "2026-12-14T09:00:00.000Z"
+  },
+  {
     "slug": "studystream-alternatives",
     "title": "StudyStream Alternatives: Find an Online Study Room That Fits You",
     "excerpt": "Compare MySession, Focusmate, and Flow Club by room format, accountability, camera expectations, and access.",

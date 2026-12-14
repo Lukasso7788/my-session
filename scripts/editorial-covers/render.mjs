@@ -5,7 +5,12 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
-const sources = JSON.parse(await readFile(path.join(root, "sources.json"), "utf8"));
+const catalog = JSON.parse(await readFile(path.join(root, "sources.json"), "utf8"));
+const requested = process.argv.slice(2);
+for (const slug of requested) {
+  if (!catalog.some((source) => source.slug === slug)) throw new Error(`Unknown cover slug: ${slug}`);
+}
+const sources = requested.length ? catalog.filter((source) => requested.includes(source.slug)) : catalog;
 const template = await readFile(path.join(root, "cover-template.html"), "utf8");
 const compositions = path.join(root, "compositions");
 const destination = path.resolve(root, "../../public/blog/editorial");
@@ -19,7 +24,9 @@ function escapeHtml(value) {
 
 function materialize(source) {
   if (!/^[a-z0-9-]+$/.test(source.slug)) throw new Error(`Unsafe slug: ${source.slug}`);
-  return template.replace(/{{(category|theme|slug|photoDescription|headline|subline|number|footerLabel)}}/g, (_, key) => escapeHtml(key === "footerLabel" ? source.footerLabel || "EDITORIAL GUIDE" : source[key]));
+  const photoSlug = source.photoSlug || source.slug;
+  if (!/^[a-z0-9-]+$/.test(photoSlug)) throw new Error(`Unsafe photo slug: ${photoSlug}`);
+  return template.replace(/{{(category|theme|photoSlug|photoDescription|headline|subline|number|footerLabel)}}/g, (_, key) => escapeHtml(key === "footerLabel" ? source.footerLabel || "EDITORIAL GUIDE" : key === "photoSlug" ? photoSlug : source[key]));
 }
 
 function sleep(ms) { return new Promise((resolve) => setTimeout(resolve, ms)); }
@@ -72,7 +79,7 @@ await mkdir(compositions, { recursive: true });
 await mkdir(destination, { recursive: true });
 for (const source of sources) {
   if (source.kind === "screenshot") continue;
-  await readFile(path.join(root, "photos", `${source.slug}.jpg`));
+  await readFile(path.join(root, "photos", `${source.photoSlug || source.slug}.jpg`));
   await writeFile(path.join(compositions, `${source.slug}.html`), materialize(source), "utf8");
 }
 

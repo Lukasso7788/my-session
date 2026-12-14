@@ -2311,3 +2311,11 @@ Without the Resend variables the old Plunk all-active path runs unchanged.
 Tests: `node --test api/_lib/resend.test.mjs api/_lib/dailyScheduleRotation.test.mjs`
 plus the earlier email tests. Check the first scheduled run with a read-only
 ledger query for `resend_id like 'resend:%'` after 07:00 Kyiv.
+
+## Four practical blog guides, December 14, 2026
+
+The blog ships four bundled English articles on getting started with studying, advising students who procrastinate, starting a writing draft, and staying productive while working from home. Each links to /sessions with a concrete task to bring. The study guide describes the 5, 5, 10, 15, 20 and 25-minute ladder with check-ins. The remote-work guide includes budget reconciliation as an example task.
+
+The manifests, Markdown, and cover sources are in src/data/blog-editorial-manifest.json, src/content/blog/, and scripts/editorial-covers/. Public routes use /blog/<slug> and are pre-rendered by scripts/prerender-blog.mjs. The SEO asset generator includes them in public and dist sitemap-guides.xml. Existing Pexels source JPEGs are shared via photoSlug with source-page credits rendered into the articles. The HTML cover compositions use the Inter assets in public/fonts/ and render to 1200 by 630 JPEGs in public/blog/editorial/.
+
+Run node scripts/editorial-covers/render.mjs followed by any cover slugs to render only those covers. Run npm run build to generate sitemap assets and verify cover sizes, photo credits, links, canonical URLs and BlogPosting metadata. The deployment uses the normal production pipeline from main and requires no database, environment or API changes.
