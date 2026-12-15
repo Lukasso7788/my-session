@@ -341,3 +341,6 @@ Updated FocusShieldPage installer URL/version/instructions from0.4.30 to0.4.31. 
 User requested stronger red Stop. Download version/URL/instructions updated0.4.31->0.4.32. Desktop57ff5e6 solid red #df4056/white text+icon and12px corners, Electron UI smoke PASS. Prior0.4.31 release and production dpl_D5zgPs8MDZZ1pnZBXbmC8nnmK5k7 now verified READY/published. Latest main preserved66792c2. No website billing logic changed.
 
 Follow-up: user selected brighter red #f04444. Skip obsolete0.4.32 draft; actual download target0.4.33, desktop sourcef084d62. Earlier local0.4.32 website commit was never pushed/deployed.
+
+## 2026-12-15 — production download repair
+Production page referenced0.4.33 while GitHub release remained a draft. Published existing immutable0.4.33 only after verifying all local+remote SHA256/sizes against manifest sourcef084d62 and release body. No binaries rebuilt/overwritten; old app feed untouched. Canonical asset URL has cached404 from unpublished period; ?download=1 returns206/MZ anonymously. Updated existing href with ?download=1 to bypass negative cache immediately. latest/download/latest.yml now public0.4.33. Actual full-release distribution is544472900 bytes; SHA2569f45b4548953d93a37c7b40a93aa094f121e726ba1b11713a8e4e24be81a4637. No billing changes. Preserve current main public content before deployment.
