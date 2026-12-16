@@ -15,6 +15,7 @@ const SWITCHER_BOTTOM_MARGIN = 24;
 type Props = {
   infiniteRoomsIntro: ReactNode;
   alwaysOpenCards: ReactNode[];
+  featuredLiveCard?: ReactNode;
   scheduledGroups: {
     key: string;
     label: string;
@@ -52,6 +53,7 @@ function SessionCardStack({ cards }: { cards: ReactNode[] }) {
 export default function UnifiedSessionsLayout({
   infiniteRoomsIntro,
   alwaysOpenCards,
+  featuredLiveCard,
   scheduledGroups,
   dateFilter,
   liveCounts,
@@ -73,7 +75,7 @@ export default function UnifiedSessionsLayout({
   const [isSwitcherSticky, setIsSwitcherSticky] = useState(false);
   const switcherSentinelRef = useRef<HTMLDivElement | null>(null);
   const [headerHeight, setHeaderHeight] = useState(80);
-  const hasSessions = alwaysOpenCards.length > 0 || scheduledGroups.some((group) => group.cards.length > 0);
+  const hasSessions = !!featuredLiveCard || alwaysOpenCards.length > 0 || scheduledGroups.some((group) => group.cards.length > 0);
 
   useLayoutEffect(() => {
     const header = document.querySelector("header");
@@ -199,6 +201,17 @@ export default function UnifiedSessionsLayout({
                   <SessionsDateFilter value={dateFilter} onChange={onDateChange} weeksAhead={3} />
                 </div>
 
+                {featuredLiveCard && (
+                  <section aria-labelledby="featured-live-heading" className="mb-8 md:mb-10">
+                    <div className="mb-4 flex items-center gap-2">
+                      <span aria-hidden className="h-2 w-2 rounded-full bg-[#EF4444]" />
+                      <h3 id="featured-live-heading" className="text-[14px] font-semibold text-[#2F2F2F]">Featured live session</h3>
+                      <span className="text-[12px] text-[#777]">Most people focusing now</span>
+                    </div>
+                    <SessionCardStack cards={[featuredLiveCard]} />
+                  </section>
+                )}
+
                 {schedulePreviewContent ?? (scheduledGroups.length > 0 ? (
                   <div className="space-y-8 md:space-y-10">
                     {scheduledGroups.map((group) => (
@@ -221,7 +234,7 @@ export default function UnifiedSessionsLayout({
                       </section>
                     ))}
                   </div>
-                ) : (
+                ) : !featuredLiveCard ? (
                   <div className="rounded-[24px] px-3 py-3 md:border md:border-[#DBD8D8] md:p-8">
                     <div className="p-2 text-center">
                       <p className="mb-4 text-sm text-slate-600">
@@ -230,7 +243,7 @@ export default function UnifiedSessionsLayout({
                       {emptyAction}
                     </div>
                   </div>
-                ))}
+                ) : null)}
               </section>
               )}
             </div>

@@ -4,6 +4,7 @@ const DEBUG = false;
 import { lazy, Suspense, useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import SessionCard from "../components/SessionCard";
+import { pickFeaturedLiveSession } from "../lib/featuredLiveSession";
 import ActiveBanModal from "../components/ActiveBanModal";
 import SessionsNoticeBar, { type SessionsNotice } from "../components/SessionsNoticeBar";
 import { prioritySlotsFor } from "../lib/hostPrioritySlots";
@@ -2618,6 +2619,13 @@ const visibleSessions = useMemo(() => {
   );
 
   const schedulePreview = import.meta.env.DEV && searchParams.get("preview") === "schedule";
+  const [scheduleNow, setScheduleNow] = useState(Date.now);
+  useEffect(() => {
+    const refresh = () => setScheduleNow(Date.now());
+    const timer = window.setInterval(refresh, 15_000);
+    window.addEventListener("focus", refresh);
+    return () => { window.clearInterval(timer); window.removeEventListener("focus", refresh); };
+  }, []);
   const previewStart = (minutes: number) => new Date(Date.now() + minutes * 60_000).toISOString();
   const previewRoom = privacyFilteredSessions.find((session) => resolveSessionType(session) === "infinite");
   const listingSessions = schedulePreview && previewRoom ? [
@@ -2641,11 +2649,14 @@ const visibleSessions = useMemo(() => {
   const scheduled = listingSessions
     .filter((session) => resolveSessionType(session) === "group")
     .map((session) => ({
-      start: session.start_time || "",
       end: Date.parse(session.start_time || "") + (Number(session.duration_minutes) || 100) * 60_000,
-      card: renderSessionCard(session, true),
+      sessionId: String(session.id),
+      startsAt: Date.parse(session.start_time || ""),
+      endsAt: Date.parse(session.start_time || "") + Number(session.duration_minutes || 0) * 60_000,
+      online: Number(session.live_count || 0),
+      start: session.start_time || "", card: renderSessionCard(session, true),
     }));
-  const now = Date.now();
+  const now = scheduleNow;
   for (const room of alwaysOpen) {
     const seen = new Set<string>();
     const windows = [
@@ -2668,6 +2679,7 @@ const visibleSessions = useMemo(() => {
       if (seen.has(key)) continue;
       seen.add(key);
       scheduled.push({
+        sessionId: String(room.id), startsAt: start, endsAt: end, online: Number(room.live_count || 0),
         start: new Date(start).toISOString(),
         end,
         card: renderSessionCard(room, true, {
@@ -2684,8 +2696,16 @@ const visibleSessions = useMemo(() => {
     }
   }
   scheduled.sort((a, b) => (a.start ? Date.parse(a.start) : Infinity) - (b.start ? Date.parse(b.start) : Infinity));
+  const featuredLiveSession = pickFeaturedLiveSession([
+    ...scheduled,
+    ...alwaysOpen.map((room) => ({
+      sessionId: String(room.id), startsAt: -Infinity, endsAt: Infinity, end: Infinity,
+      online: Number(room.live_count || 0), start: "", card: renderSessionCard(room),
+    })),
+  ], now);
   const groups = new Map<string, typeof scheduled>();
   for (const entry of scheduled) {
+    if (featuredLiveSession && entry.sessionId === featuredLiveSession.sessionId && entry.startsAt <= now && now < entry.endsAt) continue;
     const key = entry.start ? toLocalYMDFromISO(entry.start) || "__undated__" : "__undated__";
     if (!isAllDatesValue(dateFilter) && key !== dateFilter) continue;
     const items = groups.get(key) || [];
@@ -2742,6 +2762,7 @@ const visibleSessions = useMemo(() => {
               </>
             )}
             alwaysOpenCards={alwaysOpen.map((room) => renderSessionCard(room))}
+            featuredLiveCard={featuredLiveSession?.card}
             scheduledGroups={scheduledGroups}
             dateFilter={isAllDatesValue(dateFilter) ? null : dateFilter}
             onDateChange={setDateFilter}
