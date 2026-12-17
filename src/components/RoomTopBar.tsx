@@ -1,8 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import "./room-appearance.css";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { SessionStageBar } from "./SessionStageBar";
 import { RoomStageTimer } from "./RoomStageTimer";
 import { Icon, ParticipantsSmartIcon, type RoomTheme } from "./VideoControls";
-import { Pencil } from "lucide-react";
+import { Moon, Pencil, Sun } from "lucide-react";
+
+export type RoomAppearance = RoomTheme | "winter";
 
 type HostProfile = {
     id: string;
@@ -45,6 +48,8 @@ type RoomTopBarProps = {
     onStepDownAsHost?: () => void;
 
     onToggleTheme: () => void;
+    appearance?: RoomAppearance;
+    onAppearanceChange?: (appearance: RoomAppearance) => void;
     onOpenHostProfile?: () => void;
 
     onHoverStage?: (s: Stage | null) => void;
@@ -95,6 +100,8 @@ export default function RoomTopBar(props: RoomTopBarProps) {
         onStepInAsHost,
         onStepDownAsHost,
         onToggleTheme,
+        appearance,
+        onAppearanceChange,
         onOpenHostProfile,
         onHoverStage,
         canEditTimeline = false,
@@ -181,6 +188,24 @@ export default function RoomTopBar(props: RoomTopBarProps) {
         "absolute top-[2px] w-[26px] h-[26px] rounded-full shadow-md transition-transform bg-white flex items-center justify-center";
 
     const thumbTranslate = isLight ? "translateX(0px)" : "translateX(52px)";
+
+    const appearanceOptions = ["light", "winter", "dark"] as const;
+    const currentAppearance = appearance ?? theme;
+    const renderAppearanceSwitch = () => (
+        <div className="room-appearance-switch" role="group" aria-label="Room theme"
+            data-appearance={currentAppearance} style={{ "--appearance-position": appearanceOptions.indexOf(currentAppearance) } as CSSProperties}>
+            <span className="room-appearance-thumb" aria-hidden="true" />
+            {appearanceOptions.map((option) => (
+                <button key={option} type="button" aria-label={`${option} room theme`}
+                    aria-pressed={currentAppearance === option} title={option}
+                    onClick={() => onAppearanceChange?.(option)}>
+                    {option === "winter"
+                        ? <span className="room-appearance-snowflake" aria-hidden="true" />
+                        : option === "light" ? <Sun size={14} aria-hidden="true" /> : <Moon size={14} aria-hidden="true" />}
+                </button>
+            ))}
+        </div>
+    );
 
     const normalizedSessionTitle = String(sessionTitle || "").trim().toLowerCase();
     const effectiveSilentRoom =
@@ -299,7 +324,7 @@ export default function RoomTopBar(props: RoomTopBarProps) {
             // The room tooltip extends below this bar. Lift the whole stacking
             // context above the later video grid; its own z-index cannot escape
             // this isolated parent, but fixed room overlays remain above z-60.
-            className={`ms-room-topbar font-inter relative isolate z-[60] flex min-w-0 w-full rounded-2xl overflow-visible ${topBarBg}`}
+            data-room-tone={theme} className={`ms-room-topbar font-inter relative isolate z-[60] flex min-w-0 w-full rounded-2xl overflow-visible ${topBarBg}`}
         >
             {/* No inner padding: the bar has no border and blends into the room, so padding was only lost space. */}
             <div className="min-w-0 flex-1 overflow-visible">
@@ -375,7 +400,7 @@ export default function RoomTopBar(props: RoomTopBarProps) {
                         <div className="relative z-10 hidden lg:flex items-center gap-2 shrink-0">
                             {showTimer && <RoomStageTimer theme={theme} remainingTime={remainingTime} currentStage={currentStage} />}
 
-                            <button
+                            {onAppearanceChange ? renderAppearanceSwitch() : (<button
                                 onClick={onToggleTheme}
                                 className={`${switchTrack} ${switchTrackCls}`}
                                 title="Toggle theme"
@@ -392,7 +417,7 @@ export default function RoomTopBar(props: RoomTopBarProps) {
                                         className="w-4 h-4 text-black/80"
                                     />
                                 </div>
-                            </button>
+                            </button>)}
 
                             {renderMobileMusicMute()}
 
@@ -421,7 +446,7 @@ export default function RoomTopBar(props: RoomTopBarProps) {
                             {isInfiniteRoom && renderInfiniteHostControl(false)}
                         </div>
                     <div className="relative z-10 flex shrink-0 items-center gap-1.5 lg:hidden">
-                        <button
+                        {onAppearanceChange ? renderAppearanceSwitch() : (<button
                             onClick={onToggleTheme}
                             className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl border ${switchTrackCls}`}
                             title="Toggle theme"
@@ -431,7 +456,7 @@ export default function RoomTopBar(props: RoomTopBarProps) {
                             <span className="grid h-5 w-5 place-items-center rounded-full bg-white">
                                 <Icon name={isLight ? "theme-sun" : "theme-moon"} theme={theme} className="h-3.5 w-3.5" />
                             </span>
-                        </button>
+                        </button>)}
 
                         {renderMobileMusicMute()}
 

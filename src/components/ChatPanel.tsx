@@ -28,7 +28,8 @@ import {
     Trash2,
     X,
 } from "lucide-react";
-import { defaultAvatarUrl } from "../lib/defaultAvatar";
+import "./room-appearance.css";
+import { defaultAvatarUrl, initialsOf } from "../lib/defaultAvatar";
 
 type RoomTheme = "dark" | "light";
 
@@ -113,6 +114,18 @@ function avatarFromProfile(profile?: Profile | null) {
     return (
         profile?.avatar_url ||
         defaultAvatarUrl(profile?.full_name)
+    );
+}
+
+function ChatMessageAvatar({ message, attrs }: { message: { profile?: Profile | null }; attrs: React.HTMLAttributes<HTMLElement> }) {
+    const size = "h-7 w-7 shrink-0 rounded-full";
+    if (message.profile?.avatar_url) {
+        return <img {...attrs} src={message.profile.avatar_url} className={`${size} object-cover`} alt="" />;
+    }
+    return (
+        <span {...attrs} aria-hidden="true" className={`${size} room-avatar-initials chat-avatar-initials grid place-items-center text-[12px] leading-none`}>
+            {initialsOf(message.profile?.full_name || "")}
+        </span>
     );
 }
 
@@ -760,12 +773,7 @@ function MessageCardInner({
             }
         >
             {!mine && (
-                <img
-                    src={avatarFromProfile(msg.profile)}
-                    {...profileHoverAttrs(msg.user_id, msg.profile?.full_name)}
-                    className="w-7 h-7 rounded-full object-cover"
-                    alt=""
-                />
+                <ChatMessageAvatar message={msg} attrs={profileHoverAttrs(msg.user_id, msg.profile?.full_name)} />
             )}
 
             <div className="max-w-[82%] min-w-0">
@@ -1270,12 +1278,7 @@ function MessageCardInner({
             </div>
 
             {mine && (
-                <img
-                    src={avatarFromProfile(msg.profile)}
-                    {...profileHoverAttrs(msg.user_id, msg.profile?.full_name)}
-                    className="w-7 h-7 rounded-full object-cover"
-                    alt=""
-                />
+                <ChatMessageAvatar message={msg} attrs={profileHoverAttrs(msg.user_id, msg.profile?.full_name)} />
             )}
         </div>
     );

@@ -2329,3 +2329,11 @@ The settings overview uses a single white surface. Section headings and spacing 
 Settings navigation labels and section headings use semibold weight.
 The Settings page title uses 24 pixels on narrow screens and 30 pixels on larger screens.
 Notifications was retraced from the updated attachment with Vectorize smoothing set to 36 and exported as public/icons/settings-notifications.svg.
+
+## Winter room appearance
+
+RoomTopBar exposes Light, Winter and Dark. RoomPageLiveKit persists the choice in room_theme and temporarily uses the dark side panel palette in Winter. room-appearance.css defines the winter colors, panel borders, tile overlays and room controls. LiveKitPiPPortal receives the same appearance. The snow overlay respects reduced motion. The focus timer and timeline use an icy accent in dark rooms.
+
+Camera-off avatars have no shadow in Winter. Video tile initials use Nunito Regular and the small chat and Team Tasks initials use Nunito Light. Fonts and their OFL license are in public/fonts/nunito. Task measurement controls activated beside Add use a high-contrast palette. The generator on TasksPageV3 reads the saved room appearance.
+
+The local preview uses real room components and fixture data. Desktop and 360 px layouts, theme switching, reduced motion and the Tasks measurement controls were checked locally. Live device selection and native PiP require a connected room.

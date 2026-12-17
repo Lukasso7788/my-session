@@ -33,7 +33,8 @@ import { getUserEntitlement } from "../lib/entitlements";
 import { hasUnlimitedAccess } from "../lib/billing";
 import { formatTaskAddedAt } from "../lib/taskAddedAt";
 import { profileHoverAttrs } from "./ProfileHoverLayer";
-import { defaultAvatarUrl } from "../lib/defaultAvatar";
+import "./room-appearance.css";
+import { defaultAvatarUrl, initialsOf } from "../lib/defaultAvatar";
 
 type RoomTheme = "dark" | "light";
 
@@ -3648,7 +3649,7 @@ export function TasksPanel({
 
       return (
         <div
-          className={shellBase}
+          className={`ms-task-measurement ${shellBase}`}
           onClick={(e) => e.stopPropagation()}
           onDoubleClick={(e) => e.stopPropagation()}
         >
@@ -5203,12 +5204,21 @@ export function TasksPanel({
                       className="flex h-7 max-w-7 shrink-0 self-center items-center overflow-hidden rounded-full bg-transparent transition-[max-width,background-color] duration-300 ease-out group-hover:max-w-[150px] group-hover:bg-black/[0.045] group-focus-within:max-w-[150px] group-focus-within:bg-black/[0.045]"
                       title={item.profiles?.full_name || "Participant"}
                     >
-                      <img
-                        src={getAvatar(item.profiles)}
-                        {...profileHoverAttrs(item.user_id, item.profiles?.full_name)}
-                        className="w-7 h-7 rounded-full object-cover shrink-0"
-                        alt=""
-                      />
+                      {item.profiles?.avatar_url ? (
+                        <img
+                          src={item.profiles.avatar_url}
+                          {...profileHoverAttrs(item.user_id, item.profiles.full_name)}
+                          className="h-7 w-7 shrink-0 rounded-full object-cover"
+                          alt=""
+                        />
+                      ) : (
+                        <span
+                          {...profileHoverAttrs(item.user_id, item.profiles?.full_name)}
+                          className="room-avatar-initials chat-avatar-initials grid h-7 w-7 shrink-0 place-items-center rounded-full text-[12px] leading-none"
+                        >
+                          {initialsOf(item.profiles?.full_name || "Participant")}
+                        </span>
+                      )}
                       <span
                         className={
                           "min-w-0 max-w-0 overflow-hidden whitespace-nowrap pl-0 pr-0 text-[12px] font-semibold font-inter opacity-0 transition-[max-width,opacity,padding] duration-300 ease-out group-hover:max-w-[110px] group-hover:pl-2 group-hover:pr-2 group-hover:opacity-100 group-focus-within:max-w-[110px] group-focus-within:pl-2 group-focus-within:pr-2 group-focus-within:opacity-100 " +
