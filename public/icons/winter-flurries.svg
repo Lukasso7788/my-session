@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="462" height="256" fill="#d4edff">
-  <path id="flake" d="M0-5V5M-4.33-2.5l8.66 5m0-5-8.66 5M-1.6-4 0-2.5 1.6-4M-1.6 4 0 2.5 1.6 4" stroke="#d4edff" stroke-linecap="round" fill="none" opacity=".45" transform="translate(45 35)"/>
-  <use href="#flake" transform="translate(214 129) scale(.78)"/>
-  <g opacity=".42"><circle cx="98" cy="179" r="1.3"/><circle cx="347" cy="63" r="1.6"/><circle cx="181" cy="81" r="1"/><circle cx="411" cy="201" r="1.1"/></g>
-  <g opacity=".24"><circle cx="142" cy="229" r="2"/><circle cx="398" cy="114" r="1"/><circle cx="31" cy="105" r="1"/><circle cx="268" cy="12" r="1.5"/></g>
-</svg>

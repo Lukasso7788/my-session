@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import "./room-appearance.css";
 import { Loader2, Plus, Trash2, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
@@ -18,9 +17,6 @@ export function GenerateTaskListDialog({ userId, onClose, onCreated }: {
   onClose: () => void;
   onCreated: (result: { plan: any; items: any[] }) => void;
 }) {
-  const [winter] = useState(() => {
-    try { return localStorage.getItem("room_theme") === "winter"; } catch { return false; }
-  });
   const dialog = useRef<HTMLDialogElement>(null);
   const lock = useRef(false);
   const alive = useRef(true);
@@ -100,7 +96,7 @@ export function GenerateTaskListDialog({ userId, onClose, onCreated }: {
   };
 
   return (
-    <dialog data-winter-generator={winter || undefined} ref={dialog} aria-labelledby="generate-list-title"
+    <dialog ref={dialog} aria-labelledby="generate-list-title"
       onCancel={(event) => { event.preventDefault(); if (!lock.current) onClose(); }}
       className="max-h-[90dvh] w-[calc(100%_-_2rem)] max-w-2xl overflow-y-auto rounded-2xl border border-[#E4E4E4] bg-white p-6 text-[#2F2F2F] shadow-xl backdrop:bg-black/40">
       <div className="flex items-center justify-between gap-4">

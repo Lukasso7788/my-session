@@ -523,7 +523,6 @@ export function SessionStageBar({
 
           return (
             <div
-              data-stage-kind={kind}
               key={(stage as any)?.id || `${index}-${displayName}`}
               className="relative h-full cursor-pointer transition-all duration-300"
               style={{
