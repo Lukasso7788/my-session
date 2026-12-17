@@ -2337,3 +2337,5 @@ RoomTopBar exposes Light, Winter and Dark. RoomPageLiveKit persists the choice i
 Camera-off avatars have no shadow in Winter. Video tile initials use Nunito Regular and the small chat and Team Tasks initials use Nunito Light. Fonts and their OFL license are in public/fonts/nunito. Task measurement controls activated beside Add use a high-contrast palette. The generator on TasksPageV3 reads the saved room appearance.
 
 The local preview uses real room components and fixture data. Desktop and 360 px layouts, theme switching, reduced motion and the Tasks measurement controls were checked locally. Live device selection and native PiP require a connected room.
+
+Winter follow-up: snowfall overlays the whole room with pointer-events disabled and honors reduced motion. The three-position switch uses the original theme-sun and theme-moon assets. Winter surface colors extend to task visibility, measurement controls, room settings, participant actions, chat, music and PiP. SessionsPage keeps live scheduled entries in their regular date groups and UnifiedSessionsLayout no longer renders a Featured section. Schedule remains the default /sessions tab.

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { SessionStageBar } from "./SessionStageBar";
 import { RoomStageTimer } from "./RoomStageTimer";
 import { Icon, ParticipantsSmartIcon, type RoomTheme } from "./VideoControls";
-import { Moon, Pencil, Sun } from "lucide-react";
+import { Pencil } from "lucide-react";
 
 export type RoomAppearance = RoomTheme | "winter";
 
@@ -201,7 +201,7 @@ export default function RoomTopBar(props: RoomTopBarProps) {
                     onClick={() => onAppearanceChange?.(option)}>
                     {option === "winter"
                         ? <span className="room-appearance-snowflake" aria-hidden="true" />
-                        : option === "light" ? <Sun size={14} aria-hidden="true" /> : <Moon size={14} aria-hidden="true" />}
+                        : <Icon name={option === "light" ? "theme-sun" : "theme-moon"} theme={currentAppearance === option ? "light" : "dark"} className="h-3.5 w-3.5 room-appearance-original-icon" alt="" />}
                 </button>
             ))}
         </div>

@@ -23694,6 +23694,7 @@ export function RoomPageLiveKit({
           >
             <div
               data-lk-admin-menu-surface="true"
+              data-room-appearance={appearance}
               className={`pointer-events-auto fixed w-[min(22rem,calc(100vw-1rem))] max-h-[min(78vh,34rem)] overflow-y-auto overflow-x-hidden rounded-2xl border shadow-2xl ${isLight
                 ? "bg-[#F3F3F3] border-[#CFCFCF] text-black/85"
                 : "bg-[#1B1B1B] border-[#2B2B2B] text-white/90"

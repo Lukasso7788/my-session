@@ -182,9 +182,10 @@ dialog[data-winter-generator] .text-red-700 { color: #ffb6b6; }
 dialog[data-winter-generator] :focus-visible { outline: 2px solid #a9dbfa; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .ms-room-page[data-room-appearance="winter"] .ms-video-stage::before {
+  .ms-room-page[data-room-appearance="winter"]:not(.ms-room-pip)::after {
     content: "";
-    position: absolute;
+    position: fixed;
+    z-index: 100;
     inset: -256px -48px 0;
     pointer-events: none;
     background: url("/icons/winter-flurries.svg") repeat;
@@ -262,12 +263,13 @@ dialog[data-winter-generator] :focus-visible { outline: 2px solid #a9dbfa; }
   border-color: #3c5870;
 }
 
-.ms-room-page[data-room-appearance="winter"] .ms-video-tile {
-  --tw-gradient-from: rgb(16 34 54 / 80%) var(--tw-gradient-from-position);
+/* The video stays untouched. Only the existing readability layers are tinted. */
+.ms-room-page[data-room-appearance="winter"] .ms-video-tile [class~="from-black/80"] {
+  background-image: linear-gradient(to top, #061324f5, #091a2ead 45%, transparent);
 }
-.ms-room-page[data-room-appearance="winter"] .ms-video-tile :is([class~="from-black/80"], [class~="from-black/90"], [class~="group-hover:from-black/90"]) {
-  --tw-gradient-from: rgb(16 34 54 / 88%) var(--tw-gradient-from-position);
-  --tw-gradient-stops: var(--tw-gradient-from), rgb(25 47 68 / 56%) var(--tw-gradient-via-position), transparent var(--tw-gradient-to-position);
+.ms-room-page[data-room-appearance="winter"] .ms-video-tile [class~="from-black/90"],
+.ms-room-page[data-room-appearance="winter"] .ms-video-tile:hover [class~="group-hover:from-black/90"] {
+  background-image: linear-gradient(to top, #061324fa, #091a2ee8 48%, #0b203658);
 }
 .ms-room-page[data-room-appearance="winter"] .ms-tile-menu,
 .ms-room-page[data-room-appearance="winter"] :is(.ms-room-bottombar, .ms-room-pip) [class~="bg-[#222222]"],
@@ -323,4 +325,60 @@ dialog[data-winter-generator] :focus-visible { outline: 2px solid #a9dbfa; }
 }
 .ms-room-page[data-room-appearance="winter"] .ms-tile-off img.shadow-2xl {
   box-shadow: none;
+}
+
+/* Shared winter surfaces for room panels, menus, and the separate PiP document. */
+:is(.ms-room-page, [data-lk-admin-menu-surface])[data-room-appearance="winter"]
+  :is([class~="bg-[#18181B]"], [class~="bg-[#18181B]/95"], [class~="bg-[#1B1B1B]"], [class~="bg-[#1F1F1F]"], [class~="bg-[#202020]"], [class~="bg-[#222222]"]) {
+  background-color: #192f44;
+}
+:is(.ms-room-page, [data-lk-admin-menu-surface])[data-room-appearance="winter"]
+  :is([class~="bg-[#232323]"], [class~="bg-[#242424]"], [class~="bg-[#252525]"], [class~="bg-[#27272A]"], [class~="bg-[#292929]"], [class~="bg-[#2B2B2B]"], [class~="bg-[#2F2F2F]"], [class~="bg-[#303030]"], [class~="bg-[#353535]"], [class~="bg-[#3F3F46]"], [class~="bg-[#242424]/95"]) {
+  background-color: #243f59;
+}
+:is(.ms-room-page, [data-lk-admin-menu-surface])[data-room-appearance="winter"]
+  :is([class~="border-[#252525]"], [class~="border-[#2B2B2B]"], [class~="border-[#343434]"], [class~="border-[#3F3F46]"], [class~="border-[#484848]"]) {
+  border-color: #52708a;
+}
+[data-lk-admin-menu-surface][data-room-appearance="winter"] {
+  background: #192f44;
+  border-color: #52708a;
+  color: #edf7ff;
+}
+.ms-room-page[data-room-appearance="winter"] .ms-room-settings-card {
+  background-color: #102236;
+  border-color: #52708a;
+}
+.ms-room-page[data-room-appearance="winter"] .ms-room-side-panel input::placeholder,
+.ms-room-page[data-room-appearance="winter"] .ms-room-side-panel textarea::placeholder {
+  color: #bdd6ea;
+}
+.ms-room-page[data-room-appearance="winter"] .ms-tasks-panel-scrollbars button[title="Add tasks from Tasks page"],
+.ms-room-page[data-room-appearance="winter"] .ms-tasks-panel-scrollbars button[aria-label^="Task visibility:"],
+.ms-room-page[data-room-appearance="winter"] .ms-tasks-panel-scrollbars [role="menu"]:has([role="menuitemradio"]) {
+  background-color: #243f59;
+  color: #edf7ff;
+}
+.ms-room-page[data-room-appearance="winter"] .ms-tasks-panel-scrollbars [role="menuitemradio"] {
+  color: #edf7ff;
+}
+.ms-room-page[data-room-appearance="winter"] .ms-tasks-panel-scrollbars [role="menuitemradio"]:is(:hover, :focus-visible) {
+  background-color: #375875;
+}
+.ms-room-page[data-room-appearance="winter"] .ms-tasks-panel-scrollbars [role="menuitemradio"][aria-checked="true"],
+.ms-room-page[data-room-appearance="winter"] .ms-task-measurement [title="Time spent on this task"] {
+  background-color: #b8d0de;
+  color: #102236;
+  border-color: #7394ac;
+}
+.ms-room-page[data-room-appearance="winter"]
+  :is([class~="bg-[#262626]"], [class~="bg-[#2A2A2A]"], [class~="bg-[#30363B]"], [class~="bg-[#3B4248]"]) {
+  background-color: #243f59;
+}
+.ms-room-page[data-room-appearance="winter"]
+  :is(button[class~="hover:bg-[#30363B]"], button[class~="hover:bg-[#3B4248]"], button[class~="hover:bg-[#52525B]"]):hover {
+  background-color: #375875;
+}
+.room-appearance-switch[data-appearance="light"] button[aria-pressed="false"] .room-appearance-original-icon {
+  filter: brightness(0) saturate(100%);
 }
