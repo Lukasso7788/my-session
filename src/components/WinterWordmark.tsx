@@ -7,12 +7,6 @@ export default function WinterWordmark() {
                 style={{ mask: 'url("/icons/wordmark-winter-decoration.svg") center / contain no-repeat' }}
             />
             MySession
-            <img
-                src="/icons/wordmark-santa-hat.svg"
-                alt=""
-                draggable={false}
-                className="pointer-events-none absolute -left-[0.22em] -top-[0.43em] h-[0.78em] w-[0.78em] -rotate-[28deg]"
-            />
         </span>
     );
 }

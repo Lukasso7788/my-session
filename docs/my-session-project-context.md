@@ -2339,3 +2339,5 @@ RoomTopBar and RoomPageLiveKit persist Light, Winter and Dark. The winter palett
 The shared WinterWordmark places a red Santa hat tilted 28 degrees left over M and a pale blue vector snowflake cluster behind the right edge. The hat adapts SVG Repo 456819 (CC0). The snowflake cluster was traced from the user attachment with Vectorize. The local preview was checked at desktop and 360 px.
 
 Schedule hotfix restores the hasSessions guard in UnifiedSessionsLayout after removing Featured. The guard checks regular schedule cards and always-open rooms. Local Chromium verified loading, error and retry, empty, cached and live scheduled content, and the 24/7 view.
+
+The shared site wordmark retains its pale snowflake decoration. The Santa hat and its standalone SVG have been removed.
