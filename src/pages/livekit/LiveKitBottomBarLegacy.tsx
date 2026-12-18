@@ -21,6 +21,7 @@ const REACTION_MENU_ITEMS: ReactionType[] = [
     "wave",
     "celebrate",
     "clover",
+    "snowflake",
 ];
 
 function AIHostIcon({

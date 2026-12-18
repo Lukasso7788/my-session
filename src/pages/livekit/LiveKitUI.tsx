@@ -91,7 +91,8 @@ export type ReactionType =
     | "ok"
     | "wave"
     | "celebrate"
-    | "clover";
+    | "clover"
+    | "snowflake";
 
 export const reactionEmoji: Record<ReactionType, string> = {
     fire: "🔥",
@@ -104,4 +105,5 @@ export const reactionEmoji: Record<ReactionType, string> = {
     wave: "👋",
     celebrate: "🎉",
     clover: "🍀",
+    snowflake: "❄️",
 };

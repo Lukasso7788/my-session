@@ -103,6 +103,7 @@ const REACTION_EMOJIS = [
     "👋",
     "🙌",
     "🎉",
+    "❄️",
 ] as const;
 
 const BRAND_GREEN = "#5286F6";

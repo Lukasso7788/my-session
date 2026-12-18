@@ -2343,3 +2343,5 @@ Schedule hotfix restores the hasSessions guard in UnifiedSessionsLayout after re
 The shared site wordmark retains its pale snowflake decoration. The Santa hat and its standalone SVG have been removed.
 
 Camera-off photo and initials avatars share the same layout across Light, Dark and Winter. Winter retains a transparent stage border for equal grid dimensions. Both avatar variants have no box shadow. Chrome verified size and position on desktop and in the compact mobile gallery at 390 and 360 px.
+
+The snowflake emoji is available in room reactions, PiP reactions through the shared reaction map, and Chat quick reactions. The existing room reaction transport accepts the new snowflake key. Chrome verified selection in the room picker at 360 and 1536 px and in Chat quick reactions.
