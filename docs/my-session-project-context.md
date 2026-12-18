@@ -2341,3 +2341,5 @@ The shared WinterWordmark places a red Santa hat tilted 28 degrees left over M a
 Schedule hotfix restores the hasSessions guard in UnifiedSessionsLayout after removing Featured. The guard checks regular schedule cards and always-open rooms. Local Chromium verified loading, error and retry, empty, cached and live scheduled content, and the 24/7 view.
 
 The shared site wordmark retains its pale snowflake decoration. The Santa hat and its standalone SVG have been removed.
+
+Camera-off photo and initials avatars share the same layout across Light, Dark and Winter. Winter retains a transparent stage border for equal grid dimensions. Both avatar variants have no box shadow. Chrome verified size and position on desktop and in the compact mobile gallery at 390 and 360 px.
