@@ -67,6 +67,7 @@ export default function UnifiedSessionsLayout({
 }: Props) {
   const location = useLocation();
   const navigate = useNavigate();
+  const hasSessions = alwaysOpenCards.length > 0 || scheduledGroups.some((group) => group.cards.length > 0);
   const activeSection = location.hash === "#infinite-rooms" ||
     (!location.hash && new URLSearchParams(location.search).get("tab") === "infinite")
     ? "infinite" : "group";

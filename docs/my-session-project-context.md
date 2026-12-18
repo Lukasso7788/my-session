@@ -2337,3 +2337,5 @@ Schedule lists live group sessions and hosted 24/7 slots in their normal date gr
 RoomTopBar and RoomPageLiveKit persist Light, Winter and Dark. The winter palette covers room tiles, panels, focus and PiP. Snow honors reduced motion. The shared WinterWordmark adds a decorative snowflake to both site headers. Preview fixtures stay local. Schedule is unaffected.
 
 The shared WinterWordmark places a red Santa hat tilted 28 degrees left over M and a pale blue vector snowflake cluster behind the right edge. The hat adapts SVG Repo 456819 (CC0). The snowflake cluster was traced from the user attachment with Vectorize. The local preview was checked at desktop and 360 px.
+
+Schedule hotfix restores the hasSessions guard in UnifiedSessionsLayout after removing Featured. The guard checks regular schedule cards and always-open rooms. Local Chromium verified loading, error and retry, empty, cached and live scheduled content, and the 24/7 view.
