@@ -2349,3 +2349,5 @@ The snowflake emoji is available in room reactions, PiP reactions through the sh
 Room Settings Appearance includes Show snowfall in Winter only. useRoomSnowfall persists the local preference under mysession_room_snowfall. The room honors reduced motion. Local Chromium verified immediate updates, visibility across themes and persistence after reload.
 
 The snowflake quick reaction is offered only for Winter in the room, Chat and PiP pickers. Already-sent reactions still render through the existing reaction data. The stage keeps transparent border geometry for stable video layout. Chromium verified all three appearances on desktop and the room reaction picker on mobile.
+
+The portaled Participant actions surface now takes its background from theme classes, so the Winter CSS can apply #192f44. Enabled menu actions use a blue hover in Winter. Chrome verified the production classes on a body-mounted fixture in all three appearances.

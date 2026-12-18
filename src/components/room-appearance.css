@@ -295,6 +295,9 @@ dialog[data-winter-generator] :focus-visible { outline: 2px solid #a9dbfa; }
   border-color: #52708a;
   color: #edf7ff;
 }
+[data-lk-admin-menu-surface][data-room-appearance="winter"] button[class~="hover:bg-[#303030]"]:enabled:hover {
+  background-color: #264660;
+}
 .ms-room-page[data-room-appearance="winter"] .ms-room-settings-card {
   background-color: #102236;
   border-color: #52708a;
