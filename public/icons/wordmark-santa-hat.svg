@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <!-- Adapted from https://www.svgrepo.com/svg/456819/santa-hat (CC0). -->
+  <g transform="translate(24 0) scale(-1 1)">
+    <path fill="#e93844" d="M2.45 17 4 8.42a8.46 8.46 0 0 1 16.72.28l.83 5.47-2.1 1.62-2.18-5.05.46 6.26Z"/>
+    <path fill="#b82032" d="m15.82 6.27 1.91 10.5h-2.68l.77-10.5Z"/>
+    <rect x="1.5" y="16.77" width="18.14" height="5.73" rx="2.3" fill="#fff8f3" stroke="#e2d8d2" stroke-width=".65"/>
+    <circle cx="20.59" cy="15.82" r="2.3" fill="#fff8f3" stroke="#e2d8d2" stroke-width=".65"/>
+  </g>
+</svg>
