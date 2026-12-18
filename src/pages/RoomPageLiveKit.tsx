@@ -122,7 +122,7 @@ import type { PublicPanelTask } from "../components/TasksPanel";
 import JoinGateModal, {
   type JoinGateHostSession,
 } from "../components/JoinGateModal";
-import RoomTopBar from "../components/RoomTopBar";
+import RoomTopBar, { type RoomAppearance } from "../components/RoomTopBar";
 import RoomJoiningTip from "../components/RoomJoiningTip";
 import {
   type RoomTimelineBlock,
@@ -5855,19 +5855,20 @@ export function RoomPageLiveKit({
     : paywallBlocked;
 
   // theme
-  const [theme, setTheme] = useState<RoomTheme>(() => {
+  const [appearance, setAppearance] = useState<RoomAppearance>(() => {
     try {
       const v = String(localStorage.getItem("room_theme") || "").toLowerCase();
-      return v === "light" ? "light" : "dark";
+      return v === "light" || v === "winter" ? v : "dark";
     } catch {
       return "dark";
     }
   });
+  const theme: RoomTheme = appearance === "light" ? "light" : "dark";
   const isLight = theme === "light";
 
   // Side panels are a personal, per-browser preference, independent of the
   // room canvas theme and never written to shared room/session state.
-  const [sidePanelTheme, setSidePanelTheme] = useState<RoomTheme>(() => {
+  const [savedPanelTheme, setSidePanelTheme] = useState<RoomTheme>(() => {
     try {
       return localStorage.getItem("mysession_room_side_panel_theme_v1") === "dark"
         ? "dark"
@@ -5876,21 +5877,22 @@ export function RoomPageLiveKit({
       return "light";
     }
   });
+  const sidePanelTheme = appearance === "winter" ? "dark" : savedPanelTheme;
   const sidePanelIsLight = sidePanelTheme === "light";
 
   useEffect(() => {
     try {
-      localStorage.setItem("mysession_room_side_panel_theme_v1", sidePanelTheme);
+      localStorage.setItem("mysession_room_side_panel_theme_v1", savedPanelTheme);
     } catch {
       // Storage may be unavailable in private or embedded browsers.
     }
-  }, [sidePanelTheme]);
+  }, [savedPanelTheme]);
 
   useEffect(() => {
     try {
-      localStorage.setItem("room_theme", theme);
+      localStorage.setItem("room_theme", appearance);
     } catch { }
-  }, [theme]);
+  }, [appearance]);
 
   useEffect(() => {
     try {
@@ -16488,11 +16490,11 @@ export function RoomPageLiveKit({
         setVoiceUiLastCommand("Direct messages opened");
         break;
       case "theme_light":
-        setTheme("light");
+        setAppearance("light");
         setVoiceUiLastCommand("Light mode");
         break;
       case "theme_dark":
-        setTheme("dark");
+        setAppearance("dark");
         setVoiceUiLastCommand("Dark mode");
         break;
       case "participants_open":
@@ -20415,7 +20417,7 @@ export function RoomPageLiveKit({
 
   const pipPortal = pipMountEl
     ? createPortal(
-      <PiPPortalWithCountdown
+      <PiPPortalWithCountdown winter={appearance === "winter"}
         countdownStore={remainingTimeStore}
         currentStage={stages[currentStage] || null}
         showStageTimer={!isSilentRoom && stages.length > 0 && !!stagebarStartTime}
@@ -20591,7 +20593,7 @@ export function RoomPageLiveKit({
 
           <div className="p-4">
             <div
-              className={`rounded-xl px-3 py-2 border ${sidePanelIsLight
+              className={`ms-participant-search rounded-xl px-3 py-2 border ${sidePanelIsLight
                 ? "bg-[#E6E6E6] border-[#CFCFCF]"
                 : "bg-[#292929] border-[#484848]"
                 }`}
@@ -20664,7 +20666,7 @@ export function RoomPageLiveKit({
                       <div className="flex items-center gap-3 min-w-0">
                         <div
                           {...(p.kind === "screen" ? {} : profileHoverAttrs(p.participantUserId, p.label))}
-                          className={`relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border text-[14px] font-semibold ${p.isLocal
+                          className={`ms-participant-avatar relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border text-[14px] font-semibold ${p.isLocal
                             ? sidePanelIsLight
                               ? "border-[#5286F6]/70 bg-[#5286F6]/20 text-[#245F2A] ring-2 ring-[#5286F6]/20"
                               : "border-[#5286F6]/70 bg-[#5286F6]/20 text-[#A7F0AC] ring-2 ring-[#5286F6]/20"
@@ -22182,6 +22184,7 @@ export function RoomPageLiveKit({
 
       <div
         className={`ms-room-page h-[100dvh] overflow-hidden ${pageBg}`}
+        data-room-appearance={appearance}
         data-room-chrome={roomChromeRevealed ? "in" : "pending"}
       >
         <input
@@ -22622,9 +22625,9 @@ export function RoomPageLiveKit({
             onStepInAsHost={claimActiveRoomHost}
             onStepDownAsHost={releaseActiveRoomHost}
             onHoverStage={setHoveredStage as any}
-            onToggleTheme={() =>
-              setTheme((t) => (t === "dark" ? "light" : "dark"))
-            }
+            appearance={appearance}
+            onAppearanceChange={setAppearance}
+            onToggleTheme={() => setAppearance(isLight ? "dark" : "light")}
             onOpenHostProfile={() =>
               setSelectedUser((session?.host_profile as any) || null)
             }
@@ -23145,7 +23148,7 @@ export function RoomPageLiveKit({
         {settingsOpen && <RoomSettingsModalLiveKit
           open={settingsOpen}
           theme={theme}
-          sidePanelTheme={sidePanelTheme}
+          sidePanelTheme={savedPanelTheme}
           onChangeSidePanelTheme={setSidePanelTheme}
           hideBackgroundFx={shouldDisableBackgroundFx}
           showHostRoomPolicies={isHost}
@@ -23691,6 +23694,7 @@ export function RoomPageLiveKit({
           >
             <div
               data-lk-admin-menu-surface="true"
+              data-room-appearance={appearance}
               className={`pointer-events-auto fixed w-[min(22rem,calc(100vw-1rem))] max-h-[min(78vh,34rem)] overflow-y-auto overflow-x-hidden rounded-2xl border shadow-2xl ${isLight
                 ? "bg-[#F3F3F3] border-[#CFCFCF] text-black/85"
                 : "bg-[#1B1B1B] border-[#2B2B2B] text-white/90"

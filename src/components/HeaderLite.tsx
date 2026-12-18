@@ -1,6 +1,7 @@
 // src/components/HeaderLite.tsx
 
 import { useNavigate } from "react-router-dom";
+import WinterWordmark from "./WinterWordmark";
 
 export default function HeaderLite() {
     const navigate = useNavigate();
@@ -12,7 +13,7 @@ export default function HeaderLite() {
                     onClick={() => navigate("/")}
                     className="text-[36px] font-extrabold text-brandBlack leading-none hover:opacity-80 transition"
                 >
-                    MySession
+                    <WinterWordmark />
                 </button>
             </div>
         </header>

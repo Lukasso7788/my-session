@@ -33,7 +33,8 @@ import { getUserEntitlement } from "../lib/entitlements";
 import { hasUnlimitedAccess } from "../lib/billing";
 import { formatTaskAddedAt } from "../lib/taskAddedAt";
 import { profileHoverAttrs } from "./ProfileHoverLayer";
-import { defaultAvatarUrl } from "../lib/defaultAvatar";
+import "./room-appearance.css";
+import { defaultAvatarUrl, initialsOf } from "../lib/defaultAvatar";
 
 type RoomTheme = "dark" | "light";
 
@@ -3648,7 +3649,7 @@ export function TasksPanel({
 
       return (
         <div
-          className={shellBase}
+          className={`ms-task-measurement ${shellBase}`}
           onClick={(e) => e.stopPropagation()}
           onDoubleClick={(e) => e.stopPropagation()}
         >
@@ -4606,7 +4607,7 @@ export function TasksPanel({
               <IconButton
                 theme={panelTheme}
                 className={
-                  "border border-[#81DB86] text-[#81DB86] " +
+                  "ms-tasks-completed border border-[#81DB86] text-[#81DB86] " +
                   (completedTasksOpen
                     ? "bg-[#81DB86]/30 hover:bg-[#81DB86]/35"
                     : "bg-[#81DB86]/10 hover:bg-[#81DB86]/15")
@@ -4633,7 +4634,7 @@ export function TasksPanel({
               {!renderDocument ? <IconButton
                 theme={panelTheme}
                 className={
-                  "border border-[#F65252] bg-[#F65252]/10 text-[#F65252] hover:bg-[#F65252]/15"
+                  "ms-tasks-pin border border-[#F65252] bg-[#F65252]/10 text-[#F65252] hover:bg-[#F65252]/15"
                 }
                 title={overlayOpen ? "Unpin" : "Pin (always on top if supported)"}
                 onClick={(e) => {
@@ -4701,7 +4702,7 @@ export function TasksPanel({
               <div className="mt-0.5 flex items-center gap-1 text-[10px] text-black/40">
                 <Sparkles size={10} className="text-[#2F2F2F]" />
                 <span>Click a task for AI advice</span>
-                <span className="ml-0.5 inline-flex items-center justify-center rounded-[8px] border border-[#2F2F2F] bg-white px-[5px] py-[2px] font-bold leading-none text-[#2F2F2F] shadow-[0_2px_8px_rgba(0,0,0,0.06)]">Pro</span>
+                <span className="ml-0.5 inline-flex ms-task-pro-badge items-center justify-center rounded-[8px] border border-[#2F2F2F] bg-white px-[5px] py-[2px] font-bold leading-none text-[#2F2F2F] shadow-[0_2px_8px_rgba(0,0,0,0.06)]">Pro</span>
               </div>
               )}
             </div>
@@ -4815,7 +4816,7 @@ export function TasksPanel({
               type="button"
               onClick={toggleTaskTimersEnabled}
               className={[
-                "h-12 w-12 shrink-0 rounded-[18px] border transition inline-flex items-center justify-center",
+                "ms-task-timer-toggle h-12 w-12 shrink-0 rounded-[18px] border transition inline-flex items-center justify-center",
                 taskTimersEnabled
                   ? "border-[#5286F6] bg-[#5286F6]/10 text-[#5286F6] hover:bg-[#5286F6]/15"
                   : "border-[#CFC6C6] bg-[#F7F5F5] text-black/45 hover:bg-[#ECEAEA]",
@@ -5039,7 +5040,7 @@ export function TasksPanel({
                                 void togglePanelVisibility(i);
                               }}
                               className={[
-                                "relative z-20 h-8 w-8 shrink-0 rounded-lg border text-[13px] font-semibold transition inline-flex items-center justify-center",
+                                "ms-task-visibility-toggle relative z-20 h-8 w-8 shrink-0 rounded-lg border text-[13px] font-semibold transition inline-flex items-center justify-center",
                                 normalizeTaskVisibility(i.visibility) ===
                                   "public"
                                   ? "border-[#5286F6] bg-[#5286F6]/15 text-[#5286F6] hover:bg-[#5286F6]/25"
@@ -5075,7 +5076,7 @@ export function TasksPanel({
 
                               {taskMenuOpenId === i.id ? (
                                 <div
-                                  className="absolute right-0 top-9 z-[80] w-36 overflow-hidden rounded-xl border border-[#D8D0D0] bg-white p-1 shadow-lg"
+                                  className="ms-task-actions absolute right-0 top-9 z-[80] w-36 overflow-hidden rounded-xl border border-[#D8D0D0] bg-white p-1 shadow-lg"
                                   onPointerDown={(e) => e.stopPropagation()}
                                   onClick={(e) => e.stopPropagation()}
                                 >
@@ -5203,12 +5204,21 @@ export function TasksPanel({
                       className="flex h-7 max-w-7 shrink-0 self-center items-center overflow-hidden rounded-full bg-transparent transition-[max-width,background-color] duration-300 ease-out group-hover:max-w-[150px] group-hover:bg-black/[0.045] group-focus-within:max-w-[150px] group-focus-within:bg-black/[0.045]"
                       title={item.profiles?.full_name || "Participant"}
                     >
-                      <img
-                        src={getAvatar(item.profiles)}
-                        {...profileHoverAttrs(item.user_id, item.profiles?.full_name)}
-                        className="w-7 h-7 rounded-full object-cover shrink-0"
-                        alt=""
-                      />
+                      {item.profiles?.avatar_url ? (
+                        <img
+                          src={item.profiles.avatar_url}
+                          {...profileHoverAttrs(item.user_id, item.profiles.full_name)}
+                          className="h-7 w-7 shrink-0 rounded-full object-cover"
+                          alt=""
+                        />
+                      ) : (
+                        <span
+                          {...profileHoverAttrs(item.user_id, item.profiles?.full_name)}
+                          className="room-avatar-initials chat-avatar-initials grid h-7 w-7 shrink-0 place-items-center rounded-full text-[12px] leading-none"
+                        >
+                          {initialsOf(item.profiles?.full_name || "Participant")}
+                        </span>
+                      )}
                       <span
                         className={
                           "min-w-0 max-w-0 overflow-hidden whitespace-nowrap pl-0 pr-0 text-[12px] font-semibold font-inter opacity-0 transition-[max-width,opacity,padding] duration-300 ease-out group-hover:max-w-[110px] group-hover:pl-2 group-hover:pr-2 group-hover:opacity-100 group-focus-within:max-w-[110px] group-focus-within:pl-2 group-focus-within:pr-2 group-focus-within:opacity-100 " +

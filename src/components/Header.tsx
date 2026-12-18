@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
+import WinterWordmark from "./WinterWordmark";
 import { useCreateSessionModal } from "../context/CreateSessionModalContext";
 import { useAuth } from "../context/AuthContext";
 import {
@@ -416,7 +417,7 @@ export default function Header() {
                                 onClick={() => navigate("/")}
                                 className="text-[28px] md:text-4xl font-extrabold text-brandBlack hover:opacity-80 transition"
                             >
-                                MySession
+                                <WinterWordmark />
                             </button>
 
                             {planBadgeLabel ? (

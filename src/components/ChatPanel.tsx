@@ -28,7 +28,8 @@ import {
     Trash2,
     X,
 } from "lucide-react";
-import { defaultAvatarUrl } from "../lib/defaultAvatar";
+import "./room-appearance.css";
+import { defaultAvatarUrl, initialsOf } from "../lib/defaultAvatar";
 
 type RoomTheme = "dark" | "light";
 
@@ -113,6 +114,18 @@ function avatarFromProfile(profile?: Profile | null) {
     return (
         profile?.avatar_url ||
         defaultAvatarUrl(profile?.full_name)
+    );
+}
+
+function ChatMessageAvatar({ message, attrs }: { message: { profile?: Profile | null }; attrs: React.HTMLAttributes<HTMLElement> }) {
+    const size = "h-7 w-7 shrink-0 rounded-full";
+    if (message.profile?.avatar_url) {
+        return <img {...attrs} src={message.profile.avatar_url} className={`${size} object-cover`} alt="" />;
+    }
+    return (
+        <span {...attrs} aria-hidden="true" className={`${size} room-avatar-initials chat-avatar-initials grid place-items-center text-[12px] leading-none`}>
+            {initialsOf(message.profile?.full_name || "")}
+        </span>
     );
 }
 
@@ -664,7 +677,7 @@ function MessageCardInner({
     const menuCls = isLight ? "bg-[#F3F1F1] border border-[#D8D0D0]" : "bg-[#292929] border border-[#484848] text-[#F4F5F6]";
 
     const bubbleCls =
-        "rounded-2xl px-2.5 py-1.5 text-[13px] leading-snug border whitespace-pre-wrap break-words transition " +
+        `ms-chat-bubble ${mine ? "ms-chat-bubble-mine" : ""} rounded-2xl px-2.5 py-1.5 text-[13px] leading-snug border whitespace-pre-wrap break-words transition ` +
         (mine
             ? isLight
                 ? "bg-[#5286F6]/15 border-[#5286F6]/50 text-black/85"
@@ -760,12 +773,7 @@ function MessageCardInner({
             }
         >
             {!mine && (
-                <img
-                    src={avatarFromProfile(msg.profile)}
-                    {...profileHoverAttrs(msg.user_id, msg.profile?.full_name)}
-                    className="w-7 h-7 rounded-full object-cover"
-                    alt=""
-                />
+                <ChatMessageAvatar message={msg} attrs={profileHoverAttrs(msg.user_id, msg.profile?.full_name)} />
             )}
 
             <div className="max-w-[82%] min-w-0">
@@ -1270,12 +1278,7 @@ function MessageCardInner({
             </div>
 
             {mine && (
-                <img
-                    src={avatarFromProfile(msg.profile)}
-                    {...profileHoverAttrs(msg.user_id, msg.profile?.full_name)}
-                    className="w-7 h-7 rounded-full object-cover"
-                    alt=""
-                />
+                <ChatMessageAvatar message={msg} attrs={profileHoverAttrs(msg.user_id, msg.profile?.full_name)} />
             )}
         </div>
     );
@@ -2014,7 +2017,7 @@ export function ChatPanel({
     const sendBtnActive = "bg-[#5286F6] hover:bg-[#6B98FA] text-white";
     const sendBtnDisabled = isLight ? "text-black/30" : "text-[#AEB6BF]/50";
     const composerShellCls =
-        "flex items-end gap-1 rounded-[20px] border px-1 py-0.5 transition-colors focus-within:ring-1 focus-within:ring-[#5286F6] " +
+        "ms-chat-composer flex items-end gap-1 rounded-[20px] border px-1 py-0.5 transition-colors focus-within:ring-1 focus-within:ring-[#5286F6] " +
         (isLight ? "bg-[#F3F1F1] border-[#D8D0D0] focus-within:border-[#5286F6]" : "bg-[#292D32] border-[#4C5259] focus-within:border-[#5286F6]");
     const composerInputCls =
         "flex-1 min-w-0 min-h-[36px] max-h-[140px] resize-none bg-transparent px-2.5 py-[7px] text-[13px] leading-5 outline-none " +
@@ -3533,7 +3536,7 @@ export function ChatPanel({
                     />
                     <div
                         ref={emojiPortalRef}
-                        className={"absolute " + portalBoxCls}
+                        className={"ms-chat-emoji-popover absolute " + portalBoxCls}
                         style={{
                             pointerEvents: "auto",
                             left: emojiPos.left,

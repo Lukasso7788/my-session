@@ -89,7 +89,7 @@ export default function ParticipantsPanelLiveKit({
 
       <div className="p-4">
         <div
-          className={`rounded-xl px-3 py-2 ${
+          className={`ms-participant-search rounded-xl px-3 py-2 ${
             isLight ? "bg-black/5 border border-black/10" : "bg-[#0B1220]/70 border border-white/10"
           }`}
         >

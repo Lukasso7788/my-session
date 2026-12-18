@@ -2331,3 +2331,7 @@ The Settings page title uses 24 pixels on narrow screens and 30 pixels on larger
 Notifications was retraced from the updated attachment with Vectorize smoothing set to 36 and exported as public/icons/settings-notifications.svg.
 
 Schedule lists live group sessions and hosted 24/7 slots in their normal date groups. SessionsPage and UnifiedSessionsLayout no longer promote a separate Featured Live Session. Always-open rooms remain in the 24/7 tab.
+
+## Winter appearance
+
+RoomTopBar and RoomPageLiveKit persist Light, Winter and Dark. The winter palette covers room tiles, panels, focus and PiP. Snow honors reduced motion. The shared WinterWordmark adds a decorative snowflake to both site headers. Preview fixtures stay local. Schedule is unaffected.

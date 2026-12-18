@@ -20,9 +20,8 @@ export function RoomStageTimer({ theme, remainingTime, currentStage, compact = f
             ? fullStageLabel
             : `${fullStageLabel.slice(0, 7)}…`;
     // Use the same canonical color as the timeline (including legacy check-ins).
-    const stageColor = currentStage
-        ? resolveStageVisual(currentStage).color
-        : "#5B8DEF";
+    const visual = currentStage ? resolveStageVisual(currentStage) : null;
+    const stageColor = visual?.color ?? "#5B8DEF";
 
     const stageTextColor = (() => {
         const hex = stageColor.trim().replace(/^#/, "");
@@ -51,6 +50,7 @@ export function RoomStageTimer({ theme, remainingTime, currentStage, compact = f
             {currentStage && (
                 <span
                     className={`max-w-[76px] truncate rounded-lg font-inter text-[10px] font-semibold leading-4 ${compact ? "px-1.5 min-[420px]:px-2" : "px-2 py-0.5"}`}
+                    data-stage-kind={visual?.kind}
                     style={{ backgroundColor: stageColor, color: stageTextColor }}
                     title={fullStageLabel}
                     aria-label={`Current stage: ${fullStageLabel}`}

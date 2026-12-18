@@ -134,6 +134,7 @@ class PiPChatBoundary extends React.Component<
 export default function LiveKitPiPPortal({
     isLight,
     theme,
+    winter = false,
     sessionTitle,
     participantsCount,
     remainingTime,
@@ -160,6 +161,7 @@ export default function LiveKitPiPPortal({
 }: {
     isLight: boolean;
     theme: RoomTheme;
+    winter?: boolean;
     sessionTitle: string;
     participantsCount: number;
     remainingTime: string;
@@ -278,7 +280,7 @@ export default function LiveKitPiPPortal({
         return Math.max(1, Math.ceil(count / Math.max(1, resolvedGalleryColumns)));
     }, [pipGalleryTiles.length, resolvedGalleryColumns]);
     return (
-        <div className={`h-full w-full min-h-0 min-w-0 flex flex-col overflow-hidden ${shellBg}`}>
+        <div data-room-appearance={winter ? "winter" : undefined} className={`ms-room-page ms-room-pip h-full w-full min-h-0 min-w-0 flex flex-col overflow-hidden ${shellBg}`}>
             <div
                 hidden={compact}
                 className={`shrink-0 border-b px-[clamp(0.5rem,1.7vw,0.85rem)] py-[clamp(0.42rem,1.4vw,0.68rem)] ${headerBg}`}
