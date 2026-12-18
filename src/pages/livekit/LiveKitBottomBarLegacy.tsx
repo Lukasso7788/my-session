@@ -114,6 +114,7 @@ export function LiveKitBottomBar(props: {
     screenShareOn: boolean;
     voiceUiMode?: "off" | "always" | "hotkey";
     unreadChat?: number;
+    winterReactions?: boolean;
     activePanel?: "participants" | "chat" | "tasks" | "music" | "focusshield" | "ai" | null;
 
     showPiP?: boolean;
@@ -183,6 +184,7 @@ export function LiveKitBottomBar(props: {
         screenShareOn,
         voiceUiMode = "off",
         unreadChat = 0,
+        winterReactions = false,
         activePanel = null,
 
         showPiP = false,
@@ -1063,7 +1065,7 @@ export function LiveKitBottomBar(props: {
                                         : "bg-[#1B1B1B] border border-transparent"
                                         }`}
                                 >
-                                    {REACTION_MENU_ITEMS.map((t) => (
+                                    {REACTION_MENU_ITEMS.filter((t) => winterReactions || t !== "snowflake").map((t) => (
                                         <button
                                             key={t}
                                             onClick={() => {

@@ -2347,3 +2347,5 @@ Camera-off photo and initials avatars share the same layout across Light, Dark a
 The snowflake emoji is available in room reactions, PiP reactions through the shared reaction map, and Chat quick reactions. The existing room reaction transport accepts the new snowflake key. Chrome verified selection in the room picker at 360 and 1536 px and in Chat quick reactions.
 
 Room Settings Appearance includes Show snowfall in Winter only. useRoomSnowfall persists the local preference under mysession_room_snowfall. The room honors reduced motion. Local Chromium verified immediate updates, visibility across themes and persistence after reload.
+
+The snowflake quick reaction is offered only for Winter in the room, Chat and PiP pickers. Already-sent reactions still render through the existing reaction data. The stage keeps transparent border geometry for stable video layout. Chromium verified all three appearances on desktop and the room reaction picker on mobile.

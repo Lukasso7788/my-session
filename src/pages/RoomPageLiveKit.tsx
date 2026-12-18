@@ -20352,6 +20352,7 @@ export function RoomPageLiveKit({
       >
       <React.Suspense fallback={<div className="p-4 text-sm text-black/60">Loading chat…</div>}>
       <ChatPanel
+        winterReactions={appearance === "winter"}
         key={`pip-chat-${session.id}`}
         sessionId={sessionId}
         currentUserId={authUserId}
@@ -21128,6 +21129,7 @@ export function RoomPageLiveKit({
           >
           <React.Suspense fallback={<div className="p-4 text-sm text-black/60">Loading chat…</div>}>
           <ChatPanel
+            winterReactions={appearance === "winter"}
             sessionId={sessionId}
             currentUserId={authUserId}
             theme={sidePanelTheme}
@@ -22983,6 +22985,7 @@ export function RoomPageLiveKit({
         ) : null}
 
         <LiveKitBottomBar
+          winterReactions={appearance === "winter"}
           theme={theme}
           isLight={isLight}
           bottomBarBg={bottomBarBg}

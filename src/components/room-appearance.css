@@ -75,7 +75,6 @@
 
 .ms-room-page[data-room-appearance="winter"] .ms-video-stage {
   background: #192f44;
-  border-color: transparent;
 }
 
 .ms-room-page[data-room-appearance="winter"] .ms-tile-off {
@@ -540,4 +539,8 @@ body:has(.ms-room-page[data-room-appearance="winter"]) .ms-chat-emoji-popover em
 
 .ms-room-page[data-room-appearance="winter"] .ms-video-tile [data-mobile-pip-avatar] {
   border-width: 0;
+}
+
+.ms-room-page[data-room-appearance] .ms-video-stage {
+  border-color: transparent;
 }

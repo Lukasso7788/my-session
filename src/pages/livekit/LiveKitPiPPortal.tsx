@@ -230,7 +230,8 @@ export default function LiveKitPiPPortal({
         ? "border-[#D8D0D0] bg-[#F3F1F1] text-black shadow-[0_12px_32px_rgba(15,23,42,0.12)]"
         : "border-[#252525] bg-[#1B1B1B] text-white shadow-[0_16px_40px_rgba(0,0,0,0.45)]";
 
-    const reactionTypes = Object.keys(REACTION_EMOJI) as ReactionType[];
+    const reactionTypes = (Object.keys(REACTION_EMOJI) as ReactionType[])
+        .filter((type) => winter || type !== "snowflake");
 
     const showReactionSentFeedback = (reactionType: ReactionType) => {
         if (sentReactionTimerRef.current != null) {

@@ -383,6 +383,7 @@ function buildMessageQuery(
 type MessageCardProps = {
     msg: Msg;
     mine: boolean;
+    winterReactions: boolean;
     onReply: (m: Msg) => void;
     reactionsCounts: Record<string, number> | undefined;
     myReactions: Record<string, boolean> | undefined;
@@ -411,6 +412,7 @@ type DisplayedReaction = {
 function MessageCardInner({
     msg,
     mine,
+    winterReactions,
     onReply,
     reactionsCounts,
     myReactions,
@@ -1030,7 +1032,7 @@ function MessageCardInner({
                                                     Quick reactions
                                                 </div>
                                                 <div className="flex flex-wrap gap-1.5">
-                                                    {REACTION_EMOJIS.map((e) => {
+                                                    {REACTION_EMOJIS.filter((e) => winterReactions || e !== "❄️").map((e) => {
                                                         const isMine = !!myReactions?.[e];
                                                         return (
                                                             <button
@@ -1292,6 +1294,7 @@ const areMessageCardPropsEqual = (
     return (
         prev.msg === next.msg &&
         prev.mine === next.mine &&
+        prev.winterReactions === next.winterReactions &&
         prev.reactionsCounts === next.reactionsCounts &&
         prev.myReactions === next.myReactions &&
         prev.isLight === next.isLight &&
@@ -1316,6 +1319,7 @@ const MessageCard = React.memo(MessageCardInner, areMessageCardPropsEqual);
 export function ChatPanel({
     sessionId,
     theme = "dark",
+    winterReactions = false,
     showHeader = true,
     title = "Chat",
     subtitle = "All messages for this session",
@@ -1335,6 +1339,7 @@ export function ChatPanel({
 }: {
     sessionId: string;
     theme?: RoomTheme;
+    winterReactions?: boolean;
     showHeader?: boolean;
     title?: string;
     subtitle?: string;
@@ -3579,6 +3584,7 @@ export function ChatPanel({
                 <MessageCard
                     msg={m}
                     mine={mine}
+                    winterReactions={winterReactions}
                     onReply={onReplyMessage}
                     reactionsCounts={reactions[m.id]}
                     myReactions={myReactions[m.id]}
@@ -3601,7 +3607,7 @@ export function ChatPanel({
     }), [
         visibleMessages, userId, canModerateMessages, onReplyMessage, reactions,
         myReactions, onToggleMessageReaction, onOpenMessageReactionDetails,
-        onHoverMessageReaction, isLight, onUpdateChatMessage, onDeleteChatMessage,
+        onHoverMessageReaction, isLight, winterReactions, onUpdateChatMessage, onDeleteChatMessage,
         jumpToMessage, highlightedMessageId, readersByMessage, chatDocument, chatWindow,
     ]);
 
