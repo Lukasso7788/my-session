@@ -123,6 +123,7 @@ import JoinGateModal, {
   type JoinGateHostSession,
 } from "../components/JoinGateModal";
 import RoomTopBar, { type RoomAppearance } from "../components/RoomTopBar";
+import { useRoomSnowfall } from "../hooks/useRoomSnowfall";
 import RoomJoiningTip from "../components/RoomJoiningTip";
 import {
   type RoomTimelineBlock,
@@ -5868,6 +5869,7 @@ export function RoomPageLiveKit({
 
   // Side panels are a personal, per-browser preference, independent of the
   // room canvas theme and never written to shared room/session state.
+  const [snowfallEnabled, setSnowfallEnabled] = useRoomSnowfall();
   const [savedPanelTheme, setSidePanelTheme] = useState<RoomTheme>(() => {
     try {
       return localStorage.getItem("mysession_room_side_panel_theme_v1") === "dark"
@@ -22185,6 +22187,7 @@ export function RoomPageLiveKit({
       <div
         className={`ms-room-page h-[100dvh] overflow-hidden ${pageBg}`}
         data-room-appearance={appearance}
+        data-room-snowfall={snowfallEnabled ? undefined : "off"}
         data-room-chrome={roomChromeRevealed ? "in" : "pending"}
       >
         <input
@@ -23149,6 +23152,7 @@ export function RoomPageLiveKit({
           open={settingsOpen}
           theme={theme}
           sidePanelTheme={savedPanelTheme}
+          snowfall={appearance === "winter" ? { enabled: snowfallEnabled, onChange: setSnowfallEnabled } : undefined}
           onChangeSidePanelTheme={setSidePanelTheme}
           hideBackgroundFx={shouldDisableBackgroundFx}
           showHostRoomPolicies={isHost}

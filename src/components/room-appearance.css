@@ -163,7 +163,7 @@ dialog[data-winter-generator] .text-red-700 { color: #ffb6b6; }
 dialog[data-winter-generator] :focus-visible { outline: 2px solid #a9dbfa; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .ms-room-page[data-room-appearance="winter"]:not(.ms-room-pip)::after {
+  .ms-room-page[data-room-appearance="winter"]:not(.ms-room-pip, [data-room-snowfall="off"])::after {
     content: "";
     position: fixed;
     z-index: 100;

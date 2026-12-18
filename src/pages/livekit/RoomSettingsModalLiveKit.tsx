@@ -1082,6 +1082,7 @@ export function RoomSettingsModalLiveKit({
     theme,
     sidePanelTheme = "light",
     onChangeSidePanelTheme,
+    snowfall,
     mode,
     blurStrength,
     onBlurStrengthChange,
@@ -1166,6 +1167,7 @@ export function RoomSettingsModalLiveKit({
     open: boolean;
     theme: RoomTheme;
     sidePanelTheme?: RoomTheme;
+    snowfall?: { enabled: boolean; onChange: (enabled: boolean) => void };
     onChangeSidePanelTheme?: (theme: RoomTheme) => void;
     mode: FxMode;
     blurStrength: number;
@@ -1548,7 +1550,7 @@ export function RoomSettingsModalLiveKit({
                                     <div className="mb-3 flex items-center justify-between">
                                         <div>
                                             <div className="text-[12px] font-semibold">Appearance</div>
-                                            <div className={`mt-0.5 text-[10.5px] ${subtleText}`}>How side panels look on this browser.</div>
+                                            <div className={`mt-0.5 text-[10.5px] ${subtleText}`}>Customize how the room looks on this browser.</div>
                                         </div>
                                     </div>
                                     {onChangeSidePanelTheme ? (
@@ -1560,6 +1562,17 @@ export function RoomSettingsModalLiveKit({
                                             isLight={isLight}
                                         />
                                     ) : null}
+                                    {snowfall && (
+                                        <div className={onChangeSidePanelTheme ? "mt-2" : undefined}>
+                                            <CompactToggleTile
+                                                label="Show snowfall"
+                                                description="Show falling snow in the room."
+                                                checked={snowfall.enabled}
+                                                onChange={snowfall.onChange}
+                                                isLight={isLight}
+                                            />
+                                        </div>
+                                    )}
                                 </div>
                             </section>
 
