@@ -1,5 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { launchScalerVerifyContent, renderDirectoryBadgesHtml } from "../src/config/directoryBadges.mjs";
 
 const origin = "https://mysession.club";
 const pages = JSON.parse(await readFile(path.resolve("src/data/seo-pages.json"), "utf8"));
@@ -255,7 +256,18 @@ function render(page) {
           ...(page.imagePath ? { image: `${origin}${page.imagePath}` } : {}),
         };
   html = html.replace("</head>", `  <script type="application/ld+json">${safeJson(jsonLd)}</script>\n</head>`);
-  const prerenderContent = renderVisibleContent(page);
+  if (page.route === "/") {
+    html = replaceOrInsert(
+      html,
+      /<meta\s+name="launchscaler-verify"[\s\S]*?\/?>/i,
+      `<meta name="launchscaler-verify" content="${launchScalerVerifyContent}" />`,
+    );
+  }
+  // The live ticker is rendered by LandingPage, which is homepage-only.
+  // The same anchors are included in this static document so a fetch of /
+  // sees plain <a><img> links without executing the client bundle.
+  const directoryBadgesHtml = page.route === "/" ? renderDirectoryBadgesHtml() : "";
+  const prerenderContent = `${renderVisibleContent(page)}${directoryBadgesHtml}`;
   const clearPrerenderBeforePaint = '<script id="seo-prerender-clear">(function(){var root=document.getElementById("root");if(root)root.innerHTML="";})();</script>';
   return html.replace(
     '<div id="root"></div>',
