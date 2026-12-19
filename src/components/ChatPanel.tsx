@@ -1114,7 +1114,7 @@ function MessageCardInner({
                                 }}
                                 disabled={!quoteMessageId}
                                 className={
-                                    "mb-2 w-full rounded-xl px-3 py-2 text-left text-[12px] leading-snug transition " +
+                                    "ms-chat-quote mb-2 w-full rounded-xl px-3 py-2 text-left text-[12px] leading-snug transition " +
                                     quoteBoxCls +
                                     (quoteMessageId ? " cursor-pointer" : " cursor-default")
                                 }
@@ -3927,7 +3927,7 @@ export function ChatPanel({
                 </div>
             )}
 
-            <div className={"px-2.5 pt-2 pb-2 border-t " + headerBorder}>
+            <div className={"ms-chat-composer-area px-2.5 pt-2 pb-2 border-t " + headerBorder}>
                 {generalChatLocked && (
                     <div className={"mb-3 rounded-xl px-3 py-2 text-[12px] leading-5 " + (isLight ? "bg-[#F0F0F0] text-black/60" : "bg-white/[0.06] text-[#D0D6DD]")}>
                         Public chat is disabled by the host. Use DMs to message the host privately.

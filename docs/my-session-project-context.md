@@ -2355,3 +2355,5 @@ The portaled Participant actions surface now takes its background from theme cla
 The room Dark palette follows 43aef66: #1b1b1b for the video stage and room background, #252525 for the stage outline, and neutral switch colors with a white thumb. Focus keeps the regular stage color. Winter keeps its separate blue palette. Chrome checked desktop and mobile.
 
 Winter Tasks keeps the Pro badge text dark on a pale blue fill despite the shared dark panel remap. My Tasks and Team Tasks have visible #45627a row separators. Local Chromium verified the computed styles with the dark panel remap loaded last and confirmed Dark retains its prior colors.
+
+Winter Chat now uses a blue reply draft, a blue surface for sent quotes, and an icy blue divider at the top of the composer. Chrome checked selecting a reply, sending it in the local in-memory fixture, and switching to standard Dark.

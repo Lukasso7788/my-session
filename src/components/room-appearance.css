@@ -569,3 +569,25 @@ body:has(.ms-room-page[data-room-appearance="winter"]) .ms-chat-emoji-popover em
 .ms-room-page[data-room-appearance="winter"] .ms-room-side-panel [data-side-panel-section="tasks"] .border-b[class~="border-[#464646]"] {
   border-bottom-color: #45627a;
 }
+
+.ms-room-page[data-room-appearance="winter"] .ms-chat-composer-area {
+  border-top-color: #45647c;
+}
+
+.ms-room-page[data-room-appearance="winter"] .chat-reply-draft {
+  --draft-bg: #264762;
+  --draft-accent: #c4e3ff;
+  --draft-text: #edf7ff;
+  --draft-muted: #b8d0e5;
+  --draft-hover: #375a76;
+}
+
+.ms-room-page[data-room-appearance="winter"] .ms-chat-bubble button.ms-chat-quote {
+  background-color: #203c54;
+  border-color: #45647c;
+  color: #e2efff;
+}
+
+.ms-room-page[data-room-appearance="winter"] .ms-chat-bubble button.ms-chat-quote:enabled:hover {
+  background-color: #2b4a64;
+}
