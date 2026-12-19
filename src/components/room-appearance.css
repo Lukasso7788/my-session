@@ -559,3 +559,13 @@ body:has(.ms-room-page[data-room-appearance="winter"]) .ms-chat-emoji-popover em
 .ms-room-page[data-room-appearance="dark"] .ms-video-stage {
   border-color: #252525;
 }
+
+/* Match the winter badge fill with dark ink even after the dark panel remap. */
+.ms-room-page[data-room-appearance="winter"] .ms-room-side-panel[data-panel-theme] [data-side-panel-section="tasks"] span.ms-task-pro-badge {
+  color: #102236 !important;
+}
+
+/* Keep the existing row boundaries in My Tasks and Team Tasks visible. */
+.ms-room-page[data-room-appearance="winter"] .ms-room-side-panel [data-side-panel-section="tasks"] .border-b[class~="border-[#464646]"] {
+  border-bottom-color: #45627a;
+}

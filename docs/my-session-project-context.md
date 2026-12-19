@@ -2353,3 +2353,5 @@ The snowflake quick reaction is offered only for Winter in the room, Chat and Pi
 The portaled Participant actions surface now takes its background from theme classes, so the Winter CSS can apply #192f44. Enabled menu actions use a blue hover in Winter. Chrome verified the production classes on a body-mounted fixture in all three appearances.
 
 The room Dark palette follows 43aef66: #1b1b1b for the video stage and room background, #252525 for the stage outline, and neutral switch colors with a white thumb. Focus keeps the regular stage color. Winter keeps its separate blue palette. Chrome checked desktop and mobile.
+
+Winter Tasks keeps the Pro badge text dark on a pale blue fill despite the shared dark panel remap. My Tasks and Team Tasks have visible #45627a row separators. Local Chromium verified the computed styles with the dark panel remap loaded last and confirmed Dark retains its prior colors.
