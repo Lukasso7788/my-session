@@ -6,10 +6,10 @@
   align-items: center;
   height: 32px;
   padding: 3px;
-  border: 1px solid #3b4653;
+  border: 1px solid #2b2b2b;
   border-radius: 999px;
-  background: #242b34;
-  color: #ecf4ff;
+  background: rgb(255 255 255 / 5%);
+  color: #f4f4f4;
   flex-shrink: 0;
 }
 
@@ -24,7 +24,7 @@
   inset: 3px auto 3px 3px;
   width: var(--appearance-cell);
   border-radius: 50%;
-  background: #f5faff;
+  background: #fff;
   transform: translateX(calc(var(--appearance-position) * var(--appearance-cell)));
   transition: transform 160ms ease-out;
 }
@@ -36,17 +36,24 @@
   width: var(--appearance-cell);
   height: var(--appearance-cell);
   border-radius: 50%;
-  color: #e2efff;
+  color: inherit;
 }
 
 .room-appearance-switch button[aria-pressed="true"] {
-  color: #244972;
-  opacity: 1;
+  color: #2f2f2f;
 }
 
 .room-appearance-switch button:focus-visible {
   outline: 2px solid #75baff;
   outline-offset: 1px;
+}
+
+.room-appearance-switch[data-appearance="light"] .room-appearance-thumb {
+  background: #f5faff;
+}
+
+.room-appearance-switch[data-appearance="winter"] button:not([aria-pressed="true"]) {
+  color: #e2efff;
 }
 
 .room-appearance-switch[data-appearance="winter"] .room-appearance-thumb {
@@ -334,9 +341,9 @@ dialog[data-winter-generator] :focus-visible { outline: 2px solid #a9dbfa; }
 }
 
 
-:is([data-theme="dark"], [data-panel-theme="dark"]) .chat-avatar-initials {
-  background: #263752;
-  color: #dbeaff;
+.ms-room-page[data-room-appearance="dark"] .chat-avatar-initials {
+  background: #e6e4e4;
+  color: #5c5c5c;
 }
 .ms-room-page[data-room-appearance="winter"] .chat-avatar-initials {
   background: #b8d0de;
@@ -380,7 +387,7 @@ dialog[data-winter-generator] :focus-visible { outline: 2px solid #a9dbfa; }
   background: var(--winter-slider-fill);
 }
 .room-appearance-switch[data-appearance="light"] button,
-.room-appearance-switch button[aria-pressed="true"] {
+.room-appearance-switch[data-appearance="winter"] button[aria-pressed="true"] {
   color: #18304b;
 }
 
@@ -546,4 +553,9 @@ body:has(.ms-room-page[data-room-appearance="winter"]) .ms-chat-emoji-popover em
 
 .ms-room-page[data-room-appearance] .ms-video-stage {
   border-color: transparent;
+}
+
+/* The dark stage uses the same surface as the room chrome. */
+.ms-room-page[data-room-appearance="dark"] .ms-video-stage {
+  border-color: #252525;
 }
