@@ -4,6 +4,8 @@
     --draft-text: #565d6a;
     --draft-muted: #7b8392;
     --draft-hover: #dbe3f1;
+    --draft-avatar-bg: #e6e4e4;
+    --draft-avatar-text: #5c5c5c;
     display: flex;
     align-items: center;
     gap: 6px;
@@ -20,8 +22,19 @@
     --draft-text: #c0c8d5;
     --draft-muted: #94a0b1;
     --draft-hover: #364253;
+    --draft-avatar-bg: #333333;
+    --draft-avatar-text: #c6cdd5;
 }
 .chat-reply-draft__avatar { width: 22px; height: 22px; flex: 0 0 22px; border-radius: 50%; object-fit: cover; }
+.chat-reply-draft__avatar--initials {
+    display: grid;
+    place-items: center;
+    background: var(--draft-avatar-bg);
+    color: var(--draft-avatar-text);
+    font-size: 10px;
+    font-weight: 300;
+    line-height: 1;
+}
 .chat-reply-draft__reply-icon { flex: 0 0 14px; color: var(--draft-accent); }
 .chat-reply-draft__author { flex: 0 1 auto; max-width: 26%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; line-height: 22px; font-weight: 600; color: var(--draft-accent); }
 .chat-reply-draft__separator { flex-shrink: 0; color: var(--draft-muted); font-size: 12px; line-height: 22px; }

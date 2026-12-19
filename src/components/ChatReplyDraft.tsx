@@ -1,8 +1,7 @@
 import { CornerUpLeft, X } from "lucide-react";
-import { defaultAvatarUrl } from "../lib/defaultAvatar";
+import { initialsOf } from "../lib/defaultAvatar";
 import "./chatReplyDraft.css";
 
-/** Local proposal; intentionally not wired into ChatPanel until reviewed. */
 export function ChatReplyDraft({ author, text, avatarUrl, dark = false, onCancel }: {
     author: string;
     text: string;
@@ -13,7 +12,13 @@ export function ChatReplyDraft({ author, text, avatarUrl, dark = false, onCancel
     return (
         <div className={`chat-reply-draft${dark ? " chat-reply-draft--dark" : ""}`} role="group" aria-label={`Replying to ${author}`}>
             <CornerUpLeft className="chat-reply-draft__reply-icon" size={14} strokeWidth={1.8} aria-hidden="true" />
-            <img className="chat-reply-draft__avatar" src={avatarUrl || defaultAvatarUrl(author, author, dark ? "dark" : "light")} alt={`Avatar of ${author}`} title={author} />
+            {avatarUrl ? (
+                <img className="chat-reply-draft__avatar" src={avatarUrl} alt="" />
+            ) : (
+                <span className="chat-reply-draft__avatar chat-reply-draft__avatar--initials" aria-hidden="true">
+                    {initialsOf(author)}
+                </span>
+            )}
             <strong className="chat-reply-draft__author" title={author}>{author}</strong>
             <span className="chat-reply-draft__separator" aria-hidden="true">·</span>
             <p className="chat-reply-draft__excerpt" title={`${author}: ${text}`}>{text}</p>

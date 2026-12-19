@@ -2357,3 +2357,5 @@ The room Dark palette follows 43aef66: #1b1b1b for the video stage and room back
 Winter Tasks keeps the Pro badge text dark on a pale blue fill despite the shared dark panel remap. My Tasks and Team Tasks have visible #45627a row separators. Local Chromium verified the computed styles with the dark panel remap loaded last and confirmed Dark retains its prior colors.
 
 Winter Chat now uses a blue reply draft, a blue surface for sent quotes, and an icy blue divider at the top of the composer. Chrome checked selecting a reply, sending it in the local in-memory fixture, and switching to standard Dark.
+
+Winter quotes use a muted blue #36536c surface with light text. Reply initials use a pale #b8d0de circle and dark text. Photos render normally. Chrome checked draft and sent quotes and confirmed the standard Dark colors.
