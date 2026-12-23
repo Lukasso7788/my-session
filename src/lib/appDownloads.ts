@@ -16,7 +16,7 @@ export const MAC_APP_DOWNLOAD = {
 
 export const ANDROID_APP_PAGE_PATH = "/download-android";
 export const ANDROID_APP_DOWNLOAD = {
-    version: "0.2.14",
-    size: "59.4 MB",
-    url: "https://github.com/Lukasso7788/my-session/releases/download/android-v0.2.14/MySession-Android-0.2.14-native-preview.apk",
+    version: "0.2.15",
+    size: "59.5 MB",
+    url: "https://github.com/Lukasso7788/my-session/releases/download/android-v0.2.15/MySession-Android-0.2.15-native-preview.apk",
 } as const;

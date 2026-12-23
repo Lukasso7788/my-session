@@ -394,6 +394,8 @@ function VideoTileInner({
     const cameraFadeDurationMs = 360;
     const [renderedVideoTrack, setRenderedVideoTrack] = useState<Track | undefined>(videoTrack);
     const [cameraLayerVisible, setCameraLayerVisible] = useState(!!videoTrack);
+    const [waitingForAndroidFrame, setWaitingForAndroidFrame] = useState(false);
+    const showCameraLayer = cameraLayerVisible && !waitingForAndroidFrame;
     const renderedVideoTrackRef = useRef<Track | undefined>(videoTrack);
     const cameraFadeTimerRef = useRef<number | null>(null);
 
@@ -541,14 +543,61 @@ function VideoTileInner({
         let mountedEl: HTMLElement | null = null;
         let mountedVideo: HTMLVideoElement | null = null;
         const playbackTimers: number[] = [];
+        let frameRequest: number | undefined;
+        let frameTimeout: number | undefined;
+        const nativeAndroid = (window as Window & { MySessionNativeRoomPiP?: boolean }).MySessionNativeRoomPiP === true;
 
         const tryPlay = () => {
             if (!mountedVideo || !mountedVideo.isConnected) return;
             mountedVideo.play().catch(() => { });
         };
 
+        const stopWatchingFrames = () => {
+            if (frameTimeout !== undefined) window.clearTimeout(frameTimeout);
+            if (frameRequest !== undefined) mountedVideo?.cancelVideoFrameCallback?.(frameRequest);
+            frameTimeout = undefined;
+            frameRequest = undefined;
+        };
+        const watchAndroidFrame = (allowReattach: boolean) => {
+            const video = mountedVideo;
+            if (!video || typeof video.requestVideoFrameCallback !== "function") return;
+            stopWatchingFrames();
+            if (video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA || !video.videoWidth) {
+                video.dataset.androidWaitingForFrame = "true";
+                setWaitingForAndroidFrame(true);
+            }
+            tryPlay();
+            frameRequest = video.requestVideoFrameCallback(() => {
+                stopWatchingFrames();
+                delete video.dataset.androidWaitingForFrame;
+                setWaitingForAndroidFrame(false);
+            });
+            if (allowReattach) {
+                frameTimeout = window.setTimeout(() => {
+                    if (document.visibilityState !== "visible" || !video.isConnected || !renderedVideoTrack) return;
+                    if (renderedVideoTrack.mediaStreamTrack.readyState !== "live") return;
+                    video.dataset.androidWaitingForFrame = "true";
+                    setWaitingForAndroidFrame(true);
+                    try {
+                        renderedVideoTrack.detach(video);
+                        video.srcObject = null;
+                        renderedVideoTrack.attach(video);
+                    } catch (error) {
+                        console.debug("[android-room] Unable to reattach video", error);
+                    }
+                    watchAndroidFrame(false);
+                }, 1800);
+            }
+        };
+        const recoverAndroidVideo = () => {
+            if (document.visibilityState === "visible") watchAndroidFrame(true);
+            else stopWatchingFrames();
+        };
         const cleanup = () => {
             playbackTimers.forEach((timer) => window.clearTimeout(timer));
+            stopWatchingFrames();
+            document.removeEventListener("visibilitychange", recoverAndroidVideo);
+            window.removeEventListener("mysession-android-room-reconnected", recoverAndroidVideo);
             if (mountedVideo) {
                 mountedVideo.removeEventListener("loadedmetadata", tryPlay);
                 mountedVideo.removeEventListener("canplay", tryPlay);
@@ -594,6 +643,7 @@ function VideoTileInner({
         };
 
         cleanup();
+        setWaitingForAndroidFrame(false);
 
         if (!renderedVideoTrack) return cleanup;
 
@@ -664,9 +714,14 @@ function VideoTileInner({
             tryPlay();
             playbackTimers.push(window.setTimeout(tryPlay, 120));
             playbackTimers.push(window.setTimeout(tryPlay, 500));
+            if (nativeAndroid && !isLocal) {
+                document.addEventListener("visibilitychange", recoverAndroidVideo);
+                window.addEventListener("mysession-android-room-reconnected", recoverAndroidVideo);
+                recoverAndroidVideo();
+            }
         }
         return cleanup;
-    }, [renderedVideoTrack]);
+    }, [isLocal, renderedVideoTrack]);
 
     // Change framing without detaching and recreating the LiveKit media element.
     // `contain` preserves the complete portrait feed from phones; `cover` keeps
@@ -744,10 +799,10 @@ function VideoTileInner({
             <div className="absolute inset-0">
                 <div
                     className={`ms-tile-off absolute inset-0 flex flex-col items-center justify-center motion-reduce:!transition-none ${offStateClass}`}
-                    aria-hidden={cameraLayerVisible}
+                    aria-hidden={showCameraLayer}
                     style={{
-                        opacity: cameraLayerVisible ? 0 : 1,
-                        transform: cameraLayerVisible ? "scale(0.985)" : "scale(1)",
+                        opacity: showCameraLayer ? 0 : 1,
+                        transform: showCameraLayer ? "scale(0.985)" : "scale(1)",
                         transition: `opacity ${cameraFadeDurationMs}ms cubic-bezier(0.22, 1, 0.36, 1), transform ${cameraFadeDurationMs}ms cubic-bezier(0.22, 1, 0.36, 1)`,
                     }}
                 >
@@ -771,7 +826,7 @@ function VideoTileInner({
                         </div>
                     )}
 
-                    <div className="ms-tile-off-label mt-2 text-[11px] opacity-75">Camera off</div>
+                    <div className="ms-tile-off-label mt-2 text-[11px] opacity-75">{waitingForAndroidFrame ? "Video loading…" : "Camera off"}</div>
 
                     {debugSizing && sizeText ? (
                         <div className="text-[10px] opacity-70 mt-1">{sizeText}</div>
@@ -782,10 +837,10 @@ function VideoTileInner({
                     <div
                         ref={mediaHostRef}
                         className="absolute inset-0 w-full h-full motion-reduce:!transition-none"
-                        aria-hidden={!cameraLayerVisible}
+                        aria-hidden={!showCameraLayer}
                         style={{
                             backgroundColor: mediaBgColor,
-                            opacity: cameraLayerVisible ? 1 : 0,
+                            opacity: showCameraLayer ? 1 : 0,
                             transform: cameraLayerVisible ? "scale(1)" : "scale(1.012)",
                             filter: cameraLayerVisible ? "blur(0px)" : "blur(1.5px)",
                             transition: `opacity ${cameraFadeDurationMs}ms cubic-bezier(0.22, 1, 0.36, 1), transform ${cameraFadeDurationMs}ms cubic-bezier(0.22, 1, 0.36, 1), filter ${cameraFadeDurationMs}ms ease-out`,

@@ -3759,7 +3759,7 @@ function drawMobilePiPCollage(
     context.fillStyle = "#171717";
     context.fillRect(x, y, cellWidth, cellHeight);
 
-    if (video && isMobilePiPSourceRenderable(video)) {
+    if (video && !video.dataset.androidWaitingForFrame && isMobilePiPSourceRenderable(video)) {
       updateMobilePiPCachedFrame(video);
 
       try {
@@ -3786,11 +3786,13 @@ function drawMobilePiPCollage(
             cellWidth,
             cellHeight,
           );
+        } else {
+          drawMobilePiPAvatarFallback(context, tile, x, y, cellWidth, cellHeight);
         }
       }
     } else {
       const cached =
-        video && isMobilePiPCameraTrackActive(video)
+        video && !video.dataset.androidWaitingForFrame && isMobilePiPCameraTrackActive(video)
           ? getMobilePiPCachedFrame(video)
           : null;
 
@@ -4000,6 +4002,7 @@ function useMobilePiPCollage(
   stageRef: React.RefObject<MobilePiPVideoElement | null>,
   enabled: boolean,
   active: boolean,
+  nativeWindow = false,
 ): () => Promise<MobilePiPVideoElement | null> {
   const streamRef = useRef<MediaStream | null>(null);
   const activeRef = useRef(active);
@@ -4020,7 +4023,7 @@ function useMobilePiPCollage(
 
   const ensureCollageStream = useCallback(
     async (): Promise<MobilePiPVideoElement | null> => {
-      if (!enabled) return null;
+      if (!enabled || nativeWindow) return null;
 
       const canvas = canvasRef.current as MobileCaptureStreamCanvas | null;
       const stage = stageRef.current;
@@ -4070,7 +4073,7 @@ function useMobilePiPCollage(
 
       return decoded ? stage : null;
     },
-    [canvasRef, enabled, pushCollageFrame, stageRef],
+    [canvasRef, enabled, nativeWindow, pushCollageFrame, stageRef],
   );
 
   useEffect(() => {
@@ -4078,9 +4081,12 @@ function useMobilePiPCollage(
 
     let cancelled = false;
 
-    void ensureCollageStream().then(() => {
-      if (!cancelled) pushCollageFrame();
-    });
+    if (nativeWindow) pushCollageFrame();
+    else {
+      void ensureCollageStream().then(() => {
+        if (!cancelled) pushCollageFrame();
+      });
+    }
 
     // Keep the stage ready for browser-initiated PiP without rendering an
     // idle collage on every animation frame (and again on a timer).
@@ -4122,6 +4128,7 @@ function useMobilePiPCollage(
   }, [
     enabled,
     ensureCollageStream,
+    nativeWindow,
     pushCollageFrame,
     roomRootRef,
     stageRef,
@@ -13557,6 +13564,41 @@ export function RoomPageLiveKit({
   const mobilePiPStageRef = useRef<MobilePiPVideoElement | null>(null);
   const mobilePiPAppleStageRef = useRef<MobilePiPVideoElement | null>(null);
   const [mobilePipOpen, setMobilePipOpen] = useState(false);
+  const [nativeRoomPipOpen, setNativeRoomPipOpen] = useState(false);
+  const nativePipWindow = typeof window === "undefined" ? null : window as Window & {
+    MySessionNativeRoomPiP?: boolean;
+    MySessionNative?: { postMessage: (message: string) => void };
+  };
+  const nativePipBridge = nativePipWindow?.MySessionNativeRoomPiP
+    ? nativePipWindow.MySessionNative
+    : undefined;
+  useLayoutEffect(() => {
+    if (!nativePipBridge) return;
+    const resumeRoomVideos = () => {
+      if (document.visibilityState !== "visible") return;
+      getMobilePiPRoomVideos(videoWrapRef.current).forEach((video) => {
+        if (video.paused && isMobilePiPCameraTrackActive(video)) {
+          void video.play().catch(() => undefined);
+        }
+      });
+    };
+    const onNativePip = (event: Event) => {
+      const active = (event as CustomEvent<boolean>).detail === true;
+      setNativeRoomPipOpen(active);
+      if (!active) resumeRoomVideos();
+    };
+    window.addEventListener("mysession-native-room-pip", onNativePip);
+    document.addEventListener("visibilitychange", resumeRoomVideos);
+    return () => {
+      window.removeEventListener("mysession-native-room-pip", onNativePip);
+      document.removeEventListener("visibilitychange", resumeRoomVideos);
+    };
+  }, [nativePipBridge]);
+  useEffect(() => {
+    if (!nativePipBridge || !connected) return;
+    nativePipBridge.postMessage("room:connected");
+    return () => nativePipBridge.postMessage("room:disconnected");
+  }, [nativePipBridge, connected]);
   const [mobilePiPHintVisible, setMobilePiPHintVisible] = useState(false);
   const [mobilePiPVideoElement, setMobilePiPVideoElement] =
     useState<MobilePiPVideoElement | null>(null);
@@ -13569,14 +13611,15 @@ export function RoomPageLiveKit({
     videoWrapRef,
     mobilePiPCanvasRef,
     mobilePiPStageRef,
-    connected && mobilePiPRuntime,
-    mobilePipOpen,
+    nativePipBridge ? nativeRoomPipOpen : connected && mobilePiPRuntime,
+    nativeRoomPipOpen || mobilePipOpen,
+    !!nativePipBridge,
   );
   const prepareMobilePiPPosterLoop = useMobilePiPPosterLoop(
     videoWrapRef,
     mobilePiPCanvasRef,
     mobilePiPAppleStageRef,
-    connected && mobilePiPRuntime,
+    connected && mobilePiPRuntime && !nativePipBridge,
   );
 
 
@@ -13667,13 +13710,13 @@ export function RoomPageLiveKit({
   }, [connected, mobilePipOpen, persistMobilePiPRetention]);
 
   useMobileBrowserInitiatedPiP(
-    connected && mobilePiPRuntime,
+    connected && mobilePiPRuntime && !nativePipBridge,
     preparePreferredMobilePiPVideo,
     mobilePiPStageRef,
     handleMobilePiPOpened,
   );
 
-  const pictureInPictureOpen = pipOpen || mobilePipOpen;
+  const pictureInPictureOpen = pipOpen || mobilePipOpen || nativeRoomPipOpen;
 
   useEffect(() => {
     if (!connected || !mobilePiPRuntime) {
@@ -14872,6 +14915,7 @@ export function RoomPageLiveKit({
       });
 
       r.on(RoomEvent.Reconnected, () => {
+        window.dispatchEvent(new Event("mysession-android-room-reconnected"));
         mutePresenceSounds(PRESENCE_SOUNDS_AFTER_CONNECT_MUTE_MS);
         captureProductEvent("room_connected", { recovered: true });
         void writeConnectionDiagnostic("livekit.reconnected", {
@@ -17512,6 +17556,10 @@ export function RoomPageLiveKit({
   ]);
 
   const openPictureInPicture = useCallback(async () => {
+    if (nativePipBridge && connected) {
+      nativePipBridge.postMessage("room:open-pip");
+      return;
+    }
     if (mobilePiPRuntime) {
       await openMobilePictureInPicture();
       return;
@@ -17519,7 +17567,9 @@ export function RoomPageLiveKit({
 
     await openDesktopPictureInPicture();
   }, [
+    connected,
     mobilePiPRuntime,
+    nativePipBridge,
     openDesktopPictureInPicture,
     openMobilePictureInPicture,
   ]);
@@ -24294,14 +24344,16 @@ export function RoomPageLiveKit({
           </div>,
           tileMenuAnchor?.portalDocument?.body || document.body,
         )}
-      {mobilePiPRuntime ? (
+      {mobilePiPRuntime || nativePipBridge ? (
         <>
           <canvas
             ref={mobilePiPCanvasRef}
             width={MOBILE_PIP_CANVAS_WIDTH}
             height={MOBILE_PIP_CANVAS_HEIGHT}
             aria-hidden="true"
-            className="fixed left-[-10000px] top-0 h-[540px] w-[960px] pointer-events-none"
+            className={nativeRoomPipOpen
+              ? "pointer-events-none fixed inset-0 z-[2147483647] h-full w-full bg-[#0d0d0d] object-contain"
+              : "fixed left-[-10000px] top-0 h-[540px] w-[960px] pointer-events-none"}
           />
 
           <video

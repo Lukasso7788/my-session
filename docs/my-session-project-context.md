@@ -6,6 +6,27 @@ audited. Never put secret values, tokens, user exports or private logs in this f
 
 ## Checkout and safe working rules
 
+- Android 0.2.15 ships the ordinary `webRoom` package `club.mysession.nativeapp`.
+  The Android Gradle project is at `C:/projects/mysession-android-native`. Its
+  `HANDOFF.md` documents build, signing, distribution, and native bridge ownership.
+  The APK hosts the deployed React room in a WebView. Supabase and LiveKit
+  still handle auth and room transport, and deployed web changes reach the APK
+  when the WebView next loads the site.
+  `public/android-update.json` advertises the APK version and SHA-256 digest.
+  Publish and verify the matching signed GitHub release asset before moving
+  that manifest and `src/lib/appDownloads.ts` to a new version together.
+  Android verifies the digest, APK package/version and installed signer before
+  opening the system installer. Vers. 0.2.14 opens the download page for this
+  first upgrade. Newer builds can download in-app.
+  `RoomPageLiveKit.tsx` draws the compact Android PiP gallery from existing
+  tiles and receives mode changes from the Activity. It can draw avatars and
+  initials before any video stream produces a frame. `VideoTileLiveKitLegacy.tsx`
+  watches remote video frames on Android foreground/reconnect and retries
+  attachment once for a stalled live track, without replacing the room.
+  Device QA should cover installation over 0.2.14, two participants with cameras
+  off, cameras turning on inside PiP, and repeated background/foreground
+  transitions with a remote participant streaming.
+
 - Current task (2026-10-31): redraw all seven built-in music scenes for light
   and dark panels and keep Play/Previous/Next below the illustration. Working
   checkout: `C:\Users\misha\.codex\worktrees\music-personal-dark\my-session`, branch
