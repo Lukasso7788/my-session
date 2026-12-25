@@ -158,7 +158,7 @@ export default function FocusShieldPage() {
                     <header className="fs-hero">
                         <div className="fs-copy">
                             <h1>Keep your <br/><em>focus.</em></h1>
-                            <p>Block distracting apps and websites. Get back on track with an AI assistant that knows your tasks.</p>
+                            <p>Your AI assistant spots when you lose focus and suggests which apps and websites to block so you can get back to your task.</p>
                             <a className="fs-download" href={windowsDownload}><span aria-hidden="true">↓</span>Download for Windows</a>
                             <div className="fs-meta">v0.4.35 &middot; Windows 10 / 11 &middot; 64-bit &middot; 544 MB</div>
                         </div>
@@ -215,7 +215,7 @@ const distractions = [
 const durations = [15, 25, 45, 60];
 
 function FocusDemo() {
-    const [assistant, setAssistant] = useState(false);
+    const [assistant, setAssistant] = useState(true);
     const [paused, setPaused] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     const [drift, setDrift] = useState(false);
     const [round, setRound] = useState(0);
@@ -237,99 +237,98 @@ function FocusDemo() {
         const timer = window.setInterval(tick, 250);
         return () => window.clearInterval(timer);
     }, [deadline]);
+    function changeSlide() {
+        if (assistant) setRound(previous => previous + 1);
+        setDrift(false);
+        setDecision("");
+        setAssistant(!assistant);
+    }
+
     useEffect(() => {
         if (paused || deadline) return;
-        const timeout = window.setTimeout(() => {
-            if (assistant) setRound(previous => previous + 1);
-            setDrift(false);
-            setAssistant(!assistant);
-            setDecision("");
-        }, 10000);
+        const timeout = window.setTimeout(changeSlide, assistant ? 12000 : 7500);
         return () => window.clearTimeout(timeout);
     }, [assistant, paused, deadline]);
 
     useEffect(() => {
-        if (!assistant) return;
-        const timeout = window.setTimeout(() => setDrift(true), 2100);
+        if (!assistant || paused || drift) return;
+        const timeout = window.setTimeout(() => setDrift(true), 2600);
         return () => window.clearTimeout(timeout);
-    }, [assistant]);
+    }, [assistant, paused, drift]);
 
-    return <section className="fs-demo" aria-label="Interactive demo"
-        onFocusCapture={event => {
-            if (!event.target.closest(".fs-rotation")) setPaused(true);
-        }}>
-        <div className="fs-demo-nav">
-            <button type="button" aria-pressed={!assistant} onClick={() => setAssistant(false)}>FocusShield</button>
-            <button type="button" aria-pressed={assistant} onClick={() => { setDrift(true); setAssistant(true); }}>
-                <i className="fs-mark fs-spark" aria-hidden="true"/>AI Assistant
-            </button>
-            {!deadline && <button type="button" className="fs-rotation"
-                aria-label={paused ? "Resume demo rotation" : "Pause demo rotation"}
+    return <section className="fs-demo" aria-label="Interactive demo" aria-roledescription="carousel">
+        <div className="fs-demo-top">
+            <strong>{assistant ? "AI Assistant" : deadline ? "Focus session" : "Choose distractions"}</strong>
+            <small>Interactive demo</small>
+        </div>
+        <div className="fs-demo-body" onFocusCapture={() => setPaused(true)} onClickCapture={() => setPaused(true)}>
+            {assistant ? <div key="assistant" className="fs-example fs-assistant">
+                <div className="fs-task-progress">
+                    <span>Write project brief</span><b>{decision ? "72%" : drift ? "68%" : "62%"}</b>
+                    <progress aria-label="Task progress" value={decision ? 72 : drift ? 68 : 62} max={100}/>
+                </div>
+                {!drift ? <div className="fs-suggestion" role="status">
+                    <i className="fs-mark fs-spark" aria-hidden="true"/>
+                    <div><strong>Tracking focus</strong><p>12 minutes in your editor. You’re on track with the project brief.</p></div>
+                </div> : <div className="fs-suggestion" role="status">
+                    <img src={`/images/fs-${suggestion.domain}.png`} alt="" />
+                    <div><strong>{decision ? "Back to your brief" : "Focus drift detected"}</strong>
+                    <p>{decision || `You switched to ${suggestion.name} three times in five minutes. Block it until the session ends?`}</p></div>
+                </div>}
+                {!drift ? <button className="fs-primary" type="button" onClick={() => setDrift(true)}>Simulate a distraction</button>
+                : decision ? <button type="button" className="fs-primary" onClick={() => {
+                    setRound(round + 1);
+                    setDecision("");
+                }}>Try another distraction</button> : <div className="fs-options">
+                    <button type="button" className="fs-primary" onClick={() => setDecision(`${suggestion.name} blocked in this demo. Next, draft the opening paragraph.`)}>Block {suggestion.name}</button>
+                    <button type="button" onClick={() => setDecision(`${suggestion.name} stays available. Try writing the opening paragraph now.`)}>Keep open</button>
+                </div>}
+            </div> : <div key="shield" className="fs-example">
+                {distractions.map(({ name, domain }) => {
+                    const chosen = blocked.includes(name);
+                    return <button className="fs-row" key={name} type="button"
+                        aria-pressed={deadline ? undefined : chosen}
+                        onClick={() => {
+                            if (deadline) setAttempt(name);
+                            else setBlocked(chosen ? blocked.filter(item => item !== name) : [...blocked, name]);
+                        }}>
+                        <img src={`/images/fs-${domain}.png`} alt="" />
+                        <span>{name}</span>
+                        {deadline ? <b>{chosen ? "Blocked" : "Allowed"}</b> : <i aria-hidden="true"/>}
+                    </button>;
+                })}
+                {deadline ? <div className="fs-active">
+                    <div className="fs-clock">
+                        <svg viewBox="0 0 240 240" aria-hidden="true">
+                            <circle cx="120" cy="120" r="112" fill="none" stroke="#34466a" strokeWidth="8"/>
+                            <circle cx="120" cy="120" r="112" fill="none" stroke="#91c6ff" strokeWidth="8" strokeLinecap="round" pathLength="1" strokeDasharray="1" strokeDashoffset={1 - remaining / (minutes * 60)} transform="rotate(-90 120 120)"/>
+                        </svg>
+                        <span>{String(Math.floor(remaining/60)).padStart(2,"0")}:{String(remaining%60).padStart(2,"0")}</span>
+                        <small>{blocked.length} blocked</small>
+                    </div>
+                    <p role="status">{attempt ? blocked.includes(attempt) ? `${attempt} is blocked until the timer ends.` : `${attempt} is available for this session.` : "Try opening an app or site on the list."}</p>
+                    <button type="button" className="fs-primary" onClick={()=>setDeadline(0)}>End demo</button>
+                </div> : <>
+                    <div className="fs-durations" style={{ "--slot": durations.indexOf(minutes) } as React.CSSProperties}>{durations.map(value => <button key={value} type="button" aria-pressed={minutes===value} onClick={()=>setMinutes(value)}>{value} min</button>)}</div>
+                    <button type="button" className="fs-primary" disabled={!blocked.length} onClick={()=>{
+                        setAttempt("");
+                        setRemaining(minutes * 60);
+                        setDeadline(Date.now() + minutes * 60_000);
+                    }}>Start focus</button>
+                </>}
+            </div>}
+        </div>
+        {!deadline && <div className="fs-slider">
+            <button type="button" aria-label={paused ? "Play demo" : "Pause demo"}
                 onClick={() => setPaused(!paused)}>
                 <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
                     <path d={paused ? "M4 2L14 8L4 14Z" : "M3 2h3v12H3zM10 2h3v12h-3z"}/>
                 </svg>
-            </button>}
-        </div>
-        {assistant ? <div key="assistant" className="fs-example">
-            <div className="fs-demo-top"><strong>AI Assistant</strong><small>Interactive demo</small></div>
-            <div className="fs-task-progress">
-                <span>Write project brief</span><b>{decision ? "72%" : drift ? "68%" : "62%"}</b>
-                <progress aria-label="Task progress" value={decision ? 72 : drift ? 68 : 62} max={100}/>
-            </div>
-            {!drift ? <div className="fs-suggestion" role="status">
-                <i className="fs-mark fs-spark" aria-hidden="true"/>
-                <div><strong>Tracking focus</strong><p>12 minutes in your editor. You’re on track with the project brief.</p></div>
-            </div> : <div className="fs-suggestion" role="status">
-                <img src={`/images/fs-${suggestion.domain}.png`} alt="" />
-                <div><strong>{decision ? "Back to your brief" : "Focus drift detected"}</strong>
-                <p>{decision || `You switched to ${suggestion.name} three times in five minutes. Block it until the session ends?`}</p></div>
-            </div>}
-            {!drift ? <button className="fs-primary" type="button" onClick={() => setDrift(true)}>Simulate a distraction</button>
-            : decision ? <button type="button" className="fs-primary" onClick={() => {
-                setRound(round + 1);
-                setDecision("");
-            }}>Try another distraction</button> : <div className="fs-options">
-                <button type="button" className="fs-primary" onClick={() => setDecision(`${suggestion.name} blocked in this demo. Next, draft the opening paragraph.`)}>Block {suggestion.name}</button>
-                <button type="button" onClick={() => setDecision(`${suggestion.name} stays available. Try writing the opening paragraph now.`)}>Keep open</button>
-            </div>}
-        </div> : <div key="shield" className="fs-example">
-        <div className="fs-demo-top">
-            <strong>{deadline ? "Focus session" : "Choose distractions"}</strong>
-            <small>Interactive demo</small>
-        </div>
-        {distractions.map(({ name, domain }) => {
-            const chosen = blocked.includes(name);
-            return <button className="fs-row" key={name} type="button"
-                aria-pressed={deadline ? undefined : chosen}
-                onClick={() => {
-                    if (deadline) setAttempt(name);
-                    else setBlocked(chosen ? blocked.filter(item => item !== name) : [...blocked, name]);
-                }}>
-                <img src={`/images/fs-${domain}.png`} alt="" />
-                <span>{name}</span>
-                {deadline ? <b>{chosen ? "Blocked" : "Allowed"}</b> : <i aria-hidden="true"/>}
-            </button>;
-        })}
-        {deadline ? <div className="fs-active">
-            <div className="fs-clock">
-                <svg viewBox="0 0 240 240" aria-hidden="true">
-                    <circle cx="120" cy="120" r="112" fill="none" stroke="#34466a" strokeWidth="8"/>
-                    <circle cx="120" cy="120" r="112" fill="none" stroke="#91c6ff" strokeWidth="8" strokeLinecap="round" pathLength="1" strokeDasharray="1" strokeDashoffset={1 - remaining / (minutes * 60)} transform="rotate(-90 120 120)"/>
-                </svg>
-                <span>{String(Math.floor(remaining/60)).padStart(2,"0")}:{String(remaining%60).padStart(2,"0")}</span>
-                <small>{blocked.length} blocked</small>
-            </div>
-            <p role="status">{attempt ? blocked.includes(attempt) ? `${attempt} is blocked until the timer ends.` : `${attempt} is available for this session.` : "Try opening an app or site on the list."}</p>
-            <button type="button" className="fs-primary" onClick={()=>setDeadline(0)}>End demo</button>
-        </div> : <>
-            <div className="fs-durations" style={{ "--slot": durations.indexOf(minutes) } as React.CSSProperties}>{durations.map(value => <button key={value} type="button" aria-pressed={minutes===value} onClick={()=>setMinutes(value)}>{value} min</button>)}</div>
-            <button type="button" className="fs-primary" disabled={!blocked.length} onClick={()=>{
-                setAttempt("");
-                setRemaining(minutes * 60);
-                setDeadline(Date.now() + minutes * 60_000);
-            }}>Start focus</button>
-        </>}
+            </button>
+            {[true,false].map((first, index) => <button key={index} type="button"
+                className="fs-slide-dot" aria-current={assistant === first ? "true" : undefined}
+                aria-label={`Show slide ${index + 1}`}
+                onClick={() => { if (assistant !== first) changeSlide(); }}/>)}
         </div>}
     </section>;
 }
