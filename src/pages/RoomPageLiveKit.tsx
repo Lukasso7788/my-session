@@ -308,6 +308,7 @@ type VoiceUiCommand =
   | `participant_manage_${string}`
   | `click_control_${string}`
   | "status_afk"
+  | "status_brb"
   | "status_skip"
   | "status_skip_deafened"
   | "status_call"
@@ -575,6 +576,7 @@ const VOICE_UI_COMMAND_DEFINITIONS: readonly VoiceUiCommandDefinition[] = [
   { command: "status_skip_deafened", group: "status", phrase: "Skip me muted", aliases: ["Skip me deafen", "Skip me deafened", "Skip me muted", "Skip me with mute", "Silent skip me"] },
   { command: "status_call", group: "status", phrase: "On a call", aliases: ["I'm on a call", "I am on a call", "Set on a call"] },
   { command: "status_afk", group: "status", phrase: "AFK", aliases: ["I'm AFK", "I am AFK", "Set AFK"] },
+  { command: "status_brb", group: "status", phrase: "BRB", aliases: ["Be right back", "I'll be right back", "Set BRB"] },
   { command: "status_break", group: "status", phrase: "Taking a break", aliases: ["Take a break", "On a break", "I'm taking a break", "I am taking a break", "Set taking a break"] },
   { command: "status_eating", group: "status", phrase: "Eating", aliases: ["I'm eating", "I am eating", "Set eating"] },
   { command: "status_private", group: "status", phrase: "Private", aliases: ["Set private", "I'm private", "I am private", "Private status"] },
@@ -2329,6 +2331,7 @@ function getDisplayNameFromParticipantMetadata(raw: unknown): string {
 
 const STATUS_LABELS: Record<string, string> = {
   afk: "AFK",
+  brb: "BRB",
   break: "Break",
   skip: "Skip me",
   skip_deafened: "Skip me",
@@ -3685,6 +3688,9 @@ function drawMobilePiPStatusBadge(
   if (key === "skip" || key === "skip_deafened") {
     context.fillStyle = "rgba(126, 75, 170, 0.9)";
     context.strokeStyle = "rgba(233, 213, 255, 0.72)";
+  } else if (key === "brb") {
+    context.fillStyle = "rgba(25, 76, 110, 0.92)";
+    context.strokeStyle = "rgba(168, 214, 255, 0.72)";
   } else if (key === "break") {
     context.fillStyle = "rgba(133, 91, 20, 0.92)";
     context.strokeStyle = "rgba(253, 224, 71, 0.72)";
@@ -16807,6 +16813,11 @@ export function RoomPageLiveKit({
         setVoiceUiLastCommand(`${preset.label} background applied`);
         break;
       }
+      case "status_brb":
+        await setMyStatus("brb");
+        refreshStatusBadges();
+        setVoiceUiLastCommand("BRB badge set");
+        break;
       case "status_afk":
         await setMyStatus("afk");
         refreshStatusBadges();

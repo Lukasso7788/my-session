@@ -6,17 +6,26 @@ audited. Never put secret values, tokens, user exports or private logs in this f
 
 ## Room controls · 2026-12-25
 
+BRB (be right back) is an independent LiveKit participant metadata value
+(`brb`) for a brief absence. Both menus, tile labels, PiP and voice commands
+use the regular status flow. It does not change media or expire automatically.
+
 The React/Vite LiveKit room in `src/pages/RoomPageLiveKit.tsx` owns session
 state, media and participant metadata. It reads status from the local camera
 tile and passes the existing setMyStatus flow through LiveKitBottomBar to
 LiveKitBottomBarLegacy. RoomStatusMenu supplies both the tile menu and the
 dock, including the existing skip-and-mute option. VideoTileLiveKitLegacy
-continues to render the original inline badges. The status trigger and inline
+renders text-only status badges, with the original local muted-audio indicator for Skip me (muted). The status trigger and inline
 badge labels use regular weight (400), keeping the participant name semibold.
 RoomStatusIcon.tsx uses local Phosphor Fill glyphs for the dock and both
 status menus, including a plain coffee cup for Break and a slashed eye for Private.
-The desktop left and
-right controls share the ms-side-dock styles, with the active panel highlighted.
+Desktop side groups share ms-side-dock styles. The left group uses
+justify-self-start so its background ends at Settings even when the grid
+reserves extra space to center the main controls. The camera and microphone
+meet without an inset divider, including when only one control is muted.
+Below 48rem, LiveKitBottomBarLegacy puts the mobile More menu first inside
+the same full-width dock. The media controls reserve extra space for device
+arrows. Check 320, 374, 481 and 768px for overflow and menu positioning.
 The connected dock and its
 responsive layout are in `src/pages/livekit/room-control-dock.css`. At narrow
 widths the dock status collapses to an icon, then the tile menu remains

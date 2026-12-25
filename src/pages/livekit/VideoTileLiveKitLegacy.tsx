@@ -53,6 +53,7 @@ function getStatusLabel(status: unknown): string {
         .trim()
         .toLowerCase();
 
+    if (key === "brb") return "BRB";
     if (key === "afk") return "AFK";
     if (key === "break") return "Break";
     if (key === "skip" || key === "skip_deafened") return "Skip me";
@@ -67,6 +68,12 @@ function getStatusClass(status: unknown, isLight: boolean): string {
     const key = String(status || "")
         .trim()
         .toLowerCase();
+
+    if (key === "brb") {
+        return isLight
+            ? "bg-sky-100 text-sky-900 border-sky-300/60"
+            : "bg-sky-400/15 text-sky-200 border-sky-300/25";
+    }
 
     if (key === "afk") {
         return isLight

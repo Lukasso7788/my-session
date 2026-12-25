@@ -47,6 +47,14 @@ export const STATUS_GUIDE: StatusGuide[] = [
     exception: "In a private session you may ask them for a check-in.",
   },
   {
+    key: "brb",
+    label: "BRB",
+    menu: "BRB",
+    badgeClass: "bg-sky-400/15 text-sky-200 border-sky-300/25",
+    meaning: "Be right back. They’ve stepped away for a moment and expect to return shortly.",
+    host: "Skip them for now. Check back once they clear the status.",
+  },
+  {
     key: "afk",
     label: "AFK",
     menu: "AFK",

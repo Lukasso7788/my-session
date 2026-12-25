@@ -640,12 +640,20 @@ export function LiveKitBottomBar(props: {
                 <div
                     className={`ms-control-layout h-[60px] sm:h-[64px] grid grid-cols-[auto,1fr,auto] items-center px-2 sm:px-4 ${bottomBarBg}`}
                 >
-                    <div className="flex items-center gap-2" ref={moreMenuRef}>
-                        <div className="md:hidden relative">
+                    <div className="ms-side-dock hidden md:flex items-center justify-self-start">
+                        {bugReportDesktopBtn}
+                        {aiHostDesktopBtn}
+                        {layoutDesktopBtn}
+                        {settingsBtn}
+                    </div>
+
+                    <div className="ms-control-dock flex items-center justify-center">
+                        <div className="ms-dock-more md:hidden relative" ref={moreMenuRef}>
                             <button
                                 onClick={() => setShowMoreMenu((v) => !v)}
-                                className={`${centerControlClass} ${ctlBtnBase}`}
+                                className={centerControlClass}
                                 title="Menu"
+                                aria-label="More controls"
                                 aria-expanded={showMoreMenu}
                                 aria-controls="room-mobile-more-menu"
                                 type="button"
@@ -879,16 +887,7 @@ export function LiveKitBottomBar(props: {
                             )}
                         </div>
 
-                        <div className="ms-side-dock hidden md:flex items-center">
-                            {bugReportDesktopBtn}
-                            {aiHostDesktopBtn}
-                            {layoutDesktopBtn}
-                            {settingsBtn}
-                        </div>
-                    </div>
-
-                    <div className="ms-control-dock flex items-center justify-center">
-                        <div className="relative" ref={mediaMenu === "mic" ? mediaMenuRef : undefined}>
+                        <div className="ms-dock-media relative" ref={mediaMenu === "mic" ? mediaMenuRef : undefined}>
                             <div className="relative">
                                 <button onClick={onToggleMic} disabled={!connected} className={centerControlClass + " disabled:opacity-50 " + (!micOn ? roomMediaControlPalette.off : ctlBtnBase)} title="Toggle microphone" type="button">
                                     <Icon name={!micOn ? "mic-off" : "mic-on"} theme={!micOn ? "dark" : theme} className="h-[20px] w-[20px]" />
@@ -918,7 +917,7 @@ export function LiveKitBottomBar(props: {
                             ) : null}
                         </div>
 
-                        <div className="relative" ref={mediaMenu === "camera" ? mediaMenuRef : undefined}>
+                        <div className="ms-dock-media relative" ref={mediaMenu === "camera" ? mediaMenuRef : undefined}>
                             <div className="relative">
                                 <button onClick={onToggleCam} disabled={!connected} className={centerControlClass + " disabled:opacity-50 " + (!camOn ? roomMediaControlPalette.off : ctlBtnBase)} title="Toggle camera" type="button">
                                     <Icon name={!camOn ? "camera-off" : "camera-on"} theme={!camOn ? "dark" : theme} className="h-[20px] w-[20px]" />

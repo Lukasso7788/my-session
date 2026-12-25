@@ -700,7 +700,7 @@ export default function HostGuide({ visitor }: { visitor: GuideVisitor }) {
             <h2>Host checklist</h2>
           </div>
           <div className="hg-checklist">{CHECKLIST.map((c) => <span key={c}>✓ {c}</span>)}</div>
-          <p className="hg-tools">Room tools: mute a mic · turn a camera off · remove and report (tile menu) · statuses (Skip me, On a call, Eating, Break, AFK) · room music · tasks on tiles · double-click the timeline to edit it.</p>
+          <p className="hg-tools">Room tools: mute a mic · turn a camera off · remove and report (tile menu) · statuses (Skip me, On a call, Eating, Break, BRB, AFK) · room music · tasks on tiles · double-click the timeline to edit it.</p>
         </section>
 
         <section className="hg-ready">
