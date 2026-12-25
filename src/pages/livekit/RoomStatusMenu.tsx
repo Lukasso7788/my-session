@@ -3,6 +3,7 @@ import { RoomStatusIcon } from "./RoomStatusIcon";
 
 export const statusOptions = [
   { value: null, label: "Clear status" },
+  { value: "brb", label: "BRB" },
   { value: "afk", label: "AFK" },
   { value: "break", label: "Taking a break" },
   { value: "skip", label: "Skip me" },

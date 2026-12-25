@@ -58,14 +58,31 @@
 .ms-room-bottombar .ms-control-dock :where(button.h-10,.ms-status-trigger):not(:where([role="dialog"] button)) {
   border-radius: 0;
 }
+.ms-control-dock :is(button[title="Toggle microphone"],button[title="Toggle camera"]) {
+  width:58px;
+  padding-right:16px;
+  border:0;
+  box-shadow:none;
+}
 .ms-room-bottombar .ms-control-dock button[title="Toggle microphone"] {
   border-radius:16px 0 0 16px;
 }
-.ms-control-dock button[title="Toggle microphone"], .ms-control-dock button[title="Toggle camera"] {
-  width: 58px;
-  padding-right:16px;
+.ms-room-bottombar .ms-control-dock button[title="Toggle camera"] {
+  border-radius:0 16px 16px 0;
 }
-.ms-control-dock button[title="Toggle camera"] {box-shadow:inset 1px 0 #ffffff35}
+/* Clip the media controls, keeping their device menus outside. */
+.ms-control-dock > div > div:has(> button[title="Toggle microphone"]) {
+  border-radius:16px 0 0 16px;
+  overflow:clip;
+}
+.ms-control-dock > div > div:has(> button[title="Toggle camera"]) {
+  border-radius:0 16px 16px 0;
+  overflow:clip;
+}
+.ms-control-dock :is(button[title="Toggle microphone"],button[title="Toggle camera"],button[aria-label^="Choose "]):focus-visible {
+  outline:2px solid currentColor;
+  outline-offset:-3px;
+}
 .ms-room-bottombar .ms-control-dock button[aria-label^="Choose "] {
   top:50% !important;
   right:0 !important;
@@ -95,7 +112,7 @@
   color:var(--ink);
 }
 .ms-status-trigger[data-status="skip"],.ms-status-trigger[data-status="skip_deafened"] {color:#d9c2ff}
-.ms-status-trigger[data-status="break"] {color:#ffda8b}
+.ms-status-trigger[data-status="brb"],.ms-status-trigger[data-status="break"] {color:#ffda8b}
 .ms-status-trigger[data-status="call"] {color:#a8d6ff}
 [data-room-appearance="light"] .ms-status-trigger[data-status] {color:#224978}
 .ms-status-trigger:hover,.ms-status-trigger[aria-expanded="true"] {background:var(--over)}

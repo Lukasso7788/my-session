@@ -2328,6 +2328,7 @@ function getDisplayNameFromParticipantMetadata(raw: unknown): string {
 }
 
 const STATUS_LABELS: Record<string, string> = {
+  brb: "BRB",
   afk: "AFK",
   break: "Break",
   skip: "Skip me",
