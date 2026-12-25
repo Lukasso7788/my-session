@@ -2,9 +2,9 @@ import { getRoomFocusShieldBridge } from "../../components/RoomFocusShield";
 import "./room-media-menu.css";
 import "./room-control-dock.css";
 import { RoomStatusMenu, statusOptions } from "./RoomStatusMenu";
-import { ChevronDown, SmilePlus } from "lucide-react";
+import { RoomStatusIcon } from "./RoomStatusIcon";
 import React, { useEffect, useRef, useState } from "react";
-import { AudioLines, ChevronLeft, ChevronRight, ChevronUp, ImagePlus } from "lucide-react";
+import { AudioLines, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ImagePlus } from "lucide-react";
 import {
     Icon,
     reactionEmoji,
@@ -250,7 +250,7 @@ export function LiveKitBottomBar(props: {
     const [statusOpen, setStatusOpen] = useState(false);
     const statusRef = useRef<HTMLDivElement>(null);
     const selectedStatus = statusOptions.find(option => option.value && option.value === props.currentStatus);
-    const StatusIcon = selectedStatus?.Icon ?? SmilePlus;
+    const statusIcon = selectedStatus?.value ?? "status";
     const statusLabel = selectedStatus?.value === "break" ? "Break"
         : selectedStatus?.value === "skip_deafened" ? "Skip me"
         : selectedStatus?.label ?? "Status";
@@ -879,7 +879,7 @@ export function LiveKitBottomBar(props: {
                             )}
                         </div>
 
-                        <div className="hidden md:flex items-center gap-2">
+                        <div className="ms-side-dock hidden md:flex items-center">
                             {bugReportDesktopBtn}
                             {aiHostDesktopBtn}
                             {layoutDesktopBtn}
@@ -1121,7 +1121,7 @@ export function LiveKitBottomBar(props: {
                                     aria-expanded={statusOpen} disabled={!connected}
                                     className="ms-status-trigger" data-status={selectedStatus?.value}
                                     onClick={() => setStatusOpen(open => !open)}>
-                                    <StatusIcon size={17} fill={selectedStatus?.value === "skip" ? "currentColor" : "none"} />
+                                    <RoomStatusIcon value={statusIcon} size={20} />
                                     <span>{statusLabel}</span>
                                     <ChevronDown size={13} />
                                 </button>
@@ -1186,7 +1186,7 @@ export function LiveKitBottomBar(props: {
                                 className={`hidden h-8 w-6 shrink-0 place-items-center rounded-lg md:grid ${ctlBtnBase} ${!controlScroll.left && !controlScroll.right ? "invisible" : "disabled:opacity-30"}`}
                                 onClick={() => scrollControls(-1)}><ChevronLeft size={16} aria-hidden="true" /></button>
                         )}
-                        <div ref={secondaryControlsRef} className={`hidden min-w-0 items-center gap-2 [&>*]:shrink-0 md:flex ${desktopFocusShield ? "max-w-[min(35vw,24rem)] overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" : ""}`}>
+                        <div ref={secondaryControlsRef} className={`ms-side-dock hidden min-w-0 items-center [&>*]:shrink-0 md:flex ${desktopFocusShield ? "max-w-[min(35vw,24rem)] overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" : ""}`}>
                             {participantsBtn}
                             {renderChatButton()}
                             {renderTasksButton()}

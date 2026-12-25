@@ -11,7 +11,13 @@ state, media and participant metadata. It reads status from the local camera
 tile and passes the existing setMyStatus flow through LiveKitBottomBar to
 LiveKitBottomBarLegacy. RoomStatusMenu supplies both the tile menu and the
 dock, including the existing skip-and-mute option. VideoTileLiveKitLegacy
-continues to render the original inline badges. The connected dock and its
+continues to render the original inline badges. The status trigger and inline
+badge labels use regular weight (400), keeping the participant name semibold.
+RoomStatusIcon.tsx uses local Phosphor Fill glyphs for the dock and both
+status menus, including a plain coffee cup for Break and a slashed eye for Private.
+The desktop left and
+right controls share the ms-side-dock styles, with the active panel highlighted.
+The connected dock and its
 responsive layout are in `src/pages/livekit/room-control-dock.css`. At narrow
 widths the dock status collapses to an icon, then the tile menu remains
 available on small phones. Verify at 1163px with Tasks open, toggle the mic,

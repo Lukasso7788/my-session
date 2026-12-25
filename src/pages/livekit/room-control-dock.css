@@ -1,7 +1,7 @@
 /* Reserve both side groups' actual widths before centering the dock. */
 .ms-room-bottombar .ms-control-layout {
   grid-template-columns: minmax(max-content,1fr) auto minmax(max-content,1fr);
-  column-gap: clamp(12px, calc(25vw - 256px), 64px);
+  column-gap: clamp(12px, calc(50vw - 525px), 64px);
 }
 .ms-control-layout > .ms-side-controls {width:max-content;justify-self:end}
 /* Desktop's extra buttons already have their own scrolling region. */
@@ -11,7 +11,10 @@
 .ms-control-layout > .ms-extended-controls {justify-self:stretch;min-width:0}
 .ms-control-dock > * {flex-shrink:0}
 @media (max-width:1149px) {
-  .ms-room-bottombar .ms-control-layout {padding-inline:4px}
+  .ms-room-bottombar .ms-control-layout {
+    column-gap:clamp(12px, calc(45vw - 449px), 50px);
+    padding-inline:4px;
+  }
   .ms-control-layout > :is(:first-child,:last-child) button.h-10 {padding-inline:8px}
 }
 @media (max-width:767px) {
@@ -85,8 +88,8 @@
   align-items:center;
   gap:7px;
   font-size:13px;
-  font-weight:600;
-  padding:0 14px;
+  font-weight:400;
+  padding-inline:16px;
   height:100%;
   min-height:44px;
   color:var(--ink);
@@ -111,11 +114,11 @@
 }
 .ms-status-options button {border-radius:11px}
 @media(max-width:1099px){
-  .ms-control-status .ms-status-trigger {font-size:0;gap:1px;padding:0 4px}
-  .ms-control-status .ms-status-trigger {min-width:40px;justify-content:center}
+  .ms-control-status .ms-status-trigger {gap:5px;padding-inline:12px;justify-content:center}
+  .ms-status-trigger span {display:none}
 }
 @media(max-width:767px) {
-  .ms-status-trigger {min-height:40px}
+  .ms-control-status .ms-status-trigger {min-height:40px;padding-inline:10px}
   .ms-control-status .ms-status-trigger > svg:last-child {display:none}
 }
 @media(max-width:399px){
@@ -124,3 +127,20 @@
 @media(max-width:329px) {
   .ms-room-bottombar .ms-control-dock :is(button[title="Toggle microphone"],button[title="Toggle camera"]) {width:44px}
 }
+
+/* Keep each side group continuous while preserving the active panel highlight. */
+.ms-side-dock {
+  gap:0;
+  border-radius:16px;
+  background: #242424;
+}
+[data-room-appearance="light"] .ms-side-dock {background:#e7e7e7}
+[data-room-appearance="winter"] .ms-side-dock {background:#233e56}
+.ms-side-dock > :is(button,div),
+.ms-side-dock > div > button:first-child {border-radius:0}
+.ms-side-dock > :not(:first-child) {box-shadow:inset 1px 0 #ffffff12}
+.ms-side-dock > :first-child {border-radius:16px 0 0 16px}
+.ms-side-dock > :last-child {border-radius:0 16px 16px 0}
+.ms-side-dock > :only-child {border-radius:16px}
+.ms-side-dock > div:has(> button[title^="Background sounds"]) {overflow:hidden}
+.ms-side-dock > button:focus-visible {outline-offset:-3px}

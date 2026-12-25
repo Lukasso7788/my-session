@@ -1,14 +1,15 @@
-import { Check, Coffee, Eraser, EyeOff, LogOut, Phone, SkipForward, Utensils, VolumeX } from "lucide-react";
+import { Check } from "lucide-react";
+import { RoomStatusIcon } from "./RoomStatusIcon";
 
 export const statusOptions = [
-  { value: null, label: "Clear status", Icon: Eraser },
-  { value: "afk", label: "AFK", Icon: LogOut },
-  { value: "break", label: "Taking a break", Icon: Coffee },
-  { value: "skip", label: "Skip me", Icon: SkipForward },
-  { value: "skip_deafened", label: "Skip me (muted)", Icon: VolumeX },
-  { value: "call", label: "On a call", Icon: Phone },
-  { value: "eating", label: "Eating", Icon: Utensils },
-  { value: "private", label: "Private", Icon: EyeOff },
+  { value: null, label: "Clear status" },
+  { value: "afk", label: "AFK" },
+  { value: "break", label: "Taking a break" },
+  { value: "skip", label: "Skip me" },
+  { value: "skip_deafened", label: "Skip me (muted)" },
+  { value: "call", label: "On a call" },
+  { value: "eating", label: "Eating" },
+  { value: "private", label: "Private" },
 ] as const;
 
 export function RoomStatusMenu({
@@ -25,7 +26,7 @@ export function RoomStatusMenu({
       <div className={`px-4 pb-1 pt-2 font-inter text-[12px] font-bold ${isLight ? "text-black/55" : "text-white/55"}`}>
         Status
       </div>
-      {statusOptions.map(({ value, label, Icon }) => {
+      {statusOptions.map(({ value, label }) => {
         const selected = value !== null && value === currentStatus;
         return (
           <button
@@ -37,7 +38,7 @@ export function RoomStatusMenu({
               ? isLight ? "bg-[#DCEBFF] text-[#184E94]" : "bg-[#243B57] text-[#B8D8FF]"
               : isLight ? "text-black/85 hover:bg-[#E8E8E8]" : "text-white/90 hover:bg-[#303030]"}`}
           >
-            <Icon aria-hidden="true" className="h-3.5 w-3.5 shrink-0 opacity-75" />
+            <RoomStatusIcon value={value ?? "clear"} size={17} />
             {label}
             {selected && <Check aria-hidden="true" className="ml-auto h-3.5 w-3.5 shrink-0" />}
           </button>
