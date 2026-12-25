@@ -1,27 +1,36 @@
 import ProductPlansSection from "../components/ProductPlansSection";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { supabase } from "../lib/supabase";
+import { useAuth } from "../context/AuthContext";
 
 export default function FocusShieldPage() {
     const [searchParams] = useSearchParams();
     const desktopConnectNonce = String(searchParams.get("desktopConnect") || "").trim();
+    const protocolSignIn = searchParams.get("desktopTransport") === "protocol";
+    const { user, loading: authLoading } = useAuth();
+    const [handoffBusy, setHandoffBusy] = useState(false);
+    const [handoffMessage, setHandoffMessage] = useState("");
+    const handoffCode = useRef<{ nonce: string; code: string; createdAt: number } | null>(null);
     const [desktopConnectState, setDesktopConnectState] = useState<
-        "idle" | "connecting" | "login-required" | "connected" | "failed"
+        "idle" | "connecting" | "login-required" | "connected" | "failed" | "ready"
     >("idle");
 
     useEffect(() => {
         if (!/^[a-f0-9]{48}$/i.test(desktopConnectNonce)) return;
+        if (authLoading) return;
         let cancelled = false;
 
         const connectDesktop = async () => {
             setDesktopConnectState("connecting");
             const { data } = await supabase.auth.getSession();
+            if (cancelled) return;
             const session = data.session;
             if (!session) {
                 if (!cancelled) setDesktopConnectState("login-required");
                 return;
             }
+            if (protocolSignIn) { setDesktopConnectState("ready"); return; }
 
             try {
                 const response = await fetch("http://127.0.0.1:43117/v1/connect", {
@@ -50,9 +59,38 @@ export default function FocusShieldPage() {
 
         void connectDesktop();
         return () => { cancelled = true; };
-    }, [desktopConnectNonce]);
+    }, [desktopConnectNonce, protocolSignIn, authLoading, user?.id]);
 
-    const desktopRedirect = `/focus-shield?desktopConnect=${encodeURIComponent(desktopConnectNonce)}`;
+    const desktopRedirect = `/focus-shield?desktopConnect=${encodeURIComponent(desktopConnectNonce)}${protocolSignIn ? "&desktopTransport=protocol" : ""}`;
+    const finishDesktopSignIn = async (copy = false) => {
+        if (handoffBusy) return;
+        setHandoffBusy(true);
+        setHandoffMessage("");
+        try {
+            let code = handoffCode.current?.nonce === desktopConnectNonce && Date.now() - handoffCode.current.createdAt < 9 * 60_000 ? handoffCode.current.code : "";
+            if (!code) {
+                const { data } = await supabase.auth.getSession();
+                if (!data.session) { setDesktopConnectState("login-required"); return; }
+                const response = await fetch("/api/auth/focusshield-handoff", {
+                    method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session.access_token}` },
+                    body: JSON.stringify({ challenge: desktopConnectNonce }), signal: AbortSignal.timeout(15000),
+                });
+                if (!response.ok) throw Error("handoff_failed");
+                const result = await response.json();
+                if (!/^FS1\.[A-Za-z0-9_-]{40,8000}$/.test(result.code || "")) throw Error("invalid_handoff");
+                code = result.code;
+                handoffCode.current = { nonce: desktopConnectNonce, code, createdAt: Date.now() };
+            }
+            if (copy) {
+                await navigator.clipboard.writeText(code);
+                setHandoffMessage("Code copied. In FocusShield, open ‘Browser did not open FocusShield?’ and paste it to finish sign-in.");
+            } else {
+                window.location.assign(`focusshield://connect?code=${encodeURIComponent(code)}`);
+                setHandoffMessage("Confirm Open FocusShield in your browser, then return to the app. If it does not open, copy the one-time code below.");
+            }
+        } catch { setHandoffMessage("Could not finish sign-in. Check your connection and try again. If the sign-in is over 10 minutes old, start again from FocusShield."); }
+        finally { setHandoffBusy(false); }
+    };
 
     return (
         <main className="min-h-screen bg-[#f5f6f8] text-[#202124]">
@@ -65,6 +103,9 @@ export default function FocusShieldPage() {
                     <section className="rounded-[24px] border border-[#BEEBC1] bg-[#F1FCF2] px-6 py-5 text-[#173D1A]">
                         {desktopConnectState === "connecting" && (
                             <><div className="font-semibold">Connecting FocusShield Desktop…</div><p className="mt-1 text-sm opacity-75">Keep the desktop app open for a moment.</p></>
+                        )}
+                        {desktopConnectState === "ready" && (
+                            <><div className="font-semibold">Finish signing in to FocusShield</div><p className="mt-1 text-sm opacity-75">Signed in as {user?.email || "your MySession account"}. Open the app to connect this computer.</p><div className="mt-3 flex flex-wrap gap-3"><button type="button" disabled={handoffBusy} onClick={() => void finishDesktopSignIn()} className="rounded-xl bg-[#5286f6] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">{handoffBusy ? "Preparing sign-in…" : "Open FocusShield"}</button><button type="button" disabled={handoffBusy} onClick={() => void finishDesktopSignIn(true)} className="rounded-xl border border-current px-4 py-2 text-sm font-semibold disabled:opacity-60">Copy one-time sign-in code</button></div><p role="status" className="mt-3 text-sm">{handoffMessage}</p></>
                         )}
                         {desktopConnectState === "connected" && (
                             <><div className="font-semibold">FocusShield Desktop is connected</div><p className="mt-1 text-sm opacity-75">You can close this tab. Policies will now synchronize between your computers.</p></>
