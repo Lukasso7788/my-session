@@ -1,7 +1,7 @@
 import { WindowsSteps, ExtensionSteps } from "./FocusSetup";
 import "./focusLanding.css";
 import ProductPlansSection from "../components/ProductPlansSection";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../context/AuthContext";
@@ -121,7 +121,7 @@ export default function FocusShieldPage() {
                                 </a>
                             ))}
                         </div>
-                        <Link to="/" className="fs-back">MySession <span className="fs-back-arrow" aria-hidden="true"/></Link>
+                        <Link to="/" className="fs-back" onPointerMove={trackGlow}>MySession <span className="fs-back-arrow" aria-hidden="true"/></Link>
                     </nav>
                 {desktopConnectState !== "idle" && (
                     <section aria-label="FocusShield sign-in" className="mb-8 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-[#BEEBC1] bg-[#F1FCF2] px-4 py-3 text-[#173D1A]">
@@ -157,9 +157,9 @@ export default function FocusShieldPage() {
                 )}
                     <header className="fs-hero">
                         <div className="fs-copy">
-                            <h1>Stay focused <br/><em>with AI.</em></h1>
+                            <h1>AI for deep <br/><em>focus.</em></h1>
                             <p>Your AI assistant spots when you lose focus and suggests which apps and websites to block so you can get back to your task.</p>
-                            <a className="fs-download" href={windowsDownload}><span aria-hidden="true">↓</span>Download for Windows</a>
+                            <WindowsDownload />
                             <div className="fs-meta">v0.4.35 &middot; Windows 10 / 11 &middot; 64-bit &middot; 544 MB</div>
                         </div>
                         <FocusDemo />
@@ -214,6 +214,41 @@ const distractions = [
 
 const durations = [15, 25, 45, 60];
 
+function trackGlow(event: React.PointerEvent<HTMLAnchorElement>) {
+    if (event.pointerType === "touch") return;
+    const link = event.currentTarget;
+    const bounds = link.getBoundingClientRect();
+    link.style.setProperty("--glow-x", (event.clientX - bounds.left) + "px");
+    link.style.setProperty("--glow-y", (event.clientY - bounds.top) + "px");
+}
+
+function WindowsDownload() {
+    const [phase, setPhase] = useState<"ready" | "pending" | "requested">("ready");
+    useEffect(() => {
+        if (phase === "ready") return;
+        const timer = window.setTimeout(() => setPhase(phase === "pending" ? "requested" : "ready"),
+            phase === "pending" ? 850 : 2200);
+        return () => window.clearTimeout(timer);
+    }, [phase]);
+
+    return <>
+        <a className="fs-download" href={windowsDownload} onPointerMove={trackGlow}
+            onClick={event => {
+                if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) setPhase("pending");
+            }} data-phase={phase}>
+            <span className="fs-cta-label"><span aria-hidden="true">↓</span>Download for Windows</span>
+            <span className="fs-cta-dots" aria-hidden="true"><i/><i/><i/></span>
+            <span className="fs-cta-receipt" aria-hidden="true">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
+                    <path d="m4 12 5 5 11-11" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" pathLength="1"/>
+                </svg>
+                Download requested
+            </span>
+        </a>
+        <span role="status" className="sr-only">{phase === "requested" ? "Download requested. Check your browser’s downloads." : ""}</span>
+    </>;
+}
+
 function FocusDemo() {
     const [assistant, setAssistant] = useState(false);
     const [paused, setPaused] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -237,6 +272,23 @@ function FocusDemo() {
         const timer = window.setInterval(tick, 250);
         return () => window.clearInterval(timer);
     }, [deadline]);
+
+    const demoBody = useRef<HTMLDivElement>(null);
+    useLayoutEffect(() => {
+        const body = demoBody.current;
+        const slide = body?.firstElementChild;
+        if (!body || !slide) return;
+
+        // Measure the unconstrained slide so actions and wrapped text can resize the carousel.
+        const fitSlide = () => {
+            body.style.height = `${slide.getBoundingClientRect().height}px`;
+        };
+        fitSlide();
+        const observer = new ResizeObserver(fitSlide);
+        observer.observe(slide);
+        return () => observer.disconnect();
+    }, [assistant]);
+
     function changeSlide() {
         if (assistant) setRound(previous => previous + 1);
         setDrift(false);
@@ -261,7 +313,7 @@ function FocusDemo() {
             <strong>{assistant ? "AI Assistant" : deadline ? "Focus session" : "Choose distractions"}</strong>
             <small>Interactive demo</small>
         </div>
-        <div className="fs-demo-body" onFocusCapture={() => setPaused(true)} onClickCapture={() => setPaused(true)}>
+        <div ref={demoBody} className="fs-demo-body" onFocusCapture={() => setPaused(true)} onClickCapture={() => setPaused(true)}>
             {assistant ? <div key="assistant" className="fs-example fs-assistant">
                 <div className="fs-task-progress">
                     <span>Write project brief</span><b>{decision ? "72%" : drift ? "68%" : "62%"}</b>
