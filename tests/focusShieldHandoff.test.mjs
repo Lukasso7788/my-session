@@ -11,7 +11,7 @@ function mock({ authenticated = true, confirmed = true, generatedOwner = uid } =
   const calls = [];
   return { calls, admin: { auth: {
     getUser: async bearer => { calls.push(['getUser', bearer]); return { data: { user: authenticated ? { id: uid, email: 'owner@example.com', email_confirmed_at: confirmed ? '2026-01-01' : null } : null }, error: null }; },
-    admin: { generateLink: async options => { calls.push(['generateLink', options]); return { data: { user: { id: generatedOwner }, properties: { hashed_token: 'b'.repeat(64) } }, error: null }; } },
+    admin: { generateLink: async options => { calls.push(['generateLink', options]); return { data: { user: { id: generatedOwner }, properties: { hashed_token: 'b'.repeat(56) } }, error: null }; } },
   } } };
 }
 test('only a validated bearer can obtain an encrypted desktop handoff for its own account', async () => {
@@ -23,9 +23,9 @@ test('only a validated bearer can obtain an encrypted desktop handoff for its ow
   const decipher = createDecipheriv('aes-192-gcm', Buffer.from(challenge, 'hex'), packed.subarray(0, 12));
   decipher.setAAD(Buffer.from('focusshield-browser-sign-in-v1')); decipher.setAuthTag(packed.subarray(12, 28));
   const payload = JSON.parse(Buffer.concat([decipher.update(packed.subarray(28)), decipher.final()]));
-  assert.equal(payload.userId, uid); assert.equal(payload.tokenHash, 'b'.repeat(64)); assert.equal(payload.expiresAt, 601000);
+  assert.equal(payload.userId, uid); assert.equal(payload.tokenHash, 'b'.repeat(56)); assert.equal(payload.expiresAt, 601000);
   assert.equal(JSON.stringify(result.body).includes('owner@example.com'), false);
-  assert.equal(JSON.stringify(result.body).includes('b'.repeat(64)), false);
+  assert.equal(JSON.stringify(result.body).includes('b'.repeat(56)), false);
 });
 test('missing/invalid bearer, invalid challenge, and unconfirmed email never mint an OTP', async () => {
   for (const [options, bearer, nonce, status] of [[{}, '', challenge, 401], [{ authenticated: false }, 'bad', challenge, 401], [{ confirmed: false }, 'valid', challenge, 403], [{}, 'valid', 'bad', 400]]) {

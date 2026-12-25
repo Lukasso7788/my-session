@@ -11,7 +11,7 @@ export async function createFocusShieldHandoff(admin: SupabaseClient, bearer: st
   // The email and user ID come only from the verified bearer, never the request body.
   // generateLink does not send mail; verify creates a separate desktop-owned session.
   const { data, error } = await admin.auth.admin.generateLink({ type: "magiclink", email: user.email });
-  if (error || data.user?.id !== user.id || !/^[a-f0-9]{64}$/i.test(data.properties?.hashed_token || "")) {
+  if (error || data.user?.id !== user.id || !/^[A-Za-z0-9_-]{32,256}$/.test(data.properties?.hashed_token || "")) {
     return { status: 503, body: { error: "handoff_unavailable" } };
   }
   const iv = randomBytes(12);
