@@ -410,7 +410,9 @@ export function LiveKitBottomBar(props: LegacyProps) {
     const previewSubtle = props.isLight ? "text-black/55" : "text-white/55";
     const previewChoice = (selected: boolean) =>
         selected
-            ? "bg-[#2F2F2F] text-white ring-2 ring-[#5286F6]"
+            ? props.isLight
+                ? "bg-[#DCE7F5] text-[#1C426C] ring-1 ring-[#9EBBD9]"
+                : "bg-[#2F2F2F] text-white ring-2 ring-[#5286F6]"
             : props.isLight
                 ? "bg-black/[0.035] text-[#2F2F2F] hover:bg-black/[0.07]"
                 : "bg-white/[0.055] text-white hover:bg-white/[0.09]";
@@ -667,7 +669,7 @@ export function LiveKitBottomBar(props: LegacyProps) {
                             type="button"
                             disabled={!props.connected || previewLoading}
                             onClick={() => void handleToggleCamera()}
-                            className="flex h-9 flex-[1.25] items-center justify-center gap-1.5 rounded-xl bg-[#2F2F2F] px-3 text-[11px] font-semibold text-white transition hover:bg-[#383838] disabled:opacity-50"
+                            className={`flex h-9 flex-[1.25] items-center justify-center gap-1.5 rounded-xl px-3 text-[11px] font-semibold text-white transition disabled:opacity-50 ${props.isLight ? "bg-[#3567C9] hover:bg-[#2856B0]" : "bg-[#2F2F2F] hover:bg-[#383838]"}`}
                         >
                             <Video className="h-3.5 w-3.5" />
                             Turn camera on

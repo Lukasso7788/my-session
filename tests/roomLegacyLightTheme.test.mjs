@@ -10,7 +10,29 @@ const roomUi = source("../src/pages/livekit/LiveKitUI.tsx");
 const preJoin = source("../src/pages/livekit/PreJoinModalLiveKit.tsx");
 const settings = source("../src/pages/livekit/RoomSettingsModalLiveKit.tsx");
 
-test("room canvas and controls use the original neutral light palette", () => {
+test("muted surfaces only apply inside light rooms with matching side panels", () => {
+  const appearance = source("../src/components/room-appearance.css");
+  const light = appearance.match(/\.ms-room-page\[data-room-appearance="light"\] \{[^}]*--day-canvas:[^}]*\}/)?.[0] ?? "";
+  assert.match(light, /--day-canvas: #dedfe1/);
+  assert.match(light, /--day-tile: #e9eaec/);
+  assert.match(light, /--day-panel: #e4e6e9/);
+  assert.match(appearance, /\.ms-room-page\[data-room-appearance="light"\] \.ms-room-side-panel\[data-panel-theme="light"\]/);
+  assert.doesNotMatch(appearance, /data-soft-light/);
+});
+
+test("camera and mic chevrons follow the media state and light choices use dark text", () => {
+  const dock = source("../src/pages/livekit/room-control-dock.css");
+  const preview = source("../src/pages/livekit/LiveKitBottomBar.tsx");
+  assert.doesNotMatch(dock, /color:\s*inherit\s*!important/);
+  for (const device of ["micOn", "camOn"]) {
+    assert.ok(bottomBar.includes('isLight && ' + device + ' ? "text-[#253342]" : "text-white"'));
+  }
+  for (const component of [bottomBar, preview]) {
+    assert.match(component, /bg-\[#DCE7F5\] text-\[#1C426C\]/);
+  }
+});
+
+test("room canvas and controls retain their neutral fallback palette", () => {
   assert.match(room, /bg-\[#F3F1F1\] text-\[#1F1F1F\]/);
   assert.match(room, /const ctlBtnBase = roomBottomControlPalette\[theme\]\.idle/);
   assert.match(roomUi, /bg-\[#E7E7E7\] hover:bg-\[#DCDCDC\] text-black\/75/);

@@ -597,3 +597,74 @@ body:has(.ms-room-page[data-room-appearance="winter"]) .ms-chat-emoji-popover em
 .ms-room-page[data-room-appearance="winter"] .ms-chat-bubble .ms-chat-quote a {
   color: #bfdef5;
 }
+
+/* Muted daylight surfaces, scoped to the room and camera-off overlays. */
+.ms-room-page[data-room-appearance="light"] {
+  --day-canvas: #dedfe1;
+  --day-tile: #e9eaec;
+  --day-panel: #e4e6e9;
+  --day-field: #f3f4f5;
+  --day-rule: #c2c7ce;
+  --day-button: #cfd3d8;
+  --day-hover: #bac2ca;
+  background-color: var(--day-canvas);
+  color: #202931;
+}
+
+.ms-room-page[data-room-appearance="light"] :is(.ms-room-topbar, .ms-control-layout) {
+  background-color: var(--day-canvas);
+}
+.ms-room-page[data-room-appearance="light"] .ms-video-stage {
+  background-color: #d2d5d9;
+  border-color: transparent;
+}
+.ms-room-page[data-room-appearance="light"] :is(.ms-video-tile, .ms-tile-off) {
+  background-color: var(--day-tile);
+}
+.ms-room-page[data-room-appearance="light"] .ms-video-tile[class~="border-[#D8D0D0]"] {
+  border-color: var(--day-rule);
+}
+.ms-room-page[data-room-appearance="light"] .ms-tile-off-label {
+  color: #43505b;
+  opacity: 1;
+}
+.ms-room-page[data-room-appearance="light"] .ms-room-side-panel[data-panel-theme="light"] {
+  background-color: var(--day-panel);
+  border-color: var(--day-rule);
+  color: #202931;
+}
+.ms-room-page[data-room-appearance="light"] .ms-room-side-panel[data-panel-theme="light"]
+  :is([class~="bg-[#F3F1F1]"], [class~="bg-[#F3F3F3]"]) {
+  background-color: var(--day-panel);
+}
+.ms-room-page[data-room-appearance="light"] .ms-room-side-panel[data-panel-theme="light"]
+  :is([class~="bg-[#F7F5F5]"], [class~="bg-[#F5F5F5]"], [class~="bg-[#FAFAFA]"]) {
+  background-color: var(--day-field);
+}
+.ms-room-page[data-room-appearance="light"] .ms-room-side-panel[data-panel-theme="light"]
+  :is([class~="border-[#D8D0D0]"], [class~="border-[#D8D0D0]/70"], [class~="border-[#CFC6C6]"]) {
+  border-color: var(--day-rule);
+}
+.ms-room-page[data-room-appearance="light"] .ms-control-dock {
+  --rail: var(--day-field);
+  --edge: var(--day-rule);
+  --over: var(--day-button);
+  box-shadow: 0 2px 5px #25354812;
+}
+.ms-room-page[data-room-appearance="light"] :is(.ms-side-dock, .ms-room-bottombar [class~="bg-[#E7E7E7]"]) {
+  background-color: var(--day-button);
+}
+.ms-room-page[data-room-appearance="light"] .ms-side-dock button[class~="bg-[#E7E7E7]"]:hover {
+  background-color: var(--day-hover);
+}
+.ms-room-page[data-room-appearance="light"] .ms-tile-off [data-mobile-pip-initials] {
+  background-color: #d3d9df;
+  color: #233142;
+  border-color: #c2cbd3;
+}
+.ms-room-page[data-room-appearance="light"] .ms-tile-tasks [class~="bg-[#ADD3FF]"] {
+  background-color: #5b89bd;
+}
+.ms-room-page[data-room-appearance="light"] .ms-room-side-panel[data-panel-theme="light"] input::placeholder {
+  color: #58626d;
+}

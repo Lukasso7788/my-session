@@ -67,7 +67,6 @@
   background: transparent !important;
   transform:translateY(-50%) !important;
   box-shadow:none !important;
-  color:inherit !important;
 }
 .ms-control-dock button[aria-label^="Choose "]:hover { opacity:.7 }
 .ms-room-bottombar .ms-control-dock button[aria-label="Leave room"] {border-radius:0 16px 16px 0;width:54px}

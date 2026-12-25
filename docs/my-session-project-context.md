@@ -4,6 +4,19 @@ Updated: 2026-10-31 (music artwork follow-up; older service notes are historical
 the checked-out source, not a claim that every module or production service was
 audited. Never put secret values, tokens, user exports or private logs in this file.
 
+## Room daylight and media controls
+
+The production room loads src/components/room-appearance.css via RoomTopBar.
+Light surfaces are scoped to .ms-room-page[data-room-appearance="light"].
+Panel styles also check data-panel-theme because the panel can use its own theme.
+Keep the original dark and winter palettes separate. Camera-off tiles use light
+status badges in daylight. The control dock in room-control-dock.css must allow
+the media chevrons to set a foreground independently of the dock.
+LiveKitBottomBarLegacy.tsx handles device
+selectors and the camera-on effect controls. LiveKitBottomBar.tsx intercepts
+the camera-off arrow for the private preview. The two chevrons use the
+corresponding media state and no longer inherit the dock's light text override.
+
 ## Signup trial links · 2026-12-25
 
 AdminPage → TrialLinks at /admin#trial-links uses manage_trial_links (server

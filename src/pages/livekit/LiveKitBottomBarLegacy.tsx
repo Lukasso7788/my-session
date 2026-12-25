@@ -400,6 +400,9 @@ export function LiveKitBottomBar(props: {
     const menuSurface = isLight
         ? "border border-black/10 bg-[#F7F7F7] text-[#2F2F2F]"
         : "border border-white/10 bg-[#222222] text-white";
+    const selectedMenuItem = isLight
+        ? "bg-[#DCE7F5] text-[#1C426C]"
+        : "bg-[#2F2F2F] text-white";
     const menuItem = isLight
         ? "hover:bg-black/[0.055]"
         : "hover:bg-white/[0.07]";
@@ -893,7 +896,7 @@ export function LiveKitBottomBar(props: {
                                     <Icon name={!micOn ? "mic-off" : "mic-on"} theme={!micOn ? "dark" : theme} className="h-[20px] w-[20px]" />
                                     <span className="sr-only">{micOn ? "Mic on" : "Mic off"}</span>
                                 </button>
-                                <button onClick={() => { if(mediaMenu !== "mic") onRefreshMediaDevices?.(); setMediaMenu((current) => current === "mic" ? null : "mic"); }} disabled={!connected} className={`absolute -right-1.5 -top-1.5 z-10 flex h-[19px] w-[19px] items-center justify-center rounded-full shadow-sm ring-2 transition hover:scale-105 disabled:opacity-30 bg-[#2F2F2F] text-white hover:bg-[#383838] ${isLight ? "ring-[#F3F1F1]" : "ring-[#191919]"}`} title="Choose microphone" aria-label="Choose microphone" aria-expanded={mediaMenu === "mic"} type="button">
+                                <button onClick={() => { if(mediaMenu !== "mic") onRefreshMediaDevices?.(); setMediaMenu((current) => current === "mic" ? null : "mic"); }} disabled={!connected} className={`absolute -right-1.5 -top-1.5 z-10 flex h-[19px] w-[19px] items-center justify-center transition disabled:opacity-30 ${isLight && micOn ? "text-[#253342]" : "text-white"}`} title="Choose microphone" aria-label="Choose microphone" aria-expanded={mediaMenu === "mic"} type="button">
                                     <ChevronUp className="h-2.5 w-2.5" strokeWidth={2.4} />
                                 </button>
                             </div>
@@ -906,7 +909,7 @@ export function LiveKitBottomBar(props: {
                                             const deviceId = device.deviceId || "";
                                             const selected = deviceId === selectedAudioInputId || (!selectedAudioInputId && index === 0);
                                             return (
-                                                <button key={deviceId || `mic-${index}`} type="button" onClick={() => { void onChangeAudioInput?.(deviceId); setMediaMenu(null); }} className={`flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-[12px] transition ${selected ? "bg-[#2F2F2F] text-white" : menuItem}`}>
+                                                <button key={deviceId || `mic-${index}`} type="button" onClick={() => { void onChangeAudioInput?.(deviceId); setMediaMenu(null); }} className={`flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-[12px] transition ${selected ? selectedMenuItem : menuItem}`}>
                                                     <span className="min-w-0 flex-1 truncate">{device.label || `Microphone ${index + 1}`}</span>
                                                     {selected ? <span className="text-[11px]">✓</span> : null}
                                                 </button>
@@ -923,7 +926,7 @@ export function LiveKitBottomBar(props: {
                                     <Icon name={!camOn ? "camera-off" : "camera-on"} theme={!camOn ? "dark" : theme} className="h-[20px] w-[20px]" />
                                     <span className="sr-only">{camOn ? "Camera" : "Cam off"}</span>
                                 </button>
-                                <button onClick={() => { if(mediaMenu !== "camera") onRefreshMediaDevices?.(); setMediaMenu((current) => current === "camera" ? null : "camera"); }} disabled={!connected} className={`absolute -right-1.5 -top-1.5 z-10 flex h-[19px] w-[19px] items-center justify-center rounded-full shadow-sm ring-2 transition hover:scale-105 disabled:opacity-30 bg-[#2F2F2F] text-white hover:bg-[#383838] ${isLight ? "ring-[#F3F1F1]" : "ring-[#191919]"}`} title="Camera and background" aria-label="Choose camera and background" aria-expanded={mediaMenu === "camera"} type="button">
+                                <button onClick={() => { if(mediaMenu !== "camera") onRefreshMediaDevices?.(); setMediaMenu((current) => current === "camera" ? null : "camera"); }} disabled={!connected} className={`absolute -right-1.5 -top-1.5 z-10 flex h-[19px] w-[19px] items-center justify-center transition disabled:opacity-30 ${isLight && camOn ? "text-[#253342]" : "text-white"}`} title="Camera and background" aria-label="Choose camera and background" aria-expanded={mediaMenu === "camera"} type="button">
                                     <ChevronUp className="h-2.5 w-2.5" strokeWidth={2.4} />
                                 </button>
                             </div>
@@ -936,7 +939,7 @@ export function LiveKitBottomBar(props: {
                                             const deviceId = device.deviceId || "";
                                             const selected = deviceId === selectedVideoInputId || (!selectedVideoInputId && index === 0);
                                             return (
-                                                <button key={deviceId || `camera-${index}`} type="button" onClick={() => void onChangeVideoInput?.(deviceId)} className={`flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-[12px] transition ${selected ? "bg-[#2F2F2F] text-white" : menuItem}`}>
+                                                <button key={deviceId || `camera-${index}`} type="button" onClick={() => void onChangeVideoInput?.(deviceId)} className={`flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-[12px] transition ${selected ? selectedMenuItem : menuItem}`}>
                                                     <span className="min-w-0 flex-1 truncate">{device.label || `Camera ${index + 1}`}</span>
                                                     {selected ? <span className="text-[11px]">✓</span> : null}
                                                 </button>
@@ -969,14 +972,14 @@ export function LiveKitBottomBar(props: {
                                         <>
                                             <div className={`mx-2 my-2 h-px ${isLight ? "bg-black/10" : "bg-white/10"}`} />
                                             <div className={`grid grid-cols-2 rounded-xl p-1 ${isLight ? "bg-black/[0.04]" : "bg-white/[0.06]"}`}>
-                                                <button type="button" onClick={() => setBackgroundTab("presets")} className={`rounded-lg px-2 py-1.5 text-[10px] font-semibold transition ${backgroundTab === "presets" ? "bg-[#2F2F2F] text-white shadow-sm" : menuItem}`}>Backgrounds</button>
-                                                <button type="button" onClick={() => setBackgroundTab("custom")} className={`rounded-lg px-2 py-1.5 text-[10px] font-semibold transition ${backgroundTab === "custom" ? "bg-[#2F2F2F] text-white shadow-sm" : menuItem}`}>Custom</button>
+                                                <button type="button" onClick={() => setBackgroundTab("presets")} className={`rounded-lg px-2 py-1.5 text-[10px] font-semibold transition ${backgroundTab === "presets" ? selectedMenuItem + " shadow-sm" : menuItem}`}>Backgrounds</button>
+                                                <button type="button" onClick={() => setBackgroundTab("custom")} className={`rounded-lg px-2 py-1.5 text-[10px] font-semibold transition ${backgroundTab === "custom" ? selectedMenuItem + " shadow-sm" : menuItem}`}>Custom</button>
                                             </div>
                                             {backgroundTab === "presets" ? (
                                                 <>
                                                     <div className="mt-2 grid grid-cols-2 gap-1.5">
-                                                        <button type="button" onClick={() => void onApplyVideoFx("off")} className={`rounded-xl px-2 py-2 text-[10px] font-semibold transition ${videoFxMode === "off" ? "bg-[#2F2F2F] text-white" : menuItem}`}>None</button>
-                                                        <button type="button" onClick={() => void onApplyVideoFx("blur", undefined, blurDraft)} className={`rounded-xl px-2 py-2 text-[10px] font-semibold transition ${videoFxMode === "blur" ? "bg-[#2F2F2F] text-white" : menuItem}`}>Blur</button>
+                                                        <button type="button" onClick={() => void onApplyVideoFx("off")} className={`rounded-xl px-2 py-2 text-[10px] font-semibold transition ${videoFxMode === "off" ? selectedMenuItem : menuItem}`}>None</button>
+                                                        <button type="button" onClick={() => void onApplyVideoFx("blur", undefined, blurDraft)} className={`rounded-xl px-2 py-2 text-[10px] font-semibold transition ${videoFxMode === "blur" ? selectedMenuItem : menuItem}`}>Blur</button>
                                                     </div>
                                                     {videoFxMode === "blur" ? (
                                                         <div className={`mt-2 rounded-xl px-2.5 py-2 ${isLight ? "bg-black/[0.04]" : "bg-white/[0.06]"}`}>

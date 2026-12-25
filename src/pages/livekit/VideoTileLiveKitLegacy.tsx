@@ -1124,7 +1124,7 @@ function VideoTileInner({
 
                             {status ? (
                                 <span
-                                    className={`pointer-events-auto inline-flex shrink-0 items-center gap-1 rounded-full border px-1.5 py-[1px] text-[10px] leading-none ${getStatusClass(status, getStatusLabel(status) === "AFK" && !hasCameraOn && isLight)}`}
+                                    className={`pointer-events-auto inline-flex shrink-0 items-center gap-1 rounded-full border px-1.5 py-[1px] text-[10px] leading-none ${getStatusClass(status, !hasCameraOn && isLight)}`}
                                     title={isLocal && status === "skip_deafened" ? "Skip me (room audio muted for you)" : getStatusLabel(status)}
                                 >
                                     <span className="font-normal">{getStatusLabel(status)}</span>
