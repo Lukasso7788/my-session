@@ -1,8 +1,18 @@
+import { WindowsSteps, ExtensionSteps } from "./FocusSetup";
+import "./focusLanding.css";
 import ProductPlansSection from "../components/ProductPlansSection";
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../context/AuthContext";
+
+function moveUnderline(link: HTMLAnchorElement) {
+    const menu = link.parentElement!;
+    menu.style.setProperty("--line-left", link.offsetLeft + "px");
+    menu.style.setProperty("--line-width", link.offsetWidth + "px");
+}
+
+const windowsDownload = "https://github.com/Lukasso7788/focus-shield-releases/releases/download/v0.4.35/FocusShield-Setup-0.4.35.exe?download=1";
 
 export default function FocusShieldPage() {
     const [searchParams] = useSearchParams();
@@ -93,12 +103,26 @@ export default function FocusShieldPage() {
     };
 
     return (
-        <main className="min-h-screen bg-[#f5f6f8] text-[#202124]">
-            <div className="mx-auto max-w-6xl px-5 py-8 sm:px-8 md:py-12">
-                <nav className="mb-10 flex items-center justify-between" aria-label="FocusShield navigation">
-                    <Link to="/" className="text-base font-semibold text-[#5286f6]">MySession</Link>
-                    <Link to="/sessions" className="rounded-full border border-gray-300 bg-white px-4 py-2 text-sm font-medium hover:bg-gray-50">Back to MySession</Link>
-                </nav>
+        <main className="fs-site">
+            <div className="fs-sky">
+                <div className="fs-wrap">
+                    <nav className="fs-nav" aria-label="FocusShield navigation">
+                        <Link to="/" className="fs-brand"><span className="fs-mark" aria-hidden="true"/>FocusShield</Link>
+                        <div className="fs-nav-links">
+                            {[
+                                ["features", "Features"],
+                                ["plans", "Pricing"],
+                                ["setup", "Installation"],
+                            ].map(([id, label]) => (
+                                <a key={id} href={`#${id}`}
+                                    onPointerEnter={event => moveUnderline(event.currentTarget)}
+                                    onFocus={event => moveUnderline(event.currentTarget)}>
+                                    {label}
+                                </a>
+                            ))}
+                        </div>
+                        <Link to="/" className="fs-back">MySession <span className="fs-back-arrow" aria-hidden="true"/></Link>
+                    </nav>
                 {desktopConnectState !== "idle" && (
                     <section aria-label="FocusShield sign-in" className="mb-8 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-[#BEEBC1] bg-[#F1FCF2] px-4 py-3 text-[#173D1A]">
                         {desktopConnectState === "connecting" && (
@@ -131,75 +155,181 @@ export default function FocusShieldPage() {
                         )}
                     </section>
                 )}
-                <header className="mb-9 flex max-w-3xl flex-col gap-5 sm:flex-row sm:items-center">
-                    <img src="/icons/focusshield-logo.png" className="h-20 w-20 shrink-0 sm:h-24 sm:w-24" alt="" />
-                    <div>
-                        <p className="text-sm font-semibold text-[#4678d8]">Distraction blocker</p>
-                        <h1 className="mt-1 text-4xl font-semibold tracking-tight sm:text-5xl">AI Focus Shield</h1>
-                        <p className="mt-4 text-lg leading-8 text-gray-600">A full AI assistant for the work in front of you. It blocks the apps and websites that pull you away, talks the task through, and uses your MySession tasks. For Windows, by MySession.</p>
-                    </div>
-                </header>
-
-                <section className="grid gap-5 lg:grid-cols-[1.35fr_1fr]" aria-label="Download FocusShield">
-                    <article className="rounded-3xl bg-[#202b43] p-7 text-white sm:p-8" aria-labelledby="desktop-download-title">
-                        <img src="/icons/focusshield-logo.png" className="h-14 w-14" alt="" />
-                        <p className="mt-5 text-sm font-medium text-[#b6ceff]">AI assistant and distraction blocker</p>
-                        <h2 id="desktop-download-title" className="mt-3 text-3xl font-semibold">Stay with the work.</h2>
-                        <a href="https://github.com/Lukasso7788/focus-shield-releases/releases/download/v0.4.35/FocusShield-Setup-0.4.35.exe?download=1" className="mt-7 inline-flex items-center justify-center rounded-full bg-[#5286f6] px-6 py-3.5 text-base font-semibold text-white transition hover:bg-[#4477e3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">Download AI Focus Shield for Windows</a>
-                        <p className="mt-4 text-sm leading-6 text-[#b6c4de]">Version 0.4.35 · Windows 10 / 11 · 64-bit · About 544 MB</p>
-                        <p className="mt-4 text-base leading-7 text-[#d1daeb]">AI Focus Shield is the assistant and the blocker in one Windows app. It notices when you drift, suggests the next step, and can talk the task through by text or voice. It also closes the apps and sites you choose, including a Hyper Focus mode that leaves only the workspace this task needs.</p>
-                        <a href="#install-desktop" className="mt-3 inline-block text-sm font-medium text-white underline underline-offset-4">Windows installation instructions</a>
-                    </article>
-                    <article className="rounded-3xl border border-gray-200 bg-white p-7 sm:p-8" aria-labelledby="extension-download-title">
-                        <p className="text-sm font-medium text-[#4678d8]">Add website blocking in your browser</p>
-                        <h2 id="extension-download-title" className="mt-3 text-2xl font-semibold">Chrome &amp; Edge extension</h2>
-                        <p className="mt-4 text-base leading-7 text-gray-600">Extension files are included with the Windows app. Click Browser extension in FocusShield to enable website blocking in Chrome or Edge. A separate ZIP is also available below.</p>
-                        <a href="/downloads/focusshield-extension.zip" download className="mt-7 inline-flex items-center justify-center rounded-full border border-gray-300 px-5 py-3 text-base font-semibold transition hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#5286f6]">Download browser extension</a>
-                        <p className="mt-4 text-sm leading-6 text-gray-500">Version 0.2.8 · Included in the Windows installer · Optional ZIP</p>
-                        <a href="#install-extension" className="mt-3 inline-block text-sm font-medium text-[#4678d8] underline underline-offset-4">Browser installation instructions</a>
-                    </article>
+                    <header className="fs-hero">
+                        <div className="fs-copy">
+                            <h1>Keep your <br/><em>focus.</em></h1>
+                            <p>Block distracting apps and websites. Get back on track with an AI assistant that knows your tasks.</p>
+                            <a className="fs-download" href={windowsDownload}><span aria-hidden="true">↓</span>Download for Windows</a>
+                            <div className="fs-meta">v0.4.35 &middot; Windows 10 / 11 &middot; 64-bit &middot; 544 MB</div>
+                        </div>
+                        <FocusDemo />
+                    </header>
+                </div>
+            </div>
+            <div className="fs-wrap">
+                <section id="features" className="fs-features">
+                    <div><span className="fs-mark" aria-hidden="true"/><h2>FocusShield</h2><p>Choose the apps, websites and individual URLs you want to block during a session.</p></div>
+                    <div><span className="fs-mark fs-target" aria-hidden="true"/><h2>Hyper Focus</h2><p>Keep just the apps and sites you need for the task at hand.</p></div>
+                    <div><span className="fs-mark fs-spark" aria-hidden="true"/><h2>AI Assistant</h2><p>Get a reminder when you drift. Talk through your next step by text or voice with your MySession tasks in view.</p></div>
                 </section>
-
-                <section className="mt-6 grid gap-4 md:grid-cols-3" aria-label="How FocusShield helps">
-                    {[
-                        ["A full AI assistant", "Reminders when you drift, a useful next step, and a text or voice conversation about the task. Sign in and it uses the tasks from your MySession Tasks Panel."],
-                        ["A distraction blocker", "Choose the Windows apps, websites or exact URLs to close. Hyper Focus leaves only the workspace this one task needs."],
-                        ["Ready when you are", "Choose “Install package for AI usage” in the app to get started (about 3.4 GB). Blocking, lists and schedules work alongside the assistant."],
-                    ].map(([title, description]) => <article key={title} className="rounded-2xl border border-gray-200 bg-white p-6"><h2 className="text-base font-semibold">{title}</h2><p className="mt-3 text-base leading-7 text-gray-600">{description}</p></article>)}
-                </section>
-
                 <ProductPlansSection />
-                <section id="install-desktop" className="mt-12 scroll-mt-6 rounded-3xl border border-gray-200 bg-white p-7 sm:p-8" aria-labelledby="install-desktop-title">
-                    <p className="text-sm font-medium text-[#4678d8]">Start here</p>
-                    <h2 id="install-desktop-title" className="mt-2 text-2xl font-semibold">Install the Windows app</h2>
-                    <ol className="mt-6 list-decimal space-y-4 pl-6 text-base leading-7 text-gray-600 marker:font-semibold marker:text-[#4678d8]">
-                        <li>Click <strong className="text-gray-900">Download AI Focus Shield for Windows</strong> and wait for the EXE to finish downloading.</li>
-                        <li>Run <code className="break-all text-sm text-gray-900">FocusShield-Setup-0.4.35.exe</code> and follow the installer. If FocusShield is already open, finish your active sessions and close it before upgrading.</li>
-                        <li>Open FocusShield from your desktop or Start menu. Choose the apps to block, set a duration, then start your session.</li>
-                        <li>For website blocking, click Browser extension in FocusShield. The files are already included. Follow the one-time browser steps below and keep FocusShield running in the system tray.</li>
-                        <li>Need to stop Locked Mode early? In the Windows app, use <strong className="text-gray-900">Cancel Locked Mode (use 1)</strong>. You start with one cancellation and earn one every 7 days; unused cancellations stack on this computer. The countdown shows how long remains until your next cancellation, together with the exact refill date and time.</li>
+                <div id="setup" className="fs-setup">
+                    <h2>Installation</h2>
+                    <nav aria-label="Installation guides">
+                        <a href="#install-desktop">Windows app</a>
+                        <a href="#install-extension">Browser extension</a>
+                    </nav>
+                </div>
+                <div className="fs-guides">
+                <section id="install-desktop" className="fs-guide" aria-label="Windows installation">
+                    <WindowsSteps installer="FocusShield-Setup-0.4.35.exe" href={windowsDownload} />
+                    <details><summary>Locked Mode, AI Assistant and My Tasks</summary>
+                    <ul className="mt-4 space-y-4 leading-7">                        <li>Need to stop Locked Mode early? In the Windows app, use <strong className="text-gray-900">Cancel Locked Mode (use 1)</strong>. You start with one cancellation and earn one every 7 days; unused cancellations stack on this computer. The countdown shows how long remains until your next cancellation, together with the exact refill date and time.</li>
                         <li>To use AI Assistant, choose the AI Assistant tab at the top and click <strong className="text-gray-900">Install package for AI usage</strong>. Once the download finishes, enter your task and start the assistant. Expand Task context to add background or blockers. Use the microphone beside the message field for a voice conversation.</li>
                         <li>To bring in your MySession tasks, click <strong className="text-gray-900">Sign in to MySession</strong> at the top of the app. Use your email and password, or <strong className="text-gray-900">Sign in with browser</strong> if you use Google or Discord. Finish signing in on MySession, click <strong className="text-gray-900">Open FocusShield</strong>, and approve the browser prompt. If the app does not open, copy the one-time sign-in code and paste it under <strong className="text-gray-900">Browser did not open FocusShield?</strong> in the app. Open the My Tasks tab to see your Tasks Panel and task lists. Add or complete tasks, edit their text and visibility, change their order, or select Focus on this to work on one with AI Assistant.</li>
-                    </ol>
-                    <div className="mt-6 rounded-2xl bg-[#edf3ff] p-5 text-base leading-7 text-[#2a426e]"><strong>Future desktop updates</strong><p className="mt-1">When a new release is available, FocusShield shows “New version available”. Click “Click to update” to download it, then “Restart to install” after your active sessions finish.</p></div>
+                    </ul>
+                    </details>
+                    <details><summary>How to update FocusShield</summary><p className="mt-1">When a new release is available, FocusShield shows “New version available”. Click “Click to update” to download it, then “Restart to install” after your active sessions finish.</p></details>
                 </section>
 
-                <section id="install-extension" className="mt-6 scroll-mt-6 rounded-3xl border border-gray-200 bg-white p-7 sm:p-8" aria-labelledby="install-extension-title">
-                    <h2 id="install-extension-title" className="text-2xl font-semibold">Install the browser extension</h2>
-                    <p className="mt-3 text-base leading-7 text-gray-600">The extension comes with the Windows installer. Enable it once in each Chrome or Edge profile. The browser requires this confirmation; installing the EXE alone does not activate website blocking.</p>
-                    <ol className="mt-6 list-decimal space-y-4 pl-6 text-base leading-7 text-gray-600 marker:font-semibold marker:text-[#4678d8]">
-                        <li>In FocusShield, click <strong className="text-gray-900">Browser extension</strong>, then <strong className="text-gray-900">Copy folder path</strong>. No extra download or extraction is needed.</li>
-                        <li>Open <code className="break-all text-sm text-gray-900">chrome://extensions</code> in Chrome, or <code className="break-all text-sm text-gray-900">edge://extensions</code> in Edge.</li>
-                        <li>Turn on <strong className="text-gray-900">Developer mode</strong>, then click <strong className="text-gray-900">Load unpacked</strong>.</li>
-                        <li>Paste the copied path into the folder picker and select that folder. This folder directly contains <code className="text-sm text-gray-900">manifest.json</code>, <code className="text-sm text-gray-900">service_worker.js</code> and <code className="text-sm text-gray-900">popup.html</code>.</li>
-                        <li>Make sure <strong className="text-gray-900">FocusShield by MySession</strong> is enabled. Open the desktop app and check that its browser-extension indicator is connected.</li>
-                        <li>Start a short session with a distracting site selected, then open that site to check the blocking screen. Repeat installation in each browser profile you want to protect.</li>
-                    </ol>
-                    <div className="mt-6 rounded-2xl border border-gray-200 bg-gray-50 p-5 text-base leading-7 text-gray-600"><strong className="text-gray-900">If Chrome or Edge reports a missing manifest</strong><p className="mt-1">Use Copy folder path or Open extension folder in the app to find the folder containing manifest.json. Keep only one FocusShield extension per profile. After upgrading the app, click Reload on the browser’s Extensions page to load the bundled files. ZIP users can extract the optional download to a permanent folder and select the focusshield-extension folder instead.</p></div>
+                <section id="install-extension" className="fs-guide" aria-label="Browser extension installation">
+                    <ExtensionSteps />
+                    <details><summary>How to check website blocking</summary><p>Keep FocusShield running in the system tray. Start a short session with a distracting site selected, then visit it to check the blocking screen. Repeat the setup for each browser profile you use.</p></details>
+                    <details><summary>Missing manifest or using the optional ZIP?</summary><p className="mt-1">Use Copy folder path or Open extension folder in the app to find the folder containing manifest.json. Keep only one FocusShield extension per profile. After upgrading the app, click Reload on the browser’s Extensions page to load the bundled files. ZIP users can extract the optional download to a permanent folder and select the focusshield-extension folder instead.</p></details>
                 </section>
 
-                <footer className="py-8 text-sm leading-6 text-gray-500">FocusShield is a Windows app with a companion browser extension. Sign in with your MySession account to activate FocusShield or MySession Premium. Founding members get full FocusShield and AI Assistant access free.</footer>
+                </div>
+                <footer className="py-8 text-sm leading-6 text-gray-500">FocusShield is a Windows app with a companion browser extension. Sign in with your MySession account to activate FocusShield or MySession Premium. Founding members get full FocusShield and AI Assistant access free.<div className="mt-2">Icons from Flaticon · <a href="https://www.flaticon.com/free-icon/focus-target_12178145">Target</a> · <a href="https://www.flaticon.com/free-icon/sparkle_10966841">Sparkle</a></div></footer>
             </div>
         </main>
     );
+}
+
+const distractions = [
+    { name: "Discord", domain: "discord.com" },
+    { name: "Steam", domain: "steampowered.com" },
+    { name: "YouTube", domain: "youtube.com" },
+    { name: "Reddit", domain: "reddit.com" },
+];
+
+const durations = [15, 25, 45, 60];
+
+function FocusDemo() {
+    const [assistant, setAssistant] = useState(false);
+    const [paused, setPaused] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const [drift, setDrift] = useState(false);
+    const [round, setRound] = useState(0);
+    const [decision, setDecision] = useState("");
+    const suggestion = distractions[[2, 0, 3, 1][round % 4]];
+
+    const [blocked, setBlocked] = useState(["Discord", "YouTube", "Reddit"]);
+    const [attempt, setAttempt] = useState("");
+    const [minutes, setMinutes] = useState(25);
+    const [remaining, setRemaining] = useState(1500);
+    const [deadline, setDeadline] = useState(0);
+    useEffect(() => {
+        if (!deadline) return;
+        const tick = () => {
+            const seconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+            setRemaining(seconds);
+            if (!seconds) setDeadline(0);
+        };
+        const timer = window.setInterval(tick, 250);
+        return () => window.clearInterval(timer);
+    }, [deadline]);
+    useEffect(() => {
+        if (paused || deadline) return;
+        const timeout = window.setTimeout(() => {
+            if (assistant) setRound(previous => previous + 1);
+            setDrift(false);
+            setAssistant(!assistant);
+            setDecision("");
+        }, 10000);
+        return () => window.clearTimeout(timeout);
+    }, [assistant, paused, deadline]);
+
+    useEffect(() => {
+        if (!assistant) return;
+        const timeout = window.setTimeout(() => setDrift(true), 2100);
+        return () => window.clearTimeout(timeout);
+    }, [assistant]);
+
+    return <section className="fs-demo" aria-label="Interactive demo"
+        onFocusCapture={event => {
+            if (!event.target.closest(".fs-rotation")) setPaused(true);
+        }}>
+        <div className="fs-demo-nav">
+            <button type="button" aria-pressed={!assistant} onClick={() => setAssistant(false)}>FocusShield</button>
+            <button type="button" aria-pressed={assistant} onClick={() => { setDrift(true); setAssistant(true); }}>
+                <i className="fs-mark fs-spark" aria-hidden="true"/>AI Assistant
+            </button>
+            {!deadline && <button type="button" className="fs-rotation"
+                aria-label={paused ? "Resume demo rotation" : "Pause demo rotation"}
+                onClick={() => setPaused(!paused)}>
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                    <path d={paused ? "M4 2L14 8L4 14Z" : "M3 2h3v12H3zM10 2h3v12h-3z"}/>
+                </svg>
+            </button>}
+        </div>
+        {assistant ? <div key="assistant" className="fs-example">
+            <div className="fs-demo-top"><strong>AI Assistant</strong><small>Interactive demo</small></div>
+            <div className="fs-task-progress">
+                <span>Write project brief</span><b>{decision ? "72%" : drift ? "68%" : "62%"}</b>
+                <progress aria-label="Task progress" value={decision ? 72 : drift ? 68 : 62} max={100}/>
+            </div>
+            {!drift ? <div className="fs-suggestion" role="status">
+                <i className="fs-mark fs-spark" aria-hidden="true"/>
+                <div><strong>Tracking focus</strong><p>12 minutes in your editor. You’re on track with the project brief.</p></div>
+            </div> : <div className="fs-suggestion" role="status">
+                <img src={`/images/fs-${suggestion.domain}.png`} alt="" />
+                <div><strong>{decision ? "Back to your brief" : "Focus drift detected"}</strong>
+                <p>{decision || `You switched to ${suggestion.name} three times in five minutes. Block it until the session ends?`}</p></div>
+            </div>}
+            {!drift ? <button className="fs-primary" type="button" onClick={() => setDrift(true)}>Simulate a distraction</button>
+            : decision ? <button type="button" className="fs-primary" onClick={() => {
+                setRound(round + 1);
+                setDecision("");
+            }}>Try another distraction</button> : <div className="fs-options">
+                <button type="button" className="fs-primary" onClick={() => setDecision(`${suggestion.name} blocked in this demo. Next, draft the opening paragraph.`)}>Block {suggestion.name}</button>
+                <button type="button" onClick={() => setDecision(`${suggestion.name} stays available. Try writing the opening paragraph now.`)}>Keep open</button>
+            </div>}
+        </div> : <div key="shield" className="fs-example">
+        <div className="fs-demo-top">
+            <strong>{deadline ? "Focus session" : "Choose distractions"}</strong>
+            <small>Interactive demo</small>
+        </div>
+        {distractions.map(({ name, domain }) => {
+            const chosen = blocked.includes(name);
+            return <button className="fs-row" key={name} type="button"
+                aria-pressed={deadline ? undefined : chosen}
+                onClick={() => {
+                    if (deadline) setAttempt(name);
+                    else setBlocked(chosen ? blocked.filter(item => item !== name) : [...blocked, name]);
+                }}>
+                <img src={`/images/fs-${domain}.png`} alt="" />
+                <span>{name}</span>
+                {deadline ? <b>{chosen ? "Blocked" : "Allowed"}</b> : <i aria-hidden="true"/>}
+            </button>;
+        })}
+        {deadline ? <div className="fs-active">
+            <div className="fs-clock">
+                <svg viewBox="0 0 240 240" aria-hidden="true">
+                    <circle cx="120" cy="120" r="112" fill="none" stroke="#34466a" strokeWidth="8"/>
+                    <circle cx="120" cy="120" r="112" fill="none" stroke="#91c6ff" strokeWidth="8" strokeLinecap="round" pathLength="1" strokeDasharray="1" strokeDashoffset={1 - remaining / (minutes * 60)} transform="rotate(-90 120 120)"/>
+                </svg>
+                <span>{String(Math.floor(remaining/60)).padStart(2,"0")}:{String(remaining%60).padStart(2,"0")}</span>
+                <small>{blocked.length} blocked</small>
+            </div>
+            <p role="status">{attempt ? blocked.includes(attempt) ? `${attempt} is blocked until the timer ends.` : `${attempt} is available for this session.` : "Try opening an app or site on the list."}</p>
+            <button type="button" className="fs-primary" onClick={()=>setDeadline(0)}>End demo</button>
+        </div> : <>
+            <div className="fs-durations" style={{ "--slot": durations.indexOf(minutes) } as React.CSSProperties}>{durations.map(value => <button key={value} type="button" aria-pressed={minutes===value} onClick={()=>setMinutes(value)}>{value} min</button>)}</div>
+            <button type="button" className="fs-primary" disabled={!blocked.length} onClick={()=>{
+                setAttempt("");
+                setRemaining(minutes * 60);
+                setDeadline(Date.now() + minutes * 60_000);
+            }}>Start focus</button>
+        </>}
+        </div>}
+    </section>;
 }

@@ -101,6 +101,7 @@ export default function App() {
       <AppBootstrapGate>
         <Suspense fallback={<div className="min-h-screen bg-[#fafafa]" aria-label="Loading page" />}>
         <Routes>
+          <Route path="/focus-shield" element={<FocusShieldPage />} />
         <Route element={<AppLayout />}>
           <Route path="/" element={isOneOnOneHost ? <OneOnOnePage /> : <LandingPage />} />
           <Route path="/one-on-one" element={<Navigate to="/sessions?tab=one-on-one" replace />} />
@@ -142,7 +143,6 @@ export default function App() {
 
           <Route path="/focus-plan" element={<FocusPlanPage />} />
           <Route path="/tasks" element={<FocusPlanPage />} />
-          <Route path="/focus-shield" element={<FocusShieldPage />} />
 
           <Route path="/ui-playground" element={<SessionCardsPlayground />} />
 

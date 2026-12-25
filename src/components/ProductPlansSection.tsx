@@ -29,13 +29,17 @@ export default function ProductPlansSection(){
     }catch(error){setError(error instanceof Error ? error.message : "Could not open billing.");}finally{setBusy(null);}
   }
   const founding=access?.allowed && access.source==="founding";
-  return <section id="plans" aria-labelledby="focusshield-plans-title" className="my-12 scroll-mt-6">
+  return <section id="plans" aria-labelledby="focusshield-plans-title" className="product-plans my-12 scroll-mt-6">
     <h2 id="focusshield-plans-title" className="text-3xl font-semibold text-[#202124]">Choose your plan</h2>
-    <p className="mt-3 text-gray-600">FocusShield on its own, or everything together with MySession Premium.</p>
-    <p className="mt-3 rounded-2xl bg-[#edf2ff] p-4 text-sm text-[#294b89]">{founding ? "Founding member: your full FocusShield and AI Assistant access is included free." : "Founding members get full FocusShield and AI Assistant access free. Sign in with your MySession account to activate it."}</p>
-    <div className="mt-6 grid gap-5 md:grid-cols-2">
-      {(Object.entries(PRODUCT_PLANS) as [ProductPlan,typeof PRODUCT_PLANS[ProductPlan]][]).map(([code,plan])=><article key={code} className="flex flex-col rounded-3xl border border-gray-200 bg-white p-7">
-        <h3 className="text-2xl font-semibold">{plan.name}</h3><p className="mt-4"><strong className="text-4xl">${plan.amountUsd}</strong><span className="text-gray-500"> / month</span></p>
+    <p className="mt-3 text-gray-600">Get FocusShield on its own or bundle it with full access to MySession.</p>
+    <p className="fs-founding mt-3 rounded-2xl bg-[#edf2ff] p-4 text-sm text-[#294b89]">{founding ? "Founding member: your full FocusShield and AI Assistant access is included free." : "Founding members get full FocusShield and AI Assistant access free. Sign in with your MySession account to activate it."}</p>
+    <div className="fs-offers mt-6 grid gap-5 md:grid-cols-2">
+      {(Object.entries(PRODUCT_PLANS) as [ProductPlan,typeof PRODUCT_PLANS[ProductPlan]][]).map(([code,plan])=><article key={code} data-plan={code} className="flex flex-col rounded-3xl border border-gray-200 bg-white p-7">
+        <h3 className="text-2xl font-semibold">{plan.name}</h3>
+        <p className="fs-price mt-4">
+          <strong className="text-4xl"><span>$</span>{plan.amountUsd}</strong>
+          <span className="text-gray-500"> / month</span>
+        </p>
         <ul className="my-6 space-y-3 text-sm text-gray-700">{plan.benefits.map(benefit=><li key={benefit}>{benefit}</li>)}</ul>
         <button type="button" disabled={Boolean(busy)||Boolean(founding)} onClick={()=>void checkout(code)} className="mt-auto rounded-full bg-[#5286f6] px-5 py-3 font-semibold text-white transition hover:bg-[#4477e3] disabled:opacity-60">{founding ? "Included for founding members" : busy===code ? "Opening billing…" : access?.allowed && (access.source==="premium" || (code==="focusshield_monthly" && access.source==="focusshield")) ? "Manage subscription" : code==="premium_monthly" ? "Get MySession Premium" : "Get FocusShield + AI"}</button>
       </article>)}
