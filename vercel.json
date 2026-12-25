@@ -1,5 +1,6 @@
 {
   "routes": [
+    { "src": "/api/focusshield-handoff/?", "dest": "/api/[id]?id=focusshield-handoff" },
     { "src": "/help/?", "status": 308, "headers": { "Location": "/faq" } },
     { "src": "/focus-sessions/?", "status": 308, "headers": { "Location": "/group-focus-sessions" } },
     { "src": "/adhd-body-doubling/?", "status": 308, "headers": { "Location": "/body-doubling-for-adhd" } },

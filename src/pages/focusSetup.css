@@ -1,0 +1,123 @@
+.fs-guide {
+    padding: 44px 0 30px;
+    scroll-margin-top: 16px;
+    border-top: 1px solid #d6e1f6;
+}
+.fs-walk {
+    display:grid;
+    grid-template-columns:minmax(0, .92fr) minmax(0, 1.2fr);
+    gap:clamp(30px,5vw,92px);
+    align-items:center;
+    margin-bottom:32px;
+}
+.fs-directions h3 {
+    font-size:clamp(30px,3.1vw,50px);
+    line-height:1.1;
+    letter-spacing:-.055em;
+    font-weight:800;
+    margin:0 0 24px;
+}
+.fs-directions li {border-top:1px solid #dae3f4}
+.fs-directions button {
+    display:flex;
+    width:100%;
+    align-items:center;
+    text-align:left;
+    font-size:clamp(17px,1.42vw,22px);
+    letter-spacing:-.035em;
+    font-weight:400;
+    color:#526585;
+    gap:14px;
+    padding:17px 0;
+}
+.fs-directions button[aria-expanded=true]{font-weight:700;color:#14264b}
+.fs-directions button span {
+    display:grid;
+    place-items:center;
+    width:30px;
+    height:30px;
+    flex:none;
+    font-size:14px;
+    font-weight:700;
+    border-radius:50%;
+    color:#425d98;
+    background:#e7edfc;
+    transition:background .2s,color .2s;
+}
+.fs-directions button:hover span,.fs-directions button[aria-expanded=true] span {background:#315ce7;color:white}
+.fs-directions li p {font-size:16px;font-weight:400;line-height:1.65;color:#475d7d;margin:-5px 0 22px 44px;overflow-wrap:anywhere}
+.fs-directions li strong {color:#162b50;font-weight:700}
+.fs-directions li a {text-decoration:underline;color:#345bc6}
+.fs-directions .fs-guide-link {background:#315ce7;color:white;padding:14px 21px;margin-top:15px;font-size:15px;font-weight:700}
+.fs-directions .fs-guide-link:hover {background:#214ace}
+.fs-guide details {border-top:1px solid #dce5f4;padding:15px 0;color:#495e7e;line-height:1.65;font-size:15px;overflow-wrap:anywhere}
+.fs-guide summary {font-weight:600;color:#263f6b;cursor:pointer}
+.fs-guide details p {margin-top:10px;max-width:82ch}
+.fs-scene {
+    position:relative;
+    display:grid;
+    place-items:center;
+    isolation:isolate;
+    overflow:hidden;
+    background:radial-gradient(ellipse at 65% 80%,#a094c8,transparent 50%),linear-gradient(155deg,#112145,#4364b7);
+    border-radius:26px;
+    padding:40px 0 76px;
+    min-height:clamp(370px,31vw,505px);
+    container-type:inline-size;
+}
+.fs-scene:before {content:"";position:absolute;inset:18% 0 0;background:url(/images/focusshield-range.svg) center bottom/145% 100% no-repeat;filter:brightness(.56);z-index:-1}
+.fs-frame {width:min(82%,470px);animation:fs-rise .4s ease-out}
+.fs-pager {position:absolute;bottom:20px;display:flex;align-items:center;gap:16px;font-size:13px;font-weight:400;color:white}
+.fs-pager button {font-size:21px;display:grid;place-content:center;width:38px;height:38px;border-radius:50%;border:1px solid #ffffff66;transition:background .2s}
+.fs-pager button:enabled:hover {background:#ffffff30}
+.fs-pager button:disabled {opacity:.4;cursor:default}
+.fs-pane {
+    width:100%;
+    background:#f8fbff;
+    border-radius:14px;
+    border:1px solid #ffffffa8;
+    box-shadow:0 12px 34px #030d304f;
+    color:#152644;
+    overflow:hidden;
+    font-size:clamp(13px,3cqw,18px);
+    font-weight:400;
+    transition:transform .35s ease;
+}
+.fs-scene:hover .fs-pane {transform:translateY(-4px)}
+.fs-pane img {width:1.7em;height:1.7em;object-fit:contain}
+.fs-window-title,.fs-file {display:flex;align-items:center;gap:.6em;padding:.68em 1em}
+.fs-window-title {font-weight:700;background:#e6edfc}
+.fs-window-title code {width:100%;background:white;padding:4px 10px;border-radius:30px;font-size:.92em}
+.fs-file {padding-block:.62em}
+.fs-file div {flex:1;min-width:0}
+.fs-file span {display:block;font-size:.9em;color:#5a7095;margin-top:3px}
+.fs-file .fs-switch {width:2.5em;padding:3px;background:#355fee;border-radius:24px;margin:0 0 0 auto}
+.fs-switch:after {content:"";display:block;margin-left:auto;width:1.1em;aspect-ratio:1;background:white;border-radius:50%}
+.fs-file b {font-weight:600}
+.fs-action {background:#355fee;color:white;margin-left:auto;padding:.55em .95em;border-radius:8px;font-size:.92em}
+.fs-progress {height:8px;margin:12px 0 6px;background:#dae5fb;border-radius:10px;overflow:hidden}
+.fs-progress:before {content:"";display:block;height:100%;background:#4168f5;width:77%;border-radius:10px}
+.fs-progress:before {animation:fs-install 1.5s ease forwards}
+@keyframes fs-install {from{width:10%}to{width:100%}}
+.fs-folder {background:#e0ecff;margin:.75em 1em 0;border-radius:6px}
+.fs-folder i {width:1.55em;height:1.05em;border-radius:3px;background:#ffc555;position:relative}
+.fs-folder i:before {content:"";position:absolute;top:-3px;width:50%;height:5px;background:#ffc555;border-radius:3px}
+
+.fs-pane .fs-mark {background:#12aaa8;width:1.9em}
+.fs-pane strong {font-weight:700;letter-spacing:-.03em;overflow-wrap:anywhere}
+.fs-pane .fs-file {padding:1em 1.15em}
+.fs-pane .fs-file img {width:2.2em;height:2.2em}
+.fs-file small {display:block;margin-top:4px;color:#5a7095}
+.fs-pane .fs-action {margin-left:0;font-weight:700}
+.fs-pane .fs-file b + .fs-action {margin-left:auto}
+.fs-window-title span:last-child {margin-left:auto;color:#687b97;font-weight:400;font-size:.85em}
+.fs-window-title .fs-mark {margin-left:0}
+@media(max-width:820px){
+    .fs-walk{grid-template-columns:minmax(0,1fr);gap:24px}
+    .fs-scene{min-height:clamp(275px,65vw,420px);padding:26px 0 68px}
+    .fs-directions li p{font-size:15px}
+    .fs-guide{padding-top:30px}
+    .fs-frame{width:90%}
+    .fs-pager{bottom:14px}
+    .fs-pane .fs-file{padding:.8em}
+}
