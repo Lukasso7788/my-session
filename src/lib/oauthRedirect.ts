@@ -1,4 +1,5 @@
 import type { Provider } from "@supabase/supabase-js";
+import { getInvitation } from "./signupTrial";
 import { supabase } from "./supabase";
 import { withTimeout } from "./promiseTimeout";
 
@@ -13,6 +14,7 @@ export async function startOAuthRedirect({
   redirectTo,
   scopes,
 }: StartOAuthOptions) {
+  await getInvitation();
   const { data, error } = await withTimeout(
     supabase.auth.signInWithOAuth({
       provider,

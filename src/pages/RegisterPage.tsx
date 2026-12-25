@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { getInvitation, signupTrialMetadata } from "../lib/signupTrial";
+import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { useNavigate } from "react-router-dom";
 import { Eye, EyeOff, ExternalLink } from "lucide-react";
@@ -80,6 +81,16 @@ async function createProfileOnlyIfMissing(params: {
 export default function RegisterPage() {
   const navigate = useNavigate();
 
+  const [months, setMonths] = useState<number | null>(null);
+  useEffect(() => {
+    void getInvitation().then(invitation => {
+      setMonths(invitation?.months ?? null);
+      if (!invitation && new URLSearchParams(window.location.search).has("trial")) {
+        setFormMessage("This trial link is invalid or disabled. Ask the organizer for a new link before registering.");
+      }
+    }).catch(error => setFormError(error.message));
+  }, []);
+
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -117,7 +128,7 @@ export default function RegisterPage() {
           password,
           options: {
             emailRedirectTo,
-            data: { full_name: cleanFullName },
+            data: { full_name: cleanFullName, ...await signupTrialMetadata() },
           },
         }),
         AUTH_REQUEST_TIMEOUT_MS,
@@ -271,6 +282,13 @@ export default function RegisterPage() {
           <h2 className="mb-6 text-center text-[32px] font-bold">
             Create an Account
           </h2>
+
+          {months && (
+            <div role="status" className="mb-6 rounded-2xl bg-[#EAF4FF] px-5 py-4 text-[#193D67]">
+              <p className="font-semibold">{months} {months === 1 ? "month" : "months"} of MySession Pro for free</p>
+              <p className="mt-1 text-sm">Create a new account to activate your trial. No card or automatic renewal.</p>
+            </div>
+          )}
 
           {inApp && (
             <div className="mb-6 rounded-[16px] border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">

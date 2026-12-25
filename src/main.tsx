@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 
 import App from "./App";
+import { getInvitation } from "./lib/signupTrial";
 import "./index.css";
 import "./free-flow-intro.css";
 
@@ -18,6 +19,7 @@ import { installDynamicImportRecovery } from "./lib/dynamicImportRecovery";
 const isStandaloneVectorizer = window.location.pathname.replace(/\/$/, "") === "/vectorizer";
 const IconVectorizerPage = lazy(() => import("./pages/IconVectorizerPage"));
 
+if (!isStandaloneVectorizer) void getInvitation().catch(() => { /* Registration displays verification errors. */ });
 installDynamicImportRecovery();
 initializeAnalytics();
 

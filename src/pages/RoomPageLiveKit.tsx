@@ -1,3 +1,4 @@
+import { getInvitation, signupTrialMetadata } from "../lib/signupTrial";
 import { groupBrowserMediaDevices, selectEnumeratedDeviceId } from "../lib/browserMediaDevices";
 import { shouldConfirmFocusUnmute } from "../lib/focusUnmutePolicy";
 import FocusUnmuteDialog from "../components/FocusUnmuteDialog";
@@ -4488,6 +4489,7 @@ function RoomAuthModal({
       setMessage("");
       setOauthLoading(provider);
 
+      await getInvitation();
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider,
         options: {
@@ -4645,7 +4647,7 @@ function RoomAuthModal({
         password,
         options: {
           emailRedirectTo: redirectTo,
-          data: { full_name: cleanFullName },
+          data: { full_name: cleanFullName, ...await signupTrialMetadata() },
         },
       });
 

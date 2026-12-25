@@ -63,6 +63,8 @@ export function useAccountEntitlement(userId: string | undefined, refreshKey = "
     const explicitlyRequested = handledRevisionRef.current !== revision;
     handledRevisionRef.current = revision;
     void load(explicitlyRequested);
+    const onTrialChanged = () => scheduleRefresh(true);
+    window.addEventListener("trial-access-changed", onTrialChanged);
     window.addEventListener("focus", onFocus);
     document.addEventListener("visibilitychange", onVisible);
     const channel = supabase.channel(`account-allowance:${userId}:${refreshKey}`)
@@ -75,6 +77,7 @@ export function useAccountEntitlement(userId: string | undefined, refreshKey = "
     return () => {
       active = false;
       clearTimeout(debounce);
+      window.removeEventListener("trial-access-changed", onTrialChanged);
       window.removeEventListener("focus", onFocus);
       document.removeEventListener("visibilitychange", onVisible);
       void supabase.removeChannel(channel);

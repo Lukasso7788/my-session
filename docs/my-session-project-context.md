@@ -4,6 +4,31 @@ Updated: 2026-10-31 (music artwork follow-up; older service notes are historical
 the checked-out source, not a claim that every module or production service was
 audited. Never put secret values, tokens, user exports or private logs in this file.
 
+## Signup trial links · 2026-12-25
+
+AdminPage → TrialLinks at /admin#trial-links uses manage_trial_links (server
+admin check). Create a reusable campaign for 1–36 whole calendar months,
+default 3. Copy its /register?trial=<uuid> URL, inspect activation counts,
+or disable future activations. Anyone with the URL can use it before signup.
+No student verification, Stripe checkout, automatic renewal or campaign end date.
+
+src/main.tsx starts src/lib/signupTrial.ts before analytics. A visit_trial_link
+receipt persists for 180 days via localStorage plus a first-party cookie.
+Email signup includes the receipt in Supabase metadata from RegisterPage or
+RoomPageLiveKit, allowing confirmation on a different device. OAuth returns to
+the same browser. AuthContext claims after session restoration and retries
+transient failures. useAccountEntitlement refreshes the badge immediately.
+
+supabase/migrations/20261225163248_signup_trial_links.sql creates RLS-protected trial_private
+tables and public invoker RPCs. Only a confirmed new account created after
+the recorded visit can redeem within seven days of confirmation. A lock and
+one grant per user enforce idempotency. Only an eligible free row or missing
+entitlement becomes admin_complimentary_pro. Existing billing expiry and
+server room checks use current_period_end. The private grant stores the
+original dates and campaign attribution. Expired receipts are purged via
+pg_cron. No service credentials in the client. Run node --test tests/signupTrial.test.mjs
+and the SQL smoke test only in an isolated database with a test admin.
+
 ## Room controls · 2026-12-25
 
 BRB (be right back) is an independent LiveKit participant metadata value

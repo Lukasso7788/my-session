@@ -1,3 +1,4 @@
+import TrialLinks from "../components/admin/TrialLinks";
 import AdminHostingApplications from "../components/AdminHostingApplications";
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -1828,7 +1829,9 @@ export default function AdminPage() {
 
   const [loading, setLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
-  const [tab, setTab] = useState<"dashboard" | "reports" | "moderation">("dashboard");
+  const [tab, setTab] = useState<"dashboard" | "reports" | "moderation" | "trials">(
+    () => window.location.hash === "#trial-links" ? "trials" : "dashboard"
+  );
 
   const [query, setQuery] = useState("");
   const [searching, setSearching] = useState(false);
@@ -3104,30 +3107,36 @@ export default function AdminPage() {
                 </span>
               </div>
               <h1 className="mt-3 text-[30px] font-bold leading-tight tracking-[-0.04em] text-[#1F2328] sm:text-[34px]">
-                {tab === "dashboard" ? "Dashboard" : tab === "reports" ? "Session reports" : "Moderation"}
+                {tab === "dashboard" ? "Dashboard" : tab === "reports" ? "Session reports" : tab === "trials" ? "Trial links" : "Moderation"}
               </h1>
               <p className="mt-1 max-w-2xl text-[13px] leading-5 text-[#6B726D]">
                 {tab === "dashboard"
                   ? "Attendance, retention, growth and money at a glance."
                   : tab === "reports"
                     ? "Reports people sent about sessions and participants."
-                    : "Bans and account restrictions."}
+                    : tab === "trials" ? "Give new members free access to MySession Pro." : "Bans and account restrictions."}
               </p>
             </div>
 
             <div className="flex flex-col gap-3 lg:items-end">
-              <div className="inline-flex w-fit rounded-full bg-[#EEF0ED] p-1" role="tablist" aria-label="Admin sections">
+              <div className="inline-flex max-w-full flex-wrap rounded-2xl bg-[#EEF0ED] p-1" role="tablist" aria-label="Admin sections">
                 {([
                   ["dashboard", "Dashboard"],
                   ["reports", "Reports"],
                   ["moderation", "Moderation"],
+                  ["trials", "Trial links"],
                 ] as const).map(([key, label]) => (
                   <button
                     key={key}
                     type="button"
                     role="tab"
                     aria-selected={tab === key}
-                    onClick={() => setTab(key)}
+                    onClick={() => {
+                      setTab(key);
+                      if (key === "trials" || window.location.hash === "#trial-links") {
+                        window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search + (key === "trials" ? "#trial-links" : ""));
+                      }
+                    }}
                     className={`rounded-full px-4 py-2 text-[13px] font-semibold transition ${tab === key ? "bg-[#1F2328] text-white shadow-sm" : "text-[#5E665F] hover:text-[#1F2328]"}`}
                   >
                     {label}
@@ -3169,6 +3178,7 @@ export default function AdminPage() {
           </div>
         ) : null}
 
+        {tab === "trials" && <TrialLinks />}
         {tab === "dashboard" && (
           <>
             <div className="mt-6 flex items-center justify-between gap-3">

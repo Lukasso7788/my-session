@@ -10,6 +10,8 @@ import {
 import type { User, Session } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
 import { withTimeout } from "../lib/promiseTimeout";
+import { claimSignupTrial } from "../lib/signupTrial";
+import { invalidateEntitlementStateCache } from "../lib/entitlements";
 import { AUTH_PROFILE_READY_EVENT } from "../lib/authProfileEvents";
 
 type Profile = {
@@ -80,6 +82,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const [profile, setProfile] = useState<Profile | null>(null);
     const [loading, setLoading] = useState(true);
     const currentUserRef = useRef<User | null>(null);
+    const [trialNotice, setTrialNotice] = useState("");
+    const accountId = user?.id;
+    const receipt = user?.user_metadata?.signup_trial_receipt;
+
+    useEffect(() => {
+        setTrialNotice("");
+        if (!accountId) return;
+        let cancelled = false;
+        let timer: number;
+        async function activate(attempt = 0) {
+            try {
+                const result = await claimSignupTrial(receipt);
+                if (cancelled || !accountId) return;
+                if (result === "granted" || result === "already_claimed") {
+                    invalidateEntitlementStateCache(accountId);
+                    window.dispatchEvent(new Event("trial-access-changed"));
+                    if (result === "granted") setTrialNotice("Your free MySession Pro trial is active. See Settings for the end date.");
+                } else if (result === "protected") {
+                    setTrialNotice("Your current plan already has access or is managed separately. See Settings for details.");
+                } else if (result === "ineligible") {
+                    setTrialNotice("This invitation is for new accounts with an active link. Check Settings for your access.");
+                }
+            } catch {
+                if (cancelled) return;
+                if (attempt < 2) timer = window.setTimeout(() => void activate(attempt + 1), 2500 * (attempt + 1));
+                else setTrialNotice("Couldn’t confirm your Pro trial. Reload the page to retry.");
+            }
+        }
+        void activate();
+        return () => { cancelled = true; window.clearTimeout(timer); };
+    }, [accountId, receipt]);
 
     // Загружает профиль
     const loadProfile = useCallback(async (u: User | null) => {
@@ -279,6 +312,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             value={{ user, session, profile, loading, reloadProfile, adoptSession, signOut }}
         >
             {children}
+            {trialNotice && (
+                <div role="status" className="fixed inset-x-4 bottom-5 z-[10000] mx-auto flex w-fit max-w-[92vw] items-center gap-4 rounded-2xl bg-[#172E42] px-5 py-3 text-sm text-white shadow-lg">
+                    {trialNotice}
+                    <button type="button" onClick={() => setTrialNotice("")} className="font-semibold underline">Dismiss</button>
+                </div>
+            )}
         </AuthContext.Provider>
     );
 }
