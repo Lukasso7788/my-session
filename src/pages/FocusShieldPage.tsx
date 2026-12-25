@@ -83,12 +83,12 @@ export default function FocusShieldPage() {
             }
             if (copy) {
                 await navigator.clipboard.writeText(code);
-                setHandoffMessage("Code copied. In FocusShield, open ‘Browser did not open FocusShield?’ and paste it to finish sign-in.");
+                setHandoffMessage("Code copied — paste it in FocusShield.");
             } else {
                 window.location.assign(`focusshield://connect?code=${encodeURIComponent(code)}`);
-                setHandoffMessage("Confirm Open FocusShield in your browser, then return to the app. If it does not open, copy the one-time code below.");
+                setHandoffMessage("Confirm opening FocusShield in your browser.");
             }
-        } catch { setHandoffMessage("Could not finish sign-in. Check your connection and try again. If the sign-in is over 10 minutes old, start again from FocusShield."); }
+        } catch { setHandoffMessage("Could not connect. Retry, or start sign-in again in the app."); }
         finally { setHandoffBusy(false); }
     };
 
@@ -100,25 +100,34 @@ export default function FocusShieldPage() {
                     <Link to="/sessions" className="rounded-full border border-gray-300 bg-white px-4 py-2 text-sm font-medium hover:bg-gray-50">Back to MySession</Link>
                 </nav>
                 {desktopConnectState !== "idle" && (
-                    <section className="mb-8 rounded-[24px] border border-[#BEEBC1] bg-[#F1FCF2] px-6 py-5 text-[#173D1A]">
+                    <section aria-label="FocusShield sign-in" className="mb-8 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-[#BEEBC1] bg-[#F1FCF2] px-4 py-3 text-[#173D1A]">
                         {desktopConnectState === "connecting" && (
-                            <><div className="font-semibold">Connecting FocusShield Desktop…</div><p className="mt-1 text-sm opacity-75">Keep the desktop app open for a moment.</p></>
+                            <strong className="text-sm">Connecting FocusShield…</strong>
                         )}
                         {desktopConnectState === "ready" && (
-                            <><div className="font-semibold">Finish signing in to FocusShield</div><p className="mt-1 text-sm opacity-75">Signed in as {user?.email || "your MySession account"}. Open the app to connect this computer.</p><div className="mt-3 flex flex-wrap gap-3"><button type="button" disabled={handoffBusy} onClick={() => void finishDesktopSignIn()} className="rounded-xl bg-[#5286f6] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">{handoffBusy ? "Preparing sign-in…" : "Open FocusShield"}</button><button type="button" disabled={handoffBusy} onClick={() => void finishDesktopSignIn(true)} className="rounded-xl border border-current px-4 py-2 text-sm font-semibold disabled:opacity-60">Copy one-time sign-in code</button></div><p role="status" className="mt-3 text-sm">{handoffMessage}</p></>
+                            <>
+                                <div className="flex min-w-[180px] flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+                                    <strong className="text-sm">Finish sign-in</strong>
+                                    <span role="status" className="break-words text-xs opacity-75">{handoffMessage || user?.email || "MySession account"}</span>
+                                </div>
+                                <div className="ml-auto flex shrink-0 items-center gap-2">
+                                    <button type="button" disabled={handoffBusy} onClick={() => void finishDesktopSignIn()} className="rounded-xl bg-[#5286f6] px-3 py-2 text-sm font-semibold text-white disabled:opacity-60">{handoffBusy ? "Preparing…" : "Open FocusShield"}</button>
+                                    <button type="button" title="Copy one-time sign-in code" aria-label="Copy one-time sign-in code" disabled={handoffBusy} onClick={() => void finishDesktopSignIn(true)} className="rounded-xl border border-current px-3 py-2 text-sm font-semibold disabled:opacity-60">Copy code</button>
+                                </div>
+                            </>
                         )}
                         {desktopConnectState === "connected" && (
-                            <><div className="font-semibold">FocusShield Desktop is connected</div><p className="mt-1 text-sm opacity-75">You can close this tab. Policies will now synchronize between your computers.</p></>
+                            <><strong className="text-sm">FocusShield connected</strong><span className="text-xs opacity-75">You can close this tab.</span></>
                         )}
                         {desktopConnectState === "login-required" && (
                             <>
-                                <div className="font-semibold">Log in to connect this computer</div>
-                                <p className="mt-1 text-sm opacity-75">Use your existing Discord, Google, or email MySession account.</p>
-                                <Link to={`/login?redirect=${encodeURIComponent(desktopRedirect)}`} className="mt-3 inline-flex rounded-xl bg-[#1F2A21] px-4 py-2 text-sm font-semibold text-white">Log in to MySession</Link>
+                                <strong className="text-sm">Connect FocusShield</strong>
+                                <span className="text-xs opacity-75">Google, Discord, or email</span>
+                                <Link to={`/login?redirect=${encodeURIComponent(desktopRedirect)}`} className="ml-auto inline-flex rounded-xl bg-[#5286f6] px-3 py-2 text-sm font-semibold text-white">Sign in</Link>
                             </>
                         )}
                         {desktopConnectState === "failed" && (
-                            <><div className="font-semibold">Could not reach FocusShield Desktop</div><p className="mt-1 text-sm opacity-75">Open the desktop app and try connecting again. The pairing code can only be used once.</p></>
+                            <><strong className="text-sm">Could not connect</strong><span className="text-xs opacity-75">Open FocusShield and start sign-in again.</span></>
                         )}
                     </section>
                 )}

@@ -367,3 +367,5 @@ Final download preparation: desktop0.4.35 built from2708448456c3c9f21f940dccb5b6
 
 ## FocusShield sign-in banner spacing
 User screenshot shows Finish signing in to FocusShield banner touching the hero title below. Added mb-8 (32px bottom margin) to the conditional desktop sign-in status section, preserving all login states/actions and layout sizes. Applies to ready/connecting/legacy/failure status consistently; no auth/API/desktop changes. Source based on9ff00a2, no unrelated files changed. Simple spacing fix needs visual verification and production deploy, no new unit tests or desktop rebuild.
+
+Compact follow-up (supersedes spacing-only layout): user wants whole sign-in indicator on one line. Section now accessible FocusShield sign-in region, flex-wrap row, py3/px4,16px radius; ready state short Finish sign-in label + email/status inline, Open FocusShield and Copy code actions right. Instructions reduced to short inline statuses; secondary button retains full accessible name/title. Other login states compact too.32px bottom gap remains. Responsive wrap below available width instead of shrinking text/buttons. No authentication logic/endpoint/app changes.
