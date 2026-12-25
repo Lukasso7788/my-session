@@ -1,6 +1,6 @@
 import { Check, Coffee, Eraser, EyeOff, LogOut, Phone, SkipForward, Utensils, VolumeX } from "lucide-react";
 
-const statusOptions = [
+export const statusOptions = [
   { value: null, label: "Clear status", Icon: Eraser },
   { value: "afk", label: "AFK", Icon: LogOut },
   { value: "break", label: "Taking a break", Icon: Coffee },

@@ -23035,6 +23035,11 @@ export function RoomPageLiveKit({
         ) : null}
 
         <LiveKitBottomBar
+          currentStatus={tiles.find(tile => tile.isLocal && tile.kind === "camera")?.status ?? null}
+          onSelectStatus={async (status) => {
+            await setMyStatus(status);
+            scheduleRebuildTiles();
+          }}
           winterReactions={appearance === "winter"}
           theme={theme}
           isLight={isLight}

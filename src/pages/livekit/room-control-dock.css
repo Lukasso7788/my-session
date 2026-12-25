@@ -1,0 +1,126 @@
+/* Reserve both side groups' actual widths before centering the dock. */
+.ms-room-bottombar .ms-control-layout {
+  grid-template-columns: minmax(max-content,1fr) auto minmax(max-content,1fr);
+  column-gap: clamp(12px, calc(25vw - 256px), 64px);
+}
+.ms-control-layout > .ms-side-controls {width:max-content;justify-self:end}
+/* Desktop's extra buttons already have their own scrolling region. */
+.ms-room-bottombar .ms-control-layout:has(> .ms-extended-controls) {
+  grid-template-columns: minmax(max-content,1fr) auto minmax(0,1fr);
+}
+.ms-control-layout > .ms-extended-controls {justify-self:stretch;min-width:0}
+.ms-control-dock > * {flex-shrink:0}
+@media (max-width:1149px) {
+  .ms-room-bottombar .ms-control-layout {padding-inline:4px}
+  .ms-control-layout > :is(:first-child,:last-child) button.h-10 {padding-inline:8px}
+}
+@media (max-width:767px) {
+  .ms-room-bottombar .ms-control-layout {column-gap:4px;padding-inline:0}
+  .ms-room-bottombar .ms-control-dock :is(button[title="Toggle microphone"],button[title="Toggle camera"]) {width:48px}
+  .ms-room-bottombar .ms-control-dock button[aria-label="Leave room"] {width:40px}
+  .ms-room-bottombar .ms-status-options {position:fixed;bottom:68px;left:50%}
+}
+.ms-control-dock {
+  --rail: #292929;
+  --edge: #3b3b3b;
+  --over: #414141;
+  --ink: #fafafa;
+  display: flex;
+  gap: 0;
+  background: var(--rail);
+  border: 1px solid var(--edge);
+  border-radius: 17px;
+  padding: 0;
+  justify-self: center;
+  box-shadow: 0 4px 14px #0002;
+}
+[data-room-appearance="winter"] .ms-control-dock {
+  --rail:#233e56;
+  --edge:#3b5a74;
+  --over:#35566f;
+  --ink:#e8f6ff;
+}
+[data-room-appearance="light"] .ms-control-dock {
+  --rail:#efefef;
+  --edge:#dfdfdf;
+  --over:#ddd;
+  --ink:#252525;
+}
+.ms-room-bottombar .ms-control-dock :is(button[title="Share screen"],button[title="Open picture-in-picture"],button[title="Reactions"],button[title^="Voice controls off"]) {
+  background:transparent !important;
+}
+.ms-room-bottombar .ms-control-dock :is(button[title="Share screen"],button[title="Open picture-in-picture"],button[title="Reactions"],button[title^="Voice controls off"]):hover {
+  background:var(--over) !important;
+}
+.ms-room-bottombar .ms-control-dock :where(button.h-10,.ms-status-trigger):not(:where([role="dialog"] button)) {
+  border-radius: 0;
+}
+.ms-room-bottombar .ms-control-dock button[title="Toggle microphone"] {
+  border-radius:16px 0 0 16px;
+}
+.ms-control-dock button[title="Toggle microphone"], .ms-control-dock button[title="Toggle camera"] {
+  width: 58px;
+  padding-right:16px;
+}
+.ms-control-dock button[title="Toggle camera"] {box-shadow:inset 1px 0 #ffffff35}
+.ms-room-bottombar .ms-control-dock button[aria-label^="Choose "] {
+  top:50% !important;
+  right:0 !important;
+  height:34px !important;
+  width:22px !important;
+  background: transparent !important;
+  transform:translateY(-50%) !important;
+  box-shadow:none !important;
+  color:inherit !important;
+}
+.ms-control-dock button[aria-label^="Choose "]:hover { opacity:.7 }
+.ms-room-bottombar .ms-control-dock button[aria-label="Leave room"] {border-radius:0 16px 16px 0;width:54px}
+.ms-control-status {
+  position:relative;
+  border-left:1px solid var(--edge);
+}
+.ms-status-trigger {
+  display:flex;
+  white-space:nowrap;
+  align-items:center;
+  gap:7px;
+  font-size:13px;
+  font-weight:600;
+  padding:0 14px;
+  height:100%;
+  min-height:44px;
+  color:var(--ink);
+}
+.ms-status-trigger[data-status="skip"],.ms-status-trigger[data-status="skip_deafened"] {color:#d9c2ff}
+.ms-status-trigger[data-status="break"] {color:#ffda8b}
+.ms-status-trigger[data-status="call"] {color:#a8d6ff}
+[data-room-appearance="light"] .ms-status-trigger[data-status] {color:#224978}
+.ms-status-trigger:hover,.ms-status-trigger[aria-expanded="true"] {background:var(--over)}
+.ms-status-options {
+  position:absolute;
+  bottom:calc(100% + 15px);
+  left:50%;
+  transform:translateX(-50%);
+  width:218px;
+  color:var(--ink);
+  background:var(--rail);
+  border:1px solid var(--edge);
+  border-radius:18px;
+  box-shadow:0 12px 36px #0004;
+  padding:6px;
+}
+.ms-status-options button {border-radius:11px}
+@media(max-width:1099px){
+  .ms-control-status .ms-status-trigger {font-size:0;gap:1px;padding:0 4px}
+  .ms-control-status .ms-status-trigger {min-width:40px;justify-content:center}
+}
+@media(max-width:767px) {
+  .ms-status-trigger {min-height:40px}
+  .ms-control-status .ms-status-trigger > svg:last-child {display:none}
+}
+@media(max-width:399px){
+  .ms-control-dock .ms-control-status {display:none}
+}
+@media(max-width:329px) {
+  .ms-room-bottombar .ms-control-dock :is(button[title="Toggle microphone"],button[title="Toggle camera"]) {width:44px}
+}

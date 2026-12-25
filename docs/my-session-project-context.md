@@ -4,6 +4,20 @@ Updated: 2026-10-31 (music artwork follow-up; older service notes are historical
 the checked-out source, not a claim that every module or production service was
 audited. Never put secret values, tokens, user exports or private logs in this file.
 
+## Room controls · 2026-12-25
+
+The React/Vite LiveKit room in `src/pages/RoomPageLiveKit.tsx` owns session
+state, media and participant metadata. It reads status from the local camera
+tile and passes the existing setMyStatus flow through LiveKitBottomBar to
+LiveKitBottomBarLegacy. RoomStatusMenu supplies both the tile menu and the
+dock, including the existing skip-and-mute option. VideoTileLiveKitLegacy
+continues to render the original inline badges. The connected dock and its
+responsive layout are in `src/pages/livekit/room-control-dock.css`. At narrow
+widths the dock status collapses to an icon, then the tile menu remains
+available on small phones. Verify at 1163px with Tasks open, toggle the mic,
+select and clear a status, and check the Music button stays inside the bar.
+Local fixture controls-room-preview.html uses the host guide's in-memory client.
+
 ## Checkout and safe working rules
 
 - Android 0.2.15 ships the ordinary `webRoom` package `club.mysession.nativeapp`.

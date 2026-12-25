@@ -20,7 +20,7 @@ test("room chrome enters as soon as prejoin closes, without waiting for LiveKit"
 
 test("top bar, bottom bar and both side panel slots carry the entrance hooks", () => {
   assert.match(topBar, /className=\{`ms-room-topbar /);
-  assert.match(bottomBar, /<div className="ms-room-bottombar fixed inset-x-0 bottom-0 z-50">/);
+  assert.match(bottomBar, /className=\{`ms-room-bottombar fixed inset-x-0 bottom-0 \$\{showMoreMenu \? "z-\[75\]" : "z-50"\}/);
   assert.equal((room.match(/className="ms-room-side /g) || []).length, 2);
 });
 

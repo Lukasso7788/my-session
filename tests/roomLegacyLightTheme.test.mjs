@@ -6,12 +6,14 @@ const source = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const room = source("../src/pages/RoomPageLiveKit.tsx");
 const topBar = source("../src/components/RoomTopBar.tsx");
 const bottomBar = source("../src/pages/livekit/LiveKitBottomBarLegacy.tsx");
+const roomUi = source("../src/pages/livekit/LiveKitUI.tsx");
 const preJoin = source("../src/pages/livekit/PreJoinModalLiveKit.tsx");
 const settings = source("../src/pages/livekit/RoomSettingsModalLiveKit.tsx");
 
 test("room canvas and controls use the original neutral light palette", () => {
   assert.match(room, /bg-\[#F3F1F1\] text-\[#1F1F1F\]/);
-  assert.match(room, /bg-\[#E7E7E7\] hover:bg-\[#DCDCDC\] text-black\/75/);
+  assert.match(room, /const ctlBtnBase = roomBottomControlPalette\[theme\]\.idle/);
+  assert.match(roomUi, /bg-\[#E7E7E7\] hover:bg-\[#DCDCDC\] text-black\/75/);
   assert.match(topBar, /\? "bg-\[#F3F1F1\]\/95"/);
   // The bar itself has no border, to save space in the room.
   assert.doesNotMatch(topBar, /const topBarBg = [^;]*border/);

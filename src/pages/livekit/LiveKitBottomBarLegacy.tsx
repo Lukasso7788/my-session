@@ -1,5 +1,8 @@
 import { getRoomFocusShieldBridge } from "../../components/RoomFocusShield";
 import "./room-media-menu.css";
+import "./room-control-dock.css";
+import { RoomStatusMenu, statusOptions } from "./RoomStatusMenu";
+import { ChevronDown, SmilePlus } from "lucide-react";
 import React, { useEffect, useRef, useState } from "react";
 import { AudioLines, ChevronLeft, ChevronRight, ChevronUp, ImagePlus } from "lucide-react";
 import {
@@ -106,6 +109,8 @@ export function LiveKitBottomBar(props: {
     isLight: boolean;
 
     bottomBarBg: string;
+    currentStatus?: string | null;
+    onSelectStatus?: (value: string | null) => void;
     ctlBtnBase: string;
 
     connected: boolean;
@@ -242,6 +247,31 @@ export function LiveKitBottomBar(props: {
     } = props;
 
     const [showMoreMenu, setShowMoreMenu] = useState(false);
+    const [statusOpen, setStatusOpen] = useState(false);
+    const statusRef = useRef<HTMLDivElement>(null);
+    const selectedStatus = statusOptions.find(option => option.value && option.value === props.currentStatus);
+    const StatusIcon = selectedStatus?.Icon ?? SmilePlus;
+    const statusLabel = selectedStatus?.value === "break" ? "Break"
+        : selectedStatus?.value === "skip_deafened" ? "Skip me"
+        : selectedStatus?.label ?? "Status";
+    useEffect(() => {
+        if (!statusOpen) return;
+        const close = (event: PointerEvent) => {
+            if (!statusRef.current?.contains(event.target as Node)) setStatusOpen(false);
+        };
+        const escape = (event: KeyboardEvent) => {
+            if (event.key === "Escape") {
+                setStatusOpen(false);
+                statusRef.current?.querySelector("button")?.focus();
+            }
+        };
+        document.addEventListener("pointerdown", close);
+        document.addEventListener("keydown", escape);
+        return () => {
+            document.removeEventListener("pointerdown", close);
+            document.removeEventListener("keydown", escape);
+        };
+    }, [statusOpen]);
     const [blurDraft, setBlurDraft] = useState(blurStrength);
     const [backgroundTab, setBackgroundTab] = useState<"presets" | "custom">("presets");
     const customBackgroundUploadSlotRef = useRef<string | null>(null);
@@ -608,7 +638,7 @@ export function LiveKitBottomBar(props: {
         <div className={`ms-room-bottombar fixed inset-x-0 bottom-0 ${showMoreMenu ? "z-[75]" : "z-50"}`}>
             <div className="w-full px-2 sm:px-4 pb-[calc(4px+env(safe-area-inset-bottom))]">
                 <div
-                    className={`h-[60px] sm:h-[64px] grid grid-cols-[auto,1fr,auto] items-center px-2 sm:px-4 ${bottomBarBg}`}
+                    className={`ms-control-layout h-[60px] sm:h-[64px] grid grid-cols-[auto,1fr,auto] items-center px-2 sm:px-4 ${bottomBarBg}`}
                 >
                     <div className="flex items-center gap-2" ref={moreMenuRef}>
                         <div className="md:hidden relative">
@@ -857,7 +887,7 @@ export function LiveKitBottomBar(props: {
                         </div>
                     </div>
 
-                    <div className="flex items-center justify-center gap-2 sm:gap-3">
+                    <div className="ms-control-dock flex items-center justify-center">
                         <div className="relative" ref={mediaMenu === "mic" ? mediaMenuRef : undefined}>
                             <div className="relative">
                                 <button onClick={onToggleMic} disabled={!connected} className={centerControlClass + " disabled:opacity-50 " + (!micOn ? roomMediaControlPalette.off : ctlBtnBase)} title="Toggle microphone" type="button">
@@ -1085,6 +1115,27 @@ export function LiveKitBottomBar(props: {
                         <div className="hidden md:block">
                             {pipDesktopBtn}
                         </div>
+                        {props.onSelectStatus && (
+                            <div className="ms-control-status relative" ref={statusRef}>
+                                <button type="button" title={selectedStatus?.label ?? "Change status"} aria-label={`Change status: ${selectedStatus?.label ?? "No status"}`}
+                                    aria-expanded={statusOpen} disabled={!connected}
+                                    className="ms-status-trigger" data-status={selectedStatus?.value}
+                                    onClick={() => setStatusOpen(open => !open)}>
+                                    <StatusIcon size={17} fill={selectedStatus?.value === "skip" ? "currentColor" : "none"} />
+                                    <span>{statusLabel}</span>
+                                    <ChevronDown size={13} />
+                                </button>
+                                {statusOpen && (
+                                    <div className="ms-status-options">
+                                        <RoomStatusMenu isLight={isLight} currentStatus={props.currentStatus ?? null}
+                                            onSelect={next => {
+                                                setStatusOpen(false);
+                                                props.onSelectStatus?.(next);
+                                            }} />
+                                    </div>
+                                )}
+                            </div>
+                        )}
                         <div className="relative" ref={leaveConfirmRef}>
                             <button
                                 onClick={() => setLeaveConfirmOpen((open) => !open)}
@@ -1129,7 +1180,7 @@ export function LiveKitBottomBar(props: {
                         </div>
                     </div>
 
-                    <div className="relative flex min-w-0 items-center justify-end gap-1">
+                    <div className={`${desktopFocusShield ? "ms-extended-controls" : "ms-side-controls"} relative flex min-w-0 items-center justify-end gap-1`}>
                         {desktopFocusShield && (
                             <button type="button" aria-label="Scroll room controls left" disabled={!controlScroll.left}
                                 className={`hidden h-8 w-6 shrink-0 place-items-center rounded-lg md:grid ${ctlBtnBase} ${!controlScroll.left && !controlScroll.right ? "invisible" : "disabled:opacity-30"}`}
