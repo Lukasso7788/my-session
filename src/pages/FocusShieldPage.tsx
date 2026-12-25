@@ -100,7 +100,7 @@ export default function FocusShieldPage() {
                     <Link to="/sessions" className="rounded-full border border-gray-300 bg-white px-4 py-2 text-sm font-medium hover:bg-gray-50">Back to MySession</Link>
                 </nav>
                 {desktopConnectState !== "idle" && (
-                    <section className="rounded-[24px] border border-[#BEEBC1] bg-[#F1FCF2] px-6 py-5 text-[#173D1A]">
+                    <section className="mb-8 rounded-[24px] border border-[#BEEBC1] bg-[#F1FCF2] px-6 py-5 text-[#173D1A]">
                         {desktopConnectState === "connecting" && (
                             <><div className="font-semibold">Connecting FocusShield Desktop…</div><p className="mt-1 text-sm opacity-75">Keep the desktop app open for a moment.</p></>
                         )}
