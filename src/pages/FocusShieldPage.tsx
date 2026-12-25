@@ -121,7 +121,7 @@ export default function FocusShieldPage() {
                                 </a>
                             ))}
                         </div>
-                        <Link to="/" className="fs-back" onPointerMove={trackGlow}>MySession <span className="fs-back-arrow" aria-hidden="true"/></Link>
+                        <Link to="/" className="fs-back">MySession <span className="fs-back-arrow" aria-hidden="true"/></Link>
                     </nav>
                 {desktopConnectState !== "idle" && (
                     <section aria-label="FocusShield sign-in" className="mb-8 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-[#BEEBC1] bg-[#F1FCF2] px-4 py-3 text-[#173D1A]">
@@ -214,29 +214,27 @@ const distractions = [
 
 const durations = [15, 25, 45, 60];
 
-function trackGlow(event: React.PointerEvent<HTMLAnchorElement>) {
-    if (event.pointerType === "touch") return;
-    const link = event.currentTarget;
-    const bounds = link.getBoundingClientRect();
-    link.style.setProperty("--glow-x", (event.clientX - bounds.left) + "px");
-    link.style.setProperty("--glow-y", (event.clientY - bounds.top) + "px");
-}
-
 function WindowsDownload() {
     const [phase, setPhase] = useState<"ready" | "pending" | "requested">("ready");
     useEffect(() => {
         if (phase === "ready") return;
         const timer = window.setTimeout(() => setPhase(phase === "pending" ? "requested" : "ready"),
-            phase === "pending" ? 850 : 2200);
+            phase === "pending" ? 1250 : 2450);
         return () => window.clearTimeout(timer);
     }, [phase]);
 
     return <>
-        <a className="fs-download" href={windowsDownload} onPointerMove={trackGlow}
+        <a className="fs-download" href={windowsDownload}
             onClick={event => {
                 if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) setPhase("pending");
             }} data-phase={phase}>
-            <span className="fs-cta-label"><span aria-hidden="true">↓</span>Download for Windows</span>
+            <span className="fs-cta-surface" aria-hidden="true"/>
+            <span className="fs-cta-label">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 3v17m-7-7 7 7 7-7" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+                Download for Windows
+            </span>
             <span className="fs-cta-dots" aria-hidden="true"><i/><i/><i/></span>
             <span className="fs-cta-receipt" aria-hidden="true">
                 <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
@@ -244,6 +242,14 @@ function WindowsDownload() {
                 </svg>
                 Download requested
             </span>
+            {phase === "requested" && <span className="fs-cta-confetti" aria-hidden="true">
+                {Array.from({length:22}, (_,i) => <i key={i} style={{
+                    "--x": (i / 21 - .5) * 118 + "%",
+                    "--peak": -(56 + (i * 43) % 76) + "px",
+                    "--spin": (i % 2 ? -1 : 1) * (135 + i * 29) + "deg",
+                    "--delay": (i * 17) % 125 + "ms",
+                } as React.CSSProperties}/>)}
+            </span>}
         </a>
         <span role="status" className="sr-only">{phase === "requested" ? "Download requested. Check your browser’s downloads." : ""}</span>
     </>;
