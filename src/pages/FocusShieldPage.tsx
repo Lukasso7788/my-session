@@ -71,7 +71,7 @@ export default function FocusShieldPage() {
             if (!code) {
                 const { data } = await supabase.auth.getSession();
                 if (!data.session) { setDesktopConnectState("login-required"); return; }
-                const response = await fetch("/api/auth/focusshield-handoff", {
+                const response = await fetch("/api/focusshield-handoff", {
                     method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session.access_token}` },
                     body: JSON.stringify({ challenge: desktopConnectNonce }), signal: AbortSignal.timeout(15000),
                 });

@@ -388,6 +388,11 @@ export default async function handler(req: any, res: any) {
   const id = String(req.query?.id || "").trim();
   const action = String(req.body?.action || "").trim();
 
+  if (id === "focusshield-handoff") {
+    const { default: finishFocusShieldSignIn } = await import("./_lib/focusshieldHandoffHandler.js");
+    return finishFocusShieldSignIn(req, res);
+  }
+
   if (id === "default" && action === "respond") {
     return handleAiHost(req, res);
   }
