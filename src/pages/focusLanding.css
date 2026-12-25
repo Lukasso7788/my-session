@@ -31,7 +31,7 @@
 .fs-back{gap:6px;border-radius:40px;padding:11px 19px}
 .fs-hero{display:grid;grid-template-columns:1.18fr 1fr;align-items:center;min-height:clamp(620px,78vh,870px);padding:40px 0 108px;gap:4%}
 .fs-copy,.fs-demo{animation:fs-rise .75s ease-out}
-.fs-copy h1{font-size:clamp(78px,8.7vw,144px);letter-spacing:-.066em;line-height:.94;font-weight:700}
+.fs-copy h1{font-size:min(7.5vw,114px);letter-spacing:-.066em;line-height:.94;font-weight:700}
 .fs-copy p{font-size:clamp(17px,1.4vw,21px);max-width:475px;line-height:1.55;margin:26px 0 32px;color:#243c61}
 .fs-download{background:#345fee;color:white;gap:11px;border-radius:15px;font-weight:600;justify-content:center;box-shadow:0 6px 16px #244eb629;transition:transform .2s,background .2s}
 .fs-download{width:fit-content;padding:18px 26px;font-size:17px}
@@ -49,7 +49,7 @@
 .fs-site #setup{padding-top:40px}
 @keyframes fs-rise{from{transform:translateY(20px);opacity:0}}
 @keyframes fs-down{50%{transform:translateY(3px)}}
-@media(max-width:1000px){.fs-wrap{width:92%}.fs-hero{gap:24px;grid-template-columns:1fr 1fr}.fs-demo{padding:21px}.fs-copy h1{font-size:8.9vw}.fs-nav div{gap:20px}}
+@media(max-width:1000px){.fs-wrap{width:92%}.fs-hero{gap:24px;grid-template-columns:1fr 1fr}.fs-demo{padding:21px}.fs-copy h1{font-size:7.35vw}.fs-nav div{gap:20px}}
 @media(max-width:740px){.fs-nav div{display:none}.fs-nav{padding:18px 0}.fs-brand{font-size:21px}.fs-back{font-size:13px;padding:9px 13px}.fs-wrap{width:90%}.fs-hero{display:flex;flex-direction:column;text-align:center;padding:34px 0 65px;gap:42px}.fs-copy h1{font-size:clamp(56px,15vw,90px)}.fs-copy p{margin:20px auto 24px;font-size:16px}.fs-download{margin:auto;font-size:15px}.fs-meta{font-size:11px}.fs-sky:before{height:55%;background-size:195% 100%;background-position:75% bottom}.fs-demo{padding:20px;border-radius:24px}.fs-demo-top small,.fs-durations button{font-size:12px}.fs-clock{margin:18px auto}.fs-features{grid-template-columns:1fr;gap:34px;padding:44px 0}.fs-site section[aria-label="FocusShield sign-in"]>div:last-child{flex-wrap:wrap;flex-shrink:1}}
 @media(prefers-reduced-motion:reduce){.fs-site *,.fs-sky:after{animation:none!important;transition:none!important}}
 @media(max-width:740px){.fs-meta{margin-inline:auto}.fs-durations button{min-height:38px}.fs-copy p{max-width:390px}}
@@ -157,7 +157,7 @@
 .fs-setup a,.fs-guide-link{display:inline-flex;padding:10px 16px;background:#e6ecff;color:#284eae;font-weight:600;border-radius:12px;margin-top:8px}
 .fs-setup a:hover,.fs-guide-link:hover{background:#d6e2ff}
 @media(max-width:1000px){.fs-demo{padding:20px}.fs-demo-top{font-size:16px}.fs-durations button{font-size:12px}.fs-demo-top small{font-size:11px}}
-@media(max-width:740px){.fs-demo{text-align:left;padding:16px}.fs-copy h1{font-size:clamp(47px,14vw,88px)}.fs-sky:before{height:48%}.fs-meta{font-size:11px}.fs-demo-top{flex-wrap:wrap}.fs-setup a{font-size:13px;padding:10px}.fs-durations{gap:2px}}
+@media(max-width:740px){.fs-demo{text-align:left;padding:16px}.fs-copy h1{font-size:min(13.8vw,88px)}.fs-sky:before{height:48%}.fs-meta{font-size:11px}.fs-demo-top{flex-wrap:wrap}.fs-setup a{font-size:13px;padding:10px}.fs-durations{gap:2px}}
 
 .fs-site footer a{text-decoration:underline}
 .fs-site .fs-nav .fs-brand{font-weight:700}

@@ -157,7 +157,7 @@ export default function FocusShieldPage() {
                 )}
                     <header className="fs-hero">
                         <div className="fs-copy">
-                            <h1>Keep your <br/><em>focus.</em></h1>
+                            <h1>Stay focused <br/><em>with AI.</em></h1>
                             <p>Your AI assistant spots when you lose focus and suggests which apps and websites to block so you can get back to your task.</p>
                             <a className="fs-download" href={windowsDownload}><span aria-hidden="true">↓</span>Download for Windows</a>
                             <div className="fs-meta">v0.4.35 &middot; Windows 10 / 11 &middot; 64-bit &middot; 544 MB</div>
@@ -215,7 +215,7 @@ const distractions = [
 const durations = [15, 25, 45, 60];
 
 function FocusDemo() {
-    const [assistant, setAssistant] = useState(true);
+    const [assistant, setAssistant] = useState(false);
     const [paused, setPaused] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     const [drift, setDrift] = useState(false);
     const [round, setRound] = useState(0);
@@ -325,10 +325,10 @@ function FocusDemo() {
                     <path d={paused ? "M4 2L14 8L4 14Z" : "M3 2h3v12H3zM10 2h3v12h-3z"}/>
                 </svg>
             </button>
-            {[true,false].map((first, index) => <button key={index} type="button"
-                className="fs-slide-dot" aria-current={assistant === first ? "true" : undefined}
+            {[false, true].map((isAssistant, index) => <button key={index} type="button"
+                className="fs-slide-dot" aria-current={assistant === isAssistant ? "true" : undefined}
                 aria-label={`Show slide ${index + 1}`}
-                onClick={() => { if (assistant !== first) changeSlide(); }}/>)}
+                onClick={() => { if (assistant !== isAssistant) changeSlide(); }}/>)}
         </div>}
     </section>;
 }
