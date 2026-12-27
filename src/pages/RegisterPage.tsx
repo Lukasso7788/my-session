@@ -1,3 +1,4 @@
+import { trialTitle } from "../hooks/useSignupTrial";
 import { getInvitation, signupTrialMetadata } from "../lib/signupTrial";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../lib/supabase";
@@ -285,7 +286,7 @@ export default function RegisterPage() {
 
           {months && (
             <div role="status" className="mb-6 rounded-2xl bg-[#EAF4FF] px-5 py-4 text-[#193D67]">
-              <p className="font-semibold">{months} {months === 1 ? "month" : "months"} of MySession Pro for free</p>
+              <p className="font-semibold">{trialTitle(months)}</p>
               <p className="mt-1 text-sm">Create a new account to activate your trial. No card or automatic renewal.</p>
             </div>
           )}

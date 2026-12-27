@@ -1,3 +1,4 @@
+import { trialTitle, useSignupTrial } from "../hooks/useSignupTrial";
 import { getInvitation, signupTrialMetadata } from "../lib/signupTrial";
 import { groupBrowserMediaDevices, selectEnumeratedDeviceId } from "../lib/browserMediaDevices";
 import { shouldConfirmFocusUnmute } from "../lib/focusUnmutePolicy";
@@ -4413,6 +4414,7 @@ function RoomAuthModal({
   onEmailAuthSuccess: () => Promise<void>;
 }) {
   const isLight = theme === "light";
+  const invitation = useSignupTrial(open);
   const [mode, setMode] = useState<"login" | "register">("login");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -4706,7 +4708,7 @@ function RoomAuthModal({
     <div className="fixed inset-0 z-[140] flex items-center justify-center px-4">
       <div className="absolute inset-0 bg-[#E6E6E6] backdrop-blur-[3px]" />
       <div
-        className={`relative w-full max-w-[460px] rounded-[28px] border p-5 sm:p-6 ${cardClass}`}
+        className={`relative max-h-[calc(100dvh-2rem)] w-full max-w-[460px] overflow-y-auto rounded-[28px] border p-5 sm:p-6 ${cardClass}`}
       >
         <div className="mb-4">
           <div
@@ -4721,6 +4723,12 @@ function RoomAuthModal({
             You’re opening <span className="font-semibold">{sessionTitle}</span>
             . Sign in here and you’ll continue directly to pre-join.
           </div>
+          {invitation && (
+            <div role="status" className={`mt-3 rounded-xl px-4 py-3 text-sm ${isLight ? "bg-[#EAF4FF] text-[#193D67]" : "bg-[#203950] text-[#D6EEFF]"}`}>
+              <strong>{trialTitle(invitation.months)}</strong>
+              <p className="mt-1 text-xs">Create a new account to activate your trial. No card or automatic renewal.</p>
+            </div>
+          )}
         </div>
 
         <div className="grid grid-cols-1 gap-2">

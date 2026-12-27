@@ -35,8 +35,33 @@ function persist(item: Invitation | null) {
   } catch { /* Use local storage. */ }
 }
 
-export function trialUrl(id: string) {
-  return "https://mysession.club/register?trial=" + id;
+const origin = "https://mysession.club";
+
+// The destination changes only the landing page. Eligibility and duration
+// always come from the campaign verified by visit_trial_link.
+export function trialDestination(destination: string) {
+  const raw = destination.trim();
+  if (!raw || /[\\\s]/.test(raw) || raw.startsWith("//")) return "";
+  try {
+    const url = new URL(raw.replace(/^mysession\.club\//i, "/"), origin);
+    if (url.origin !== origin && url.origin !== "https://www.mysession.club") return "";
+    if (url.username || url.password) return "";
+    const path = url.pathname.replace(/\/$/, "");
+    if (!/^\/(?:[\w-]+|room-livekit\/[\w-]+)$/.test(path)) return "";
+    url.hostname = "mysession.club";
+    url.pathname = path;
+    return url.href;
+  } catch {
+    return "";
+  }
+}
+
+export function trialUrl(id: string, destination = "/sessions") {
+  const target = trialDestination(destination);
+  if (!target) return "";
+  const url = new URL(target);
+  url.searchParams.set("trial", id);
+  return url.href;
 }
 
 // Start once, outside React, before any redirect or analytics initialization.

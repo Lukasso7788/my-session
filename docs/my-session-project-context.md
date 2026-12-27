@@ -21,8 +21,13 @@ corresponding media state and no longer inherit the dock's light text override.
 
 AdminPage → TrialLinks at /admin#trial-links uses manage_trial_links (server
 admin check). Create a reusable campaign for 1–36 whole calendar months,
-default 3. Copy its /register?trial=<uuid> URL, inspect activation counts,
-or disable future activations. Anyone with the URL can use it before signup.
+default 3. Copy links to /sessions (default), a specific room such
+as /255 or /room-livekit/<id>, or /register. The admin destination only changes
+the copied URL. The same ?trial=<uuid> works across all three and preserves
+existing query parameters and fragments. Disabling the campaign covers all
+destinations. Anyone with the URL can use it before signup.
+Guests see the verified duration in SessionsNoticeBar or the LiveKit room
+auth modal via useSignupTrial. Closing the notice preserves the receipt.
 No student verification, Stripe checkout, automatic renewal or campaign end date.
 
 src/main.tsx starts src/lib/signupTrial.ts before analytics. A visit_trial_link

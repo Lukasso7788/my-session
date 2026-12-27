@@ -5,10 +5,13 @@ import { ArrowUpRight, X } from "lucide-react";
 import { HEADER_NOTICE_SLOT_ID } from "../lib/headerNoticeSlot";
 import type { PrioritySlots } from "../lib/hostPrioritySlots";
 
-export type SessionsNotice = "hosts" | "community" | "support";
+import { trialTitle } from "../hooks/useSignupTrial";
+
+export type SessionsNotice = "hosts" | "community" | "support" | "trial";
 
 type Props = {
   notice: SessionsNotice | null;
+  invitation: { link: string; months: number } | null;
   slots: PrioritySlots;
   whatsappUrl: string;
   discordUrl: string;
@@ -33,7 +36,7 @@ export default function SessionsNoticeBar(props: Props) {
 // Only the hosts line keeps a color; the others are neutral white and #2F2F2F.
 const HOSTS_ACCENT = "#5286F6";
 
-function NoticeLine({ notice, slots, whatsappUrl, discordUrl, onApplyToHost, onDismiss, onJoinedCommunity }: Props & { notice: SessionsNotice }) {
+function NoticeLine({ notice, invitation, slots, whatsappUrl, discordUrl, onApplyToHost, onDismiss, onJoinedCommunity }: Props & { notice: SessionsNotice }) {
   const navigate = useNavigate();
   const isHosts = notice === "hosts";
   const openCommunity = (url: string) => {
@@ -46,7 +49,17 @@ function NoticeLine({ notice, slots, whatsappUrl, discordUrl, onApplyToHost, onD
   let body: ReactNode;
   let actions: ReactNode;
 
-  if (notice === "hosts") {
+  if (notice === "trial") {
+    if (!invitation) return null;
+    title = trialTitle(invitation.months);
+    body = "Create a new account to activate your trial. No card or automatic renewal.";
+    actions = (
+      <button type="button" onClick={() => navigate("/register?trial=" + invitation.link)}
+        className={primaryCls + " bg-[#242424]"}>
+        Create account <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+      </button>
+    );
+  } else if (notice === "hosts") {
     icon = <MegaphoneIcon />;
     title = "We're looking for hosts";
     body = (

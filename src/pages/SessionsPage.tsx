@@ -5,6 +5,7 @@ import { lazy, Suspense, useState, useEffect, useMemo, useCallback, useRef } fro
 import { useNavigate, useSearchParams } from "react-router-dom";
 import SessionCard from "../components/SessionCard";
 import ActiveBanModal from "../components/ActiveBanModal";
+import { useSignupTrial } from "../hooks/useSignupTrial";
 import SessionsNoticeBar, { type SessionsNotice } from "../components/SessionsNoticeBar";
 import { prioritySlotsFor } from "../lib/hostPrioritySlots";
 import { getFreeSessionUsage } from "../lib/freeSessionNotice";
@@ -493,6 +494,8 @@ export function SessionsPage() {
   const navigate = useNavigate();
   const modal = useCreateSessionModal();
   const { user, profile: authProfile, loading: authLoading } = useAuth();
+  const invitation = useSignupTrial(!authLoading && !user);
+  const [trialDismissed, setTrialDismissed] = useState(false);
   const [searchParams] = useSearchParams();
 
   const [sessions, setSessions] = useState<SessionWithRelations[]>([]);
@@ -2561,19 +2564,22 @@ const visibleSessions = useMemo(() => {
   );
   const headerNotice: SessionsNotice | null = freeSessionsNoticeShown || activeBan
     ? null
-    : hostPromptOpen
-      ? "hosts"
-      : communityPromptOpen
-        ? "community"
-        : supportModalOpen
-          ? "support"
-          : null;
+    : invitation && !trialDismissed
+      ? "trial"
+      : hostPromptOpen
+        ? "hosts"
+        : communityPromptOpen
+          ? "community"
+          : supportModalOpen
+            ? "support"
+            : null;
   const hostPrioritySlots = useMemo(
     () => prioritySlotsFor(authProfile?.timezone),
     [authProfile?.timezone],
   );
   const dismissHeaderNotice = useCallback((notice: SessionsNotice) => {
-    if (notice === "hosts") closeHostPromptModal();
+    if (notice === "trial") setTrialDismissed(true);
+    else if (notice === "hosts") closeHostPromptModal();
     else if (notice === "community") closeCommunityPromptModal();
     else closeSupportModal();
   }, [closeCommunityPromptModal, closeHostPromptModal, closeSupportModal]);
@@ -2804,6 +2810,7 @@ const visibleSessions = useMemo(() => {
 
       <SessionsNoticeBar
         notice={headerNotice}
+        invitation={invitation}
         slots={hostPrioritySlots}
         whatsappUrl={COMMUNITY_WHATSAPP_URL}
         discordUrl={COMMUNITY_DISCORD_URL}
