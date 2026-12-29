@@ -4,6 +4,12 @@ Updated: 2026-10-31 (music artwork follow-up; older service notes are historical
 the checked-out source, not a claim that every module or production service was
 audited. Never put secret values, tokens, user exports or private logs in this file.
 
+## Winter control icon correction
+Verified screenshot exposed the preview arrow overlapping Share. Share and arrow now share a relative 58px group with 16px reserved beside the main icon. Winter appearance explicitly tints the PiP asset (including its light-named source) and the screen-sharing chevron pale blue. Follow-up remains local.
+
+## Bottom controls follow-up
+The share preview arrow uses the same centered 22 by 34 px hit area and 10 px chevron as device arrows. The dock transparent idle/hover rules now include Close picture-in-picture so Winter retains the rail color while PiP is active.
+
 ## Screen share blur preview
 The latest request is a local design review first. controls-room-preview.tsx?theme=winter&share=on displays a synthetic document with CSS blur and a blur strength slider (0–8 px in 0.25 px increments, initially 1 px, with custom Winter track and thumb styling in controls-room-preview.css) opened by an arrow alongside the real share button. Legacy bottom bar has an optional screenShareOptions slot used only by this fixture. Preview my screen calls getDisplayMedia from a user click and attaches the chosen stream to a muted local video. Stop preview, browser stop, replacement and unmount release capture. The user chooses the capture source. It is local only and is not published to LiveKit. Actual outgoing capture processing is pending design review. A production implementation must blur before publishing, with remote verification and resource cleanup.
 

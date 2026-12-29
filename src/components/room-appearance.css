@@ -668,3 +668,11 @@ body:has(.ms-room-page[data-room-appearance="winter"]) .ms-chat-emoji-popover em
 .ms-room-page[data-room-appearance="light"] .ms-room-side-panel[data-panel-theme="light"] input::placeholder {
   color: #58626d;
 }
+
+/* Match PiP assets and screen-share chevrons to Winter's pale blue controls. */
+.ms-room-page[data-room-appearance="winter"] .ms-room-bottombar img[src*="/pip-"] {
+  filter: brightness(0) saturate(100%) invert(93%) sepia(10%) saturate(650%) hue-rotate(174deg);
+}
+.ms-room-page[data-room-appearance="winter"] .ms-room-bottombar button[aria-label="Screen sharing settings"] {
+  color: #dcefff;
+}

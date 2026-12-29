@@ -43,10 +43,10 @@
   --over:#ddd;
   --ink:#252525;
 }
-.ms-room-bottombar .ms-control-dock :is(button[title="Share screen"],button[title="Open picture-in-picture"],button[title="Reactions"],button[title^="Voice controls off"]) {
+.ms-room-bottombar .ms-control-dock :is(button[title="Share screen"],button[title="Open picture-in-picture"],button[title="Close picture-in-picture"],button[title="Reactions"],button[title^="Voice controls off"]) {
   background:transparent !important;
 }
-.ms-room-bottombar .ms-control-dock :is(button[title="Share screen"],button[title="Open picture-in-picture"],button[title="Reactions"],button[title^="Voice controls off"]):hover {
+.ms-room-bottombar .ms-control-dock :is(button[title="Share screen"],button[title="Open picture-in-picture"],button[title="Close picture-in-picture"],button[title="Reactions"],button[title^="Voice controls off"]):hover {
   background:var(--over) !important;
 }
 .ms-room-bottombar .ms-control-dock :where(button.h-10,.ms-status-trigger):not(:where([role="dialog"] button)) {
@@ -163,3 +163,6 @@
 .ms-side-dock > :only-child {border-radius:16px}
 .ms-side-dock > div:has(> button[title^="Background sounds"]) {overflow:hidden}
 .ms-side-dock > button:focus-visible {outline-offset:-3px}
+
+[data-room-appearance="winter"] .ms-control-dock button[title*="picture-in-picture"] {background:transparent !important;}
+[data-room-appearance="winter"] .ms-control-dock button[title*="picture-in-picture"]:hover {background:var(--over) !important;}

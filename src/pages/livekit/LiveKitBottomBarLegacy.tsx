@@ -1030,7 +1030,9 @@ export function LiveKitBottomBar(props: {
                             ) : null}
                         </div>
                         {renderTasksButton(true)}
+                        <div className="relative flex" style={screenShareOptions ? {width:58} : undefined}>
                         <button
+                            style={screenShareOptions ? {width:58,paddingRight:16} : undefined}
                             onClick={onToggleScreenShare}
                             disabled={!connected}
                             className={
@@ -1051,6 +1053,7 @@ export function LiveKitBottomBar(props: {
                         </button>
 
                         {screenShareOptions}
+                        </div>
                         {renderChatButton(true)}
                         {onToggleVoiceUi ? (
                             <button
