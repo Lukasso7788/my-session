@@ -1,0 +1,42 @@
+.ms-video-stage * {scrollbar-width:none}
+@media(max-width:1149px) {
+  .ms-video-stage [data-mobile-pip-tile] :is([data-mobile-pip-avatar],[data-mobile-pip-initials]) {width:54px;height:54px}
+  .ms-video-stage .ms-tile-off-label {display:none}
+}
+.ms-room-side-panel button[title$="participants' tasks"] {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  width:auto;
+  padding-inline:12px;
+  font-size:12px;
+  white-space:nowrap;
+}
+
+.ms-blur-strength {
+  appearance:none;
+  height:6px;
+  border-radius:999px;
+  background:linear-gradient(to right,#b9dff6 0 var(--blur-progress),#52708a var(--blur-progress) 100%);
+  cursor:pointer;
+}
+.ms-blur-strength::-webkit-slider-thumb {
+  appearance:none;
+  width:16px;
+  height:16px;
+  border-radius:50%;
+  background:#b9dff6;
+  border:2px solid #233e55;
+}
+.ms-blur-strength::-moz-range-thumb {
+  width:12px;
+  height:12px;
+  border-radius:50%;
+  background:#b9dff6;
+  border:2px solid #233e55;
+}
+.ms-blur-strength:focus-visible {
+  outline:2px solid #b9dff6;
+  outline-offset:5px;
+}

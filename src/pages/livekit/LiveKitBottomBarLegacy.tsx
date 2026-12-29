@@ -117,6 +117,7 @@ export function LiveKitBottomBar(props: {
     micOn: boolean;
     camOn: boolean;
     screenShareOn: boolean;
+    screenShareOptions?: React.ReactNode;
     voiceUiMode?: "off" | "always" | "hotkey";
     unreadChat?: number;
     winterReactions?: boolean;
@@ -236,6 +237,7 @@ export function LiveKitBottomBar(props: {
         onUploadCustomBackground,
         onClearCustomBackground,
         onToggleScreenShare,
+        screenShareOptions,
         onToggleVoiceUi,
         onLeave,
         onOpenParticipants,
@@ -1048,6 +1050,7 @@ export function LiveKitBottomBar(props: {
                             <span className="sr-only">Share</span>
                         </button>
 
+                        {screenShareOptions}
                         {renderChatButton(true)}
                         {onToggleVoiceUi ? (
                             <button

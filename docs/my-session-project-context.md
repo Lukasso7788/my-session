@@ -4,6 +4,9 @@ Updated: 2026-10-31 (music artwork follow-up; older service notes are historical
 the checked-out source, not a claim that every module or production service was
 audited. Never put secret values, tokens, user exports or private logs in this file.
 
+## Screen share blur preview
+The latest request is a local design review first. controls-room-preview.tsx?theme=winter&share=on displays a synthetic document with CSS blur and a blur strength slider (0–8 px in 0.25 px increments, initially 1 px, with custom Winter track and thumb styling in controls-room-preview.css) opened by an arrow alongside the real share button. Legacy bottom bar has an optional screenShareOptions slot used only by this fixture. Preview my screen calls getDisplayMedia from a user click and attaches the chosen stream to a muted local video. Stop preview, browser stop, replacement and unmount release capture. The user chooses the capture source. It is local only and is not published to LiveKit. Actual outgoing capture processing is pending design review. A production implementation must blur before publishing, with remote verification and resource cleanup.
+
 ## Narrow room gallery (under 1024 px)
 
 RoomPageLiveKit routes one or two tiles to the fill layout and larger mobile/tablet galleries to the stack layout in src/pages/livekit/sizing.tsx. resolveMobileGalleryMode maps Auto with three or more tiles below 1024 px to two columns at 768–1023 px and to the vertical one-column list below 768 px. The switcher also uses this resolver for its selected state. The stored preset remains Auto, so widening the viewport restores the desktop policy. Explicit choices including One line still take precedence. The breakpoint is independent of appearance. No schema, service or media changes.
