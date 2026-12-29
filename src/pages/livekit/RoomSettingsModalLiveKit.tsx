@@ -1484,7 +1484,7 @@ export function RoomSettingsModalLiveKit({
                             </button>
                             <button
                                 onClick={onClose}
-                                className="h-9 rounded-xl bg-[#5286F6] px-4 text-[11px] font-bold text-[#112314] hover:brightness-95"
+                                className="h-9 rounded-xl bg-[#5286F6] px-4 text-[11px] font-bold !text-white hover:brightness-95"
                                 type="button"
                             >
                                 Done

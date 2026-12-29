@@ -35,7 +35,7 @@ export function RoomStatusMenu({
             type="button"
             aria-pressed={value === null ? undefined : selected}
             onClick={() => onSelect(selected ? null : value)}
-            className={`flex w-full items-center gap-2.5 px-4 py-2 text-left text-[13px] transition ${selected
+            className={`ms-room-status-option flex w-full items-center gap-2.5 px-4 py-2 text-left text-[13px] transition ${selected
               ? isLight ? "bg-[#DCEBFF] text-[#184E94]" : "bg-[#243B57] text-[#B8D8FF]"
               : isLight ? "text-black/85 hover:bg-[#E8E8E8]" : "text-white/90 hover:bg-[#303030]"}`}
           >

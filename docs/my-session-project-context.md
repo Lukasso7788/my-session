@@ -4,6 +4,9 @@ Updated: 2026-10-31 (music artwork follow-up; older service notes are historical
 the checked-out source, not a claim that every module or production service was
 audited. Never put secret values, tokens, user exports or private logs in this file.
 
+## Winter contrast follow-up
+Status hover and keyboard focus use blue surfaces in room and portaled menus. Production Blur strength now uses custom Winter track and thumb styling. Settings Done explicitly uses white text on every appearance.
+
 ## Production screen share controls
 ScreenShareOptions is now mounted by the production bottom bar. Blur starts Off. Set strength before starting a share. With blur enabled, privateScreen.ts captures display media, draws a filtered canvas and publishes only its 15fps canvas track. Live strength updates use a ref. Starting with an ordinary share locks the slider until stopping, preventing a false privacy indication. Browser stop, explicit stop and unmount release capture. The arrow menu and capture pipeline require a real two-client screen share test; local browser syntax checks alone cannot verify remote delivery.
 

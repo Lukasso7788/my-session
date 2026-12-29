@@ -17,9 +17,9 @@ export function ScreenShareOptions({ value, onChange, winter, light, locked }: {
       </div>
       <label style={{ display: "block", fontSize: 13 }}>
         Blur strength <output style={{ float: "right" }}>{value ? value + " px" : "Off"}</output>
-        <input type="range" disabled={locked} aria-label="Blur strength" min={0} max={8} step={0.25} value={value}
+        <input className={winter ? "ms-winter-blur-slider" : undefined} type="range" disabled={locked} aria-label="Blur strength" min={0} max={8} step={0.25} value={value}
           onChange={e => onChange(Number(e.target.value))}
-          style={{ width: "100%", accentColor: winter ? "#b9dff6" : "#5286f6", marginTop: 12 }} />
+          style={{ "--blur-progress": `${value / 8 * 100}%`, width: "100%", accentColor: winter ? "#b9dff6" : "#5286f6", marginTop: 12 } as import("react").CSSProperties} />
       </label>
       <p style={{ fontSize: 12, opacity: 0.8, marginTop: 8 }}>{locked ? "Stop sharing to enable blur for your next screen share." : "Blur is shared with everyone. Some details may still be readable."}</p>
     </div>}
