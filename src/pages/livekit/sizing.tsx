@@ -115,7 +115,7 @@ function normalizeMobileMode(mode?: MobileVideoLayoutMode): MobileVideoLayoutMod
 // Only use the horizontal strip on narrow screens when explicitly selected.
 export function resolveMobileGalleryMode(mode: MobileVideoLayoutMode | undefined, count: number, width: number) {
     const preset = normalizeMobileMode(mode);
-    return preset === "auto" && count > 2 && width < 1024 ? "one" : preset;
+    return preset === "auto" && count > 2 && width < 1024 ? (width >= 768 ? "two" : "one") : preset;
 }
 
 function presetToColumnCount(preset?: VideoTileLayoutPreset) {

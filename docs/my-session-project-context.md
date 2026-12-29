@@ -6,7 +6,7 @@ audited. Never put secret values, tokens, user exports or private logs in this f
 
 ## Narrow room gallery (under 1024 px)
 
-RoomPageLiveKit routes one or two tiles to the fill layout and larger mobile/tablet galleries to the stack layout in src/pages/livekit/sizing.tsx. resolveMobileGalleryMode maps Auto with three or more tiles below 1024 px to the vertical one-column list. The switcher also uses this resolver for its selected state. The stored preset remains Auto, so widening the viewport restores the desktop policy. Explicit choices including One line still take precedence. The breakpoint is independent of appearance. No schema, service or media changes.
+RoomPageLiveKit routes one or two tiles to the fill layout and larger mobile/tablet galleries to the stack layout in src/pages/livekit/sizing.tsx. resolveMobileGalleryMode maps Auto with three or more tiles below 1024 px to two columns at 768–1023 px and to the vertical one-column list below 768 px. The switcher also uses this resolver for its selected state. The stored preset remains Auto, so widening the viewport restores the desktop policy. Explicit choices including One line still take precedence. The breakpoint is independent of appearance. No schema, service or media changes.
 
 Run node --test tests/roomMobileGallery.test.mjs tests/mobileRoomPerformance.test.mjs. The layout tests render the production sizing components with synthetic items. Local Vite demo /room-1011-preview.html embeds a 1011 × 800 Winter fixture with four sample participants. The preview files are local only. See the rest of this file for full project and service context.
 

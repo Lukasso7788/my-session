@@ -23,13 +23,17 @@ function gallery(width, height, count, preset = "auto") {
 }
 
 test("Auto uses the one-column list below 1024px for three or more tiles", () => {
-  for (const [width, height, count] of [[1011, 800, 9], [1023, 600, 3], [390, 844, 4], [812, 375, 5]]) {
+  for (const [width, height, count] of [[390, 844, 4], [767, 800, 5]]) {
     const auto = gallery(width, height, count);
     assert.equal(auto, gallery(width, height, count, "one"));
     assert.match(auto, /overflow-y-auto/);
     assert.doesNotMatch(auto, /overflow-x-auto/);
     assert.equal(auto.match(/<span>/g).length, count);
   }
+});
+
+test("tablet Auto uses two columns", () => {
+  for (const width of [768, 1011, 1023]) assert.equal(gallery(width, 800, 9), gallery(width, 800, 9, "two"));
 });
 
 test("manual strip, two columns, small calls and the 1024px boundary keep their modes", () => {
