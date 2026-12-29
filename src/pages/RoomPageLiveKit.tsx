@@ -185,6 +185,7 @@ import {
   P2PLayoutSizing,
   MobileFillLayoutSizing,
   MobileStackLayoutSizing,
+  resolveMobileGalleryMode,
   type MobileVideoLayoutMode,
   type VideoTileLayoutPreset,
 } from "./livekit/sizing";
@@ -20101,7 +20102,7 @@ export function RoomPageLiveKit({
     label: string;
     title: string;
   }) => {
-    const active = mobileVideoLayoutMode === mode;
+    const active = resolveMobileGalleryMode(mobileVideoLayoutMode, tileCount, effectiveW) === mode;
 
     return (
       <button

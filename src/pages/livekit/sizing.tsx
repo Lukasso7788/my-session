@@ -112,6 +112,12 @@ function normalizeMobileMode(mode?: MobileVideoLayoutMode): MobileVideoLayoutMod
     return "auto";
 }
 
+// Only use the horizontal strip on narrow screens when explicitly selected.
+export function resolveMobileGalleryMode(mode: MobileVideoLayoutMode | undefined, count: number, width: number) {
+    const preset = normalizeMobileMode(mode);
+    return preset === "auto" && count > 2 && width < 1024 ? "one" : preset;
+}
+
 function presetToColumnCount(preset?: VideoTileLayoutPreset) {
     if (preset === "one") return 1;
     if (preset === "two") return 2;
@@ -461,7 +467,7 @@ export function MobileFillLayoutSizing<T extends { id: string }>(props: {
     } = props;
 
     const count = items.length || 1;
-    const mode = normalizeMobileMode(layoutPreset || mobileMode);
+    const mode = resolveMobileGalleryMode(layoutPreset || mobileMode, count, containerWidth);
     const paddingPx = 4;
     const gapPx = 4;
 
@@ -479,15 +485,14 @@ export function MobileFillLayoutSizing<T extends { id: string }>(props: {
         );
     }
 
-    if (mode === "two" && count >= 2) {
+    if ((mode === "one" && count > 2) || (mode === "two" && count >= 2)) {
         return (
             <MobileStackLayoutSizing
                 items={items}
                 containerWidth={containerWidth}
                 containerHeight={containerHeight}
                 paddingBottomPx={paddingBottomPx}
-                mode="two"
-                layoutPreset={layoutPreset}
+                layoutPreset={mode}
                 customColumns={customColumns}
                 customRows={customRows}
                 renderItem={renderItem}
@@ -546,7 +551,7 @@ export function MobileStackLayoutSizing<T extends { id: string }>(props: {
     } = props;
 
     const count = items.length || 1;
-    const resolvedMode = normalizeMobileMode(layoutPreset || mode);
+    const resolvedMode = resolveMobileGalleryMode(layoutPreset || mode, count, containerWidth);
     const paddingPx = 4;
     const gapPx = 4;
 
