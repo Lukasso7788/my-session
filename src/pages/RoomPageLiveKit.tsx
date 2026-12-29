@@ -1,3 +1,5 @@
+import { createPrivateScreen } from "../lib/privateScreen";
+import { ScreenShareOptions } from "./livekit/ScreenShareOptions";
 import { trialTitle, useSignupTrial } from "../hooks/useSignupTrial";
 import { getInvitation, signupTrialMetadata } from "../lib/signupTrial";
 import { groupBrowserMediaDevices, selectEnumeratedDeviceId } from "../lib/browserMediaDevices";
@@ -17964,6 +17966,8 @@ export function RoomPageLiveKit({
     const lp: any = r?.localParticipant;
     const manual = manualScreenShareRef.current;
     manualScreenShareRef.current = null;
+    privateScreenRef.current?.stop();
+    privateScreenRef.current = null;
 
     try {
       if (manual?.mediaTrack && lp?.unpublishTrack) {
@@ -18048,6 +18052,14 @@ export function RoomPageLiveKit({
     return publication;
   };
 
+  const [screenShareBlur, setScreenShareBlur] = useState(0);
+  const screenShareBlurRef = useRef(0);
+  const privateScreenRef = useRef<Awaited<ReturnType<typeof createPrivateScreen>> | null>(null);
+  useEffect(() => () => privateScreenRef.current?.stop(), []);
+  const screenShareOptions = <ScreenShareOptions locked={screenShareOn && !privateScreenRef.current} value={screenShareBlur} winter={appearance === "winter"} light={isLight} onChange={value => {
+    screenShareBlurRef.current = value;
+    setScreenShareBlur(value);
+  }} />;
   const toggleScreenShare = async () => {
     const r = roomRef.current;
     if (!r?.localParticipant) {
@@ -18101,7 +18113,16 @@ export function RoomPageLiveKit({
 
       setMediaWarning("");
 
-      if (preferManualTabletPath) {
+      if (screenShareBlurRef.current > 0) {
+        const stream = await navigator.mediaDevices.getDisplayMedia({video:true,audio:false});
+        const filtered = await createPrivateScreen(stream, () => screenShareBlurRef.current);
+        privateScreenRef.current = filtered;
+        try {
+          const publication = await lp.publishTrack(filtered.track, {source:Track.Source.ScreenShare,name:"screen_share",simulcast:false});
+          manualScreenShareRef.current = {mediaTrack:filtered.track,stream,publication};
+          stream.getVideoTracks()[0].addEventListener("ended",()=>void stopLocalScreenShare("display_media_track_ended"),{once:true});
+        } catch(error) { filtered.stop(); privateScreenRef.current=null; throw error; }
+      } else if (preferManualTabletPath) {
         try {
           await publishManualTabletScreenShare(r);
           scheduleScreenShareRebuildBurst();
@@ -23151,6 +23172,7 @@ export function RoomPageLiveKit({
               await applyVideoFx("off");
             }
           }}
+          screenShareOptions={screenShareOptions}
           onToggleScreenShare={() => toggleScreenShare().catch(() => { })}
           onToggleVoiceUi={() => {
             setVoiceUiMode((current) => current === "off" ? "always" : current === "always" ? "hotkey" : "off");
