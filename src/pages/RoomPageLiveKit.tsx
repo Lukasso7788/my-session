@@ -20949,8 +20949,9 @@ export function RoomPageLiveKit({
               <button
                 type="button"
                 onClick={() => setChatViewMode("general")}
+                aria-pressed={chatViewMode === "general"}
                 className={
-                  "relative h-8 px-3 rounded-full text-xs font-medium transition border shrink-0 " +
+                  "ms-chat-mode relative h-8 px-3 rounded-full text-xs font-medium transition border shrink-0 " +
                   (chatViewMode === "general"
                     ? sidePanelIsLight ? "bg-[#1B1B1B] border-[#1B1B1B] text-white" : "bg-[#5286F6] border-[#5286F6] text-[#FFFFFF]"
                     : sidePanelIsLight ? "bg-transparent border-[#CFCFCF] text-black/65 hover:bg-[#E8E8E8]" : "bg-transparent border-[#59616A] text-[#D0D6DD] hover:bg-[#353B42]")
@@ -20977,8 +20978,9 @@ export function RoomPageLiveKit({
               <button
                 type="button"
                 onClick={() => setChatViewMode("host")}
+                aria-pressed={chatViewMode === "host"}
                 className={
-                  "relative h-8 px-3 rounded-full text-xs font-medium transition border shrink-0 " +
+                  "ms-chat-mode relative h-8 px-3 rounded-full text-xs font-medium transition border shrink-0 " +
                   (chatViewMode === "host"
                     ? sidePanelIsLight ? "bg-[#1B1B1B] border-[#1B1B1B] text-white" : "bg-[#5286F6] border-[#5286F6] text-[#FFFFFF]"
                     : sidePanelIsLight ? "bg-transparent border-[#CFCFCF] text-black/65 hover:bg-[#E8E8E8]" : "bg-transparent border-[#59616A] text-[#D0D6DD] hover:bg-[#353B42]")
@@ -21205,7 +21207,7 @@ export function RoomPageLiveKit({
               }}
               className={
                 "w-8 h-8 rounded-xl flex items-center justify-center transition shrink-0 " +
-                "bg-[#E6E6E6] hover:bg-[#DCDCDC] text-black/60"
+                (appearance === "winter" ? "ms-chat-close" : "bg-[#E6E6E6] hover:bg-[#DCDCDC] text-black/60")
               }
               title="Close chat"
             >

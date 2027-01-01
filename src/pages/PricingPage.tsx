@@ -1,3 +1,5 @@
+import "./pricing.css";
+import { PRODUCT_PLANS, type ProductPlan } from "../lib/productPlans";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Mic, Video, X } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
@@ -93,7 +95,7 @@ export default function PricingPage() {
             setHostingBusy(false);
         }
     };
-    const [checkoutLoadingPlan, setCheckoutLoadingPlan] = useState<CheckoutPlan | null>(null);
+    const [checkoutLoadingPlan, setCheckoutLoadingPlan] = useState<CheckoutPlan | ProductPlan | null>(null);
     const [billingCycle, setBillingCycle] = useState<BillingCycle>("monthly");
     const [donationSelected, setDonationSelected] = useState(() => new URLSearchParams(search).get("donate") === "1");
     const [donationLoading, setDonationLoading] = useState(false);
@@ -216,7 +218,7 @@ export default function PricingPage() {
         }
     };
 
-    const startCheckout = useCallback(async (plan: CheckoutPlan) => {
+    const startCheckout = useCallback(async (plan: CheckoutPlan | ProductPlan) => {
         try {
             setCheckoutLoadingPlan(plan);
             setErrorMessage("");
@@ -323,11 +325,11 @@ export default function PricingPage() {
                 title: "Pro Monthly",
                 price: showPrice(monthlyPrice),
                 subtitle: "Unlimited access to all formats",
-                badge: "Most flexible",
+                badge: "Recommended",
                 highlights: [
                     "Unlimited sessions",
                     "Join and host without limits",
-                    "All formats: Group sessions, Infinite rooms, Body tripling",
+                    "All formats",
                     "Priority access to new features",
                 ],
                 ctaLabel: checkingAuth
@@ -348,7 +350,7 @@ export default function PricingPage() {
                 highlights: [
                     "Unlimited sessions",
                     "Join and host without limits",
-                    "All formats: Group sessions, Infinite rooms, Body tripling",
+                    "All formats",
                     "Priority access to new features",
                 ],
                 ctaLabel: checkingAuth
@@ -361,17 +363,17 @@ export default function PricingPage() {
         }
 
         return {
-            title: "Lifetime",
+            title: "Pro Lifetime",
             price: showPrice(lifetimePrice),
-            subtitle: "Early supporter lifetime access",
+            subtitle: "MySession Pro · one-time payment",
             badge:
                 LIFETIME_LEFT_SLOTS > 0
                     ? `${LIFETIME_LEFT_SLOTS}/${LIFETIME_TOTAL_SLOTS} left`
                     : "Sold out",
             highlights: [
-                "One payment, lifetime access",
+                "One payment, lifetime MySession Pro access",
                 "Unlimited sessions and hosting",
-                "All formats included",
+                "All formats",
                 "Early supporter offer",
                 `Only ${LIFETIME_TOTAL_SLOTS} spots available in this drop`,
             ],
@@ -393,7 +395,7 @@ export default function PricingPage() {
 
     return (
         <div className="min-h-[calc(100vh-80px)] bg-transparent text-[#0B1220]">
-            <main className="mx-auto w-full max-w-[1100px] px-4 py-10 sm:px-6">
+            <main className="mx-auto w-full max-w-[1280px] px-4 py-10 sm:px-6">
                 <div className="text-center">
                     <h1 className="text-[34px] font-semibold tracking-[-0.03em] sm:text-[44px]">
                         Pricing that stays simple
@@ -432,7 +434,7 @@ export default function PricingPage() {
                     </div>
                 </div>
 
-                <div className="mt-10 grid gap-6 md:grid-cols-2">
+                <div className={"ms-pricing-plans mt-8 grid gap-4 sm:grid-cols-2 " + (billingCycle === "lifetime" ? "" : "lg:grid-cols-4")}>
                     <PricingPlanCard
                         title="Free"
                         price="$0"
@@ -449,7 +451,7 @@ export default function PricingPage() {
                         onCta={handleStartFree}
                     />
 
-                    <div className="rounded-[28px] border border-black/10 bg-white p-6 shadow-sm">
+                    <div data-featured={billingCycle === "monthly" ? "true" : undefined} className="ms-pricing-pro rounded-[22px] border border-black/10 bg-white p-5">
                         <PricingPlanCard
                             title={activeCard.title}
                             price={activeCard.price}
@@ -533,7 +535,7 @@ export default function PricingPage() {
                         ) : null}
 
                         {billingCycle === "monthly" ? (
-                            <div className="mt-4 rounded-[22px] border border-black/10 bg-black/[0.03] p-4">
+                            <details className="mt-3 rounded-xl border border-black/10 p-3 text-xs"><summary className="cursor-pointer font-medium">Pay with India UPI</summary><div className="pt-3">
                                 <div className="flex items-start gap-3">
                                     <img
                                         src="/icons/flag-india.svg"
@@ -579,9 +581,23 @@ export default function PricingPage() {
                                 <p className="mt-3 text-center text-xs text-black/45">
                                     Best for users in India who prefer UPI payments.
                                 </p>
-                            </div>
+                            </div></details>
                         ) : null}
                     </div>
+
+                    {billingCycle !== "lifetime" && (Object.entries(PRODUCT_PLANS) as [ProductPlan, typeof PRODUCT_PLANS[ProductPlan]][]).map(([code, plan]) => (
+                        <PricingPlanCard key={code}
+                            title={plan.name}
+                            price={billingCycle === "monthly" ? "$" + plan.amountUsd : "—"}
+                            subtitle={billingCycle === "monthly" ? "Billed monthly" : "Annual pricing to be confirmed"}
+                            highlights={[...plan.benefits]}
+                            ctaLabel={billingCycle === "monthly" ? "Get " + plan.name : "Annual plan coming soon"}
+                            footnote={billingCycle === "monthly" ? "Cancel anytime" : "Yearly price pending"}
+                            onCta={billingCycle === "monthly" ? () => {
+                                if (ensureCanCheckout() && !checkoutLoadingPlan) void startCheckout(code);
+                            } : undefined}
+                        />
+                    ))}
                 </div>
 
                 {(statusMessage || errorMessage) && (

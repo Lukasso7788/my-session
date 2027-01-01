@@ -513,12 +513,36 @@ body:has(.ms-room-page[data-room-appearance="winter"]) .ms-chat-emoji-popover em
   --color-border: #52708a;
   --color-border-over: #7394ac;
 }
-.ms-room-page[data-room-appearance="winter"] .ms-room-side-panel:has(input[placeholder*="participants"]) button[title="Close"] {
-  background: #375a76;
-  color: #edf7ff;
+.ms-room-page[data-room-appearance="winter"] .ms-room-side-panel
+  :is(button[title="Close"], button.ms-chat-close, button[title="Close chat"], button[aria-label="Close music panel"]) {
+  background-color: #375a76 !important;
+  color: #edf7ff !important;
 }
-.ms-room-page[data-room-appearance="winter"] .ms-room-side-panel:has(input[placeholder*="participants"]) button[title="Close"]:hover {
-  background: #466b89;
+.ms-room-page[data-room-appearance="winter"] .ms-room-side-panel
+  :is(button[title="Close"], button.ms-chat-close, button[title="Close chat"], button[aria-label="Close music panel"]):is(:hover, :focus-visible) {
+  background-color: #466b89 !important;
+}
+.ms-room-page[data-room-appearance="winter"] .ms-room-side-panel
+  .ms-music-track:enabled:is(:hover, :focus-visible) {
+  background-color: #375875 !important;
+}
+.ms-room-page[data-room-appearance="winter"] .ms-room-side-panel .ms-music-track[aria-pressed="true"] {
+  background-color: #315371;
+}
+.ms-room-page[data-room-appearance="winter"] .ms-room-side-panel button.ms-chat-mode {
+  background-color: #1b354c;
+  border-color: #52708a;
+  color: var(--winter-secondary);
+}
+.ms-room-page[data-room-appearance="winter"] .ms-room-side-panel button.ms-chat-mode:is(:hover, :focus-visible) {
+  background-color: #375a76;
+  border-color: #739bb9;
+  color: var(--winter-ink);
+}
+.ms-room-page[data-room-appearance="winter"] .ms-room-side-panel button.ms-chat-mode[aria-pressed="true"] {
+  background-color: #b7e1fc;
+  border-color: #b7e1fc;
+  color: #142f45;
 }
 .ms-room-page[data-room-appearance="winter"] .ms-room-topbar[data-room-tone="dark"] [data-stage-kind="focus"] {
   background: #719fca !important;

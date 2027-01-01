@@ -324,7 +324,8 @@ export function RoomSoundscapePanel({
                   type="button"
                   disabled={!canControl || busy}
                   onClick={() => onSelect(option.id)}
-                  className={`group flex w-full items-center gap-3 rounded-[13px] px-2 py-2 text-left transition disabled:cursor-default ${
+                  aria-pressed={selected}
+                  className={`ms-music-track group flex w-full items-center gap-3 rounded-[13px] px-2 py-2 text-left transition disabled:cursor-default ${
                     selected ? isDark ? "bg-[#2A3A55]" : "bg-[#E8F0FE]" : isDark ? "hover:bg-[#303030]" : "hover:bg-[#F5F3F3]"
                   } ${!canControl ? "opacity-65" : ""}`}
                 >

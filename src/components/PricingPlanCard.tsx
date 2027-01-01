@@ -26,7 +26,7 @@ export function PricingPlanCard({
     const isPrimary = ctaVariant === "primary";
 
     return (
-        <div className="rounded-[28px] border border-black/10 bg-white p-6 shadow-[0_1px_0_rgba(0,0,0,0.02)]">
+        <div className="ms-pricing-card rounded-[28px] border border-black/10 bg-white p-6 shadow-[0_1px_0_rgba(0,0,0,0.02)]">
             <div className="flex items-start justify-between gap-4">
                 <div>
                     <div className="flex items-center gap-2">
@@ -57,6 +57,8 @@ export function PricingPlanCard({
 
             <div className="mt-6 flex items-center justify-between gap-3">
                 <button
+                    type="button"
+                    disabled={!onCta}
                     onClick={onCta}
                     className={[
                         "h-10 rounded-full px-4 text-sm font-medium transition",

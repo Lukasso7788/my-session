@@ -4,6 +4,12 @@ Updated: 2026-10-31 (music artwork follow-up; older service notes are historical
 the checked-out source, not a claim that every module or production service was
 audited. Never put secret values, tokens, user exports or private logs in this file.
 
+## Winter room and pricing release
+RoomPageLiveKit uses aria-pressed to style All and DMs. Winter chat close uses a dedicated class to avoid neutral dark surfaces. RoomSoundscapePanel exposes selected track state and the ms-music-track hook for hover and keyboard focus. See room-appearance.css. PricingPage uses the existing checkout handler for monthly product purchases and disables unconfigured annual actions.
+
+## Pricing format wording
+Pro monthly, yearly and lifetime feature bullets use All formats. No enumerated format restriction is presented.
+
 ## Pricing restoration and Founding grant
 PricingPage.tsx restored exactly from d98d086e parent, before ProductPlansSection was prepended. The split was introduced by d98d086e on 2026-12-11. Seven regional pricing tests passed. Existing checkout and regional pricing paths remain in the restored page.
 Supabase project cxqgzcjsjyszcbcbdusp: one-time grant to existing registrations from 2026-12-16 00:00 UTC through execution time. 69 users had no user_entitlements rows. Inserted 69 active founding_free records, founding_granted_at set, force_paywall false, source admin and an audit note. ON CONFLICT user_id DO NOTHING. Verified all 69 active records with a separate SELECT. This is permanent Founding membership and a one-time cohort grant.
